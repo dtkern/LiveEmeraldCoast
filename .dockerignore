@@ -1,0 +1,21 @@
+.git
+.gitignore
+.env
+.env.*
+node_modules
+vendor
+docker/mysql/dbdata
+storage/app/*
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+public/build
+public/hot
+tests
+docs
+test-results
+playwright-report
+# Cached config holds the .env secrets.
+bootstrap/cache/*.php
+backups

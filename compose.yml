@@ -1,0 +1,109 @@
+x-php-build: &php-build
+    context: .
+    dockerfile: docker/php/Dockerfile
+    args:
+        WWWUSER: ${WWWUSER:-1000}
+        WWWGROUP: ${WWWGROUP:-1000}
+
+# `app`, `scheduler` and `worker` build the same image and only differ in
+# `command:`; sharing the `image:` tag makes Compose build it once.
+x-php-service: &php-service
+    build: *php-build
+    image: lec-app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+        - ./:/var/www
+    networks:
+        - lec_network
+    depends_on:
+        mysql:
+            condition: service_healthy
+
+# Ports are bound to 127.0.0.1 only and kept clear of the other local
+# projects (PrettyLeads uses 8101, 8102 and 3317).
+services:
+    app:
+        <<: *php-service
+        container_name: lec_app
+
+    webserver:
+        image: nginx:1.31.5-alpine3.24
+        container_name: lec_webserver
+        restart: unless-stopped
+        ports:
+            - "127.0.0.1:${APP_PORT:-8110}:80"
+        volumes:
+            - ./:/var/www
+            - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+        networks:
+            - lec_network
+        depends_on:
+            - app
+
+    mysql:
+        image: mysql:8.4
+        container_name: lec_mysql
+        restart: unless-stopped
+        environment:
+            MYSQL_DATABASE: ${DB_DATABASE:-liveemeraldcoast}
+            MYSQL_USER: ${DB_USERNAME:-liveemeraldcoast}
+            MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+            MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+        ports:
+            - "127.0.0.1:${FORWARD_DB_PORT:-3320}:3306"
+        volumes:
+            - ./docker/mysql/dbdata:/var/lib/mysql
+            - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+        # No credentials: `mysqladmin ping` exits 0 whenever the server answers.
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+            interval: 5s
+            timeout: 5s
+            retries: 30
+        networks:
+            - lec_network
+
+    scheduler:
+        <<: *php-service
+        container_name: lec_scheduler
+        command: php artisan schedule:work
+
+    # `--max-time=3600` recycles the worker hourly; Compose restarts it.
+    worker:
+        <<: *php-service
+        container_name: lec_worker
+        command: php artisan queue:work database --queue=default --sleep=3 --tries=1 --timeout=120 --max-time=3600
+
+    # Browser suite (dev only): `docker compose --profile e2e run --rm
+    # playwright npx playwright test`. Image pinned to the same version as
+    # `@playwright/test` in package.json. node_modules live in a volume so the
+    # host checkout stays free of Linux binaries.
+    playwright:
+        image: mcr.microsoft.com/playwright:v1.65.1-noble
+        container_name: lec_playwright
+        profiles:
+            - e2e
+        init: true
+        ipc: host
+        working_dir: /work
+        entrypoint: ["/work/docker/playwright/entrypoint.sh"]
+        command: ["npx", "playwright", "test"]
+        environment:
+            CI: ${CI:-}
+            HOST_UID: ${WWWUSER:-1000}
+            HOST_GID: ${WWWGROUP:-1000}
+        volumes:
+            - ./:/work
+            - playwright_node_modules:/work/node_modules
+        networks:
+            - lec_network
+        depends_on:
+            - webserver
+
+networks:
+    lec_network:
+        driver: bridge
+
+volumes:
+    playwright_node_modules:
