@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Seo;
 
+use App\Models\Post;
 use App\Services\Settings\Settings;
 
 /**
@@ -52,6 +53,26 @@ final readonly class JsonLdBuilder
             '@context' => 'https://schema.org',
             '@type' => 'BreadcrumbList',
             'itemListElement' => $elements,
+        ];
+    }
+
+    /**
+     * A blog post, written and published by the site's organization.
+     *
+     * @return array<string, mixed>
+     */
+    public function blogPosting(Post $post, string $url, ?string $imageUrl): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'BlogPosting',
+            'headline' => $post->title,
+            'mainEntityOfPage' => $url,
+            ...($post->published_at === null ? [] : ['datePublished' => $post->published_at->toIso8601String()]),
+            ...($post->updated_at === null ? [] : ['dateModified' => $post->updated_at->toIso8601String()]),
+            ...($imageUrl === null ? [] : ['image' => $imageUrl]),
+            'author' => $this->organization(),
+            'publisher' => $this->organization(),
         ];
     }
 

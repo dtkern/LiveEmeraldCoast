@@ -12,6 +12,8 @@ use App\Enums\PageKind;
 use App\Models\Area;
 use App\Models\Media;
 use App\Models\Page;
+use App\Models\Post;
+use App\Models\PostCategory;
 use App\Models\Town;
 use App\Repositories\MediaRepository;
 use App\Services\Settings\Settings;
@@ -116,6 +118,69 @@ final readonly class SeoMetaBuilder
         return $seo->withJsonLd([$this->jsonLd->breadcrumbs([
             ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
             ['name' => 'Areas', 'url' => $seo->canonical],
+        ])]);
+    }
+
+    /**
+     * A post: an article with BlogPosting data; breadcrumbs Home › Blog ›
+     * category › post. The excerpt, else the body, is the fallback text and
+     * the cover the fallback image.
+     */
+    public function forPost(Post $post, bool $isPreview = false): SeoMeta
+    {
+        $seo = $this->build(
+            $post,
+            $post->title,
+            self::filled($post->excerpt) ?? html_entity_decode(strip_tags(str_replace('<', ' <', $post->body_html)), ENT_QUOTES | ENT_HTML5),
+            $post->cover,
+            '/blog/'.$post->slug,
+            ogType: 'article',
+            isPreview: $isPreview,
+        );
+
+        $category = $post->category;
+
+        return $seo->withJsonLd([
+            $this->jsonLd->blogPosting($post, $seo->canonical, $seo->ogImage?->url),
+            $this->jsonLd->breadcrumbs([
+                ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+                ['name' => 'Blog', 'url' => self::canonicalFor('/blog')],
+                ...($category === null ? [] : [['name' => $category->name, 'url' => self::canonicalFor('/blog/category/'.$category->slug)]]),
+                ['name' => $post->title, 'url' => $seo->canonical],
+            ]),
+        ]);
+    }
+
+    public function forCategory(PostCategory $category): SeoMeta
+    {
+        $seo = $this->build(
+            $category,
+            $category->name,
+            $category->description ?? "Stories about {$category->name} from Florida's Emerald Coast.",
+            null,
+            '/blog/category/'.$category->slug,
+        );
+
+        return $seo->withJsonLd([$this->jsonLd->breadcrumbs([
+            ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+            ['name' => 'Blog', 'url' => self::canonicalFor('/blog')],
+            ['name' => $category->name, 'url' => $seo->canonical],
+        ])]);
+    }
+
+    public function forBlogIndex(): SeoMeta
+    {
+        $seo = $this->build(
+            new NoSeoFields,
+            'Emerald Coast blog',
+            "Local stories, guides and news from Florida's Emerald Coast, from Panama City to Pensacola.",
+            null,
+            '/blog',
+        );
+
+        return $seo->withJsonLd([$this->jsonLd->breadcrumbs([
+            ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+            ['name' => 'Blog', 'url' => $seo->canonical],
         ])]);
     }
 
