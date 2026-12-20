@@ -8,6 +8,7 @@ use App\Contracts\ConditionsProvider;
 use App\Models\Area;
 use App\Models\Town;
 use App\Services\Conditions\NullConditionsProvider;
+use App\Services\Content\AutomaticSections;
 use App\Services\Content\LiveSectionRegistry;
 use App\Services\Content\LiveSections\TownsInAreaSection;
 use App\Services\Location\CurrentTown;
@@ -24,6 +25,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(CurrentTown::class);
         $this->app->bind(ConditionsProvider::class, NullConditionsProvider::class);
         $this->app->singleton(LiveSectionRegistry::class);
+        $this->app->singleton(AutomaticSections::class);
     }
 
     public function boot(): void

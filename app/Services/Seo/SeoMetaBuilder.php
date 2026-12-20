@@ -9,10 +9,13 @@ use App\Data\PageContext;
 use App\Data\SeoImage;
 use App\Data\SeoMeta;
 use App\Enums\PageKind;
+use App\Models\Area;
 use App\Models\Media;
 use App\Models\Page;
+use App\Models\Town;
 use App\Repositories\MediaRepository;
 use App\Services\Settings\Settings;
+use App\Support\NoSeoFields;
 use Illuminate\Support\Str;
 
 /**
@@ -54,6 +57,65 @@ final readonly class SeoMetaBuilder
         return $seo->withJsonLd($isHome ? [$this->jsonLd->website()] : [$this->jsonLd->breadcrumbs([
             ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
             ['name' => $page->title, 'url' => $seo->canonical],
+        ])]);
+    }
+
+    /**
+     * A town page: the intro page's SEO fields when it has one (published or
+     * not), generated values otherwise; breadcrumbs Home › first area › town.
+     */
+    public function forTown(Town $town, ?Page $intro): SeoMeta
+    {
+        $seo = $this->build(
+            $intro ?? new NoSeoFields,
+            "Things to do in {$town->name}, Florida",
+            "Beaches, events, places to eat and things to do in {$town->name}, on Florida's Emerald Coast.",
+            $intro?->isPublished() ? $this->heroImageOf($intro) : null,
+            '/towns/'.$town->slug,
+        );
+
+        $area = $town->areas->first();
+
+        return $seo->withJsonLd([$this->jsonLd->breadcrumbs([
+            ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+            ...($area === null ? [] : [['name' => $area->name, 'url' => self::canonicalFor('/areas/'.$area->slug)]]),
+            ['name' => $town->name, 'url' => $seo->canonical],
+        ])]);
+    }
+
+    /**
+     * An area page, like forTown; breadcrumbs Home › Areas › area.
+     */
+    public function forArea(Area $area, ?Page $intro): SeoMeta
+    {
+        $seo = $this->build(
+            $intro ?? new NoSeoFields,
+            "{$area->name} area guide",
+            $area->description ?? "Towns, beaches, events, places to eat and things to do in the {$area->name} area of Florida's Emerald Coast.",
+            $intro?->isPublished() ? $this->heroImageOf($intro) : null,
+            '/areas/'.$area->slug,
+        );
+
+        return $seo->withJsonLd([$this->jsonLd->breadcrumbs([
+            ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+            ['name' => 'Areas', 'url' => self::canonicalFor('/areas')],
+            ['name' => $area->name, 'url' => $seo->canonical],
+        ])]);
+    }
+
+    public function forAreas(): SeoMeta
+    {
+        $seo = $this->build(
+            new NoSeoFields,
+            'Emerald Coast areas',
+            "The areas of Florida's Emerald Coast, from Panama City to Pensacola, and the towns in each.",
+            null,
+            '/areas',
+        );
+
+        return $seo->withJsonLd([$this->jsonLd->breadcrumbs([
+            ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+            ['name' => 'Areas', 'url' => $seo->canonical],
         ])]);
     }
 
