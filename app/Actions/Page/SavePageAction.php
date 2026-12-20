@@ -6,6 +6,7 @@ namespace App\Actions\Page;
 
 use App\Enums\PageKind;
 use App\Enums\PublishStatus;
+use App\Events\SiteContentChanged;
 use App\Models\Page;
 use App\Repositories\PageRepository;
 use App\Services\Content\PageSanitizer;
@@ -79,15 +80,15 @@ final class SavePageAction
         }
 
         if ($page !== null) {
-            return $this->pages->update($page, $attributes);
+            return tap($this->pages->update($page, $attributes), fn () => SiteContentChanged::dispatch());
         }
 
-        return $this->pages->create([
+        return tap($this->pages->create([
             ...$attributes,
             'kind' => $kind,
             'status' => PublishStatus::Draft,
             ...($kind === PageKind::Intro ? Arr::only($data, ['subject_type', 'subject_id']) : []),
-        ]);
+        ]), fn () => SiteContentChanged::dispatch());
     }
 
     /**

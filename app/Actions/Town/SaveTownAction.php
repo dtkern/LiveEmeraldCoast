@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Town;
 
 use App\Enums\County;
+use App\Events\SiteContentChanged;
 use App\Models\Town;
 use App\Repositories\TownRepository;
 use App\Support\Slug;
@@ -40,7 +41,7 @@ final class SaveTownAction
             'area_ids.*' => ['integer', Rule::exists('areas', 'id')],
         ], ['slug.regex' => Slug::MESSAGE])->validate();
 
-        return DB::transaction(function () use ($town, $validated): Town {
+        $saved = DB::transaction(function () use ($town, $validated): Town {
             $attributes = Arr::except($validated, ['area_ids']);
             $town = $town === null ? $this->towns->create($attributes) : $this->towns->update($town, $attributes);
 
@@ -52,5 +53,9 @@ final class SaveTownAction
 
             return $town;
         });
+
+        SiteContentChanged::dispatch();
+
+        return $saved;
     }
 }

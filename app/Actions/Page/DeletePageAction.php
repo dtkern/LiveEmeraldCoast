@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Page;
 
 use App\Enums\PageKind;
+use App\Events\SiteContentChanged;
 use App\Models\Page;
 use App\Repositories\PageRepository;
 use Illuminate\Validation\ValidationException;
@@ -23,5 +24,6 @@ final class DeletePageAction
         }
 
         $this->pages->delete($page);
+        SiteContentChanged::dispatch();
     }
 }

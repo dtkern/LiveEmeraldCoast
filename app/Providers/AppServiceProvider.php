@@ -12,6 +12,12 @@ use App\Services\Content\AutomaticSections;
 use App\Services\Content\LiveSectionRegistry;
 use App\Services\Content\LiveSections\TownsInAreaSection;
 use App\Services\Location\CurrentTown;
+use App\Services\Seo\Sitemap\AreaSitemapSource;
+use App\Services\Seo\Sitemap\CategorySitemapSource;
+use App\Services\Seo\Sitemap\PageSitemapSource;
+use App\Services\Seo\Sitemap\PostSitemapSource;
+use App\Services\Seo\Sitemap\TownSitemapSource;
+use App\Services\Seo\SitemapBuilder;
 use App\Services\Settings\Settings;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Blade;
@@ -26,6 +32,15 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->bind(ConditionsProvider::class, NullConditionsProvider::class);
         $this->app->singleton(LiveSectionRegistry::class);
         $this->app->singleton(AutomaticSections::class);
+
+        $this->app->tag([
+            PageSitemapSource::class,
+            AreaSitemapSource::class,
+            TownSitemapSource::class,
+            PostSitemapSource::class,
+            CategorySitemapSource::class,
+        ], SitemapBuilder::SOURCES_TAG);
+        $this->app->when(SitemapBuilder::class)->needs('$sources')->giveTagged(SitemapBuilder::SOURCES_TAG);
     }
 
     public function boot(): void

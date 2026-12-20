@@ -6,6 +6,7 @@ use App\Http\Controllers\Site\AreaPageController;
 use App\Http\Controllers\Site\BlogController;
 use App\Http\Controllers\Site\ChooseTownController;
 use App\Http\Controllers\Site\PageController;
+use App\Http\Controllers\Site\SeoFilesController;
 use App\Http\Controllers\Site\TownPageController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,6 +22,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/sitemap.xml', [SeoFilesController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoFilesController::class, 'robots'])->name('robots');
 Route::post('/town', ChooseTownController::class)->name('town.choose');
 
 Route::get('/towns/{slug}', TownPageController::class)->where('slug', '[a-z0-9-]+')->name('towns.show');

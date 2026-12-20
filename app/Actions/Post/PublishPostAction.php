@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Post;
 
 use App\Enums\PublishStatus;
+use App\Events\SiteContentChanged;
 use App\Models\Post;
 use App\Repositories\PostRepository;
 
@@ -17,9 +18,9 @@ final readonly class PublishPostAction
 
     public function execute(Post $post): Post
     {
-        return $this->posts->update($post, [
+        return tap($this->posts->update($post, [
             'status' => PublishStatus::Published,
             'published_at' => $post->published_at ?? now(),
-        ]);
+        ]), fn () => SiteContentChanged::dispatch());
     }
 }

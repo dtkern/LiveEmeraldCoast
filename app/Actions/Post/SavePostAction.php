@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Post;
 
 use App\Enums\PublishStatus;
+use App\Events\SiteContentChanged;
 use App\Models\Post;
 use App\Repositories\PostRepository;
 use App\Services\Content\PageSanitizer;
@@ -64,9 +65,9 @@ final readonly class SavePostAction
         }
 
         if ($post !== null) {
-            return $this->posts->update($post, $attributes);
+            return tap($this->posts->update($post, $attributes), fn () => SiteContentChanged::dispatch());
         }
 
-        return $this->posts->create([...$attributes, 'status' => PublishStatus::Draft]);
+        return tap($this->posts->create([...$attributes, 'status' => PublishStatus::Draft]), fn () => SiteContentChanged::dispatch());
     }
 }

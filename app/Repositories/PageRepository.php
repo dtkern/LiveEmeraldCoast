@@ -69,6 +69,20 @@ final class PageRepository
             ->get();
     }
 
+    /**
+     * The intro pages of one kind of subject (`town`, `area`), by subject id.
+     *
+     * @return Collection<int, Page>
+     */
+    public function introPagesOf(string $subjectType): Collection
+    {
+        return Page::query()
+            ->where('kind', PageKind::Intro)
+            ->where('subject_type', $subjectType)
+            ->get()
+            ->keyBy('subject_id');
+    }
+
     public function slugIsTaken(string $slug, ?int $exceptId = null): bool
     {
         return Page::query()->where('slug', $slug)->when($exceptId !== null, fn ($query) => $query->whereKeyNot($exceptId))->exists();

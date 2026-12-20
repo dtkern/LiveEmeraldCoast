@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Setting;
 
+use App\Events\SiteContentChanged;
 use App\Repositories\SettingRepository;
 use App\Services\Settings\Settings;
 use Illuminate\Support\Facades\Validator;
@@ -95,6 +96,7 @@ final class SaveSettingsAction
         }
 
         $this->settings->refresh();
+        SiteContentChanged::dispatch();
     }
 
     private function cast(string $key, mixed $value): mixed

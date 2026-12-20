@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\PostCategory;
 
+use App\Events\SiteContentChanged;
 use App\Models\PostCategory;
 use App\Repositories\PostCategoryRepository;
 use App\Support\SeoColumns;
@@ -36,8 +37,8 @@ final readonly class SavePostCategoryAction
             ...SeoColumns::rules(),
         ], ['slug.regex' => Slug::MESSAGE, 'slug.unique' => 'Another category already uses this address.'])->validate();
 
-        return $category === null
+        return tap($category === null
             ? $this->categories->create($validated)
-            : $this->categories->update($category, $validated);
+            : $this->categories->update($category, $validated), fn () => SiteContentChanged::dispatch());
     }
 }

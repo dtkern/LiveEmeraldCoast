@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Area;
 
+use App\Events\SiteContentChanged;
 use App\Models\Area;
 use App\Repositories\AreaRepository;
 use App\Support\Slug;
@@ -37,7 +38,7 @@ final class SaveAreaAction
             'town_ids.*' => ['integer', Rule::exists('towns', 'id')],
         ], ['slug.regex' => Slug::MESSAGE])->validate();
 
-        return DB::transaction(function () use ($area, $validated): Area {
+        $saved = DB::transaction(function () use ($area, $validated): Area {
             $attributes = Arr::except($validated, ['town_ids']);
             $area = $area === null ? $this->areas->create($attributes) : $this->areas->update($area, $attributes);
 
@@ -49,5 +50,9 @@ final class SaveAreaAction
 
             return $area;
         });
+
+        SiteContentChanged::dispatch();
+
+        return $saved;
     }
 }

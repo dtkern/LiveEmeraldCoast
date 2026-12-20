@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\Post;
 
 use App\Enums\PublishStatus;
+use App\Events\SiteContentChanged;
 use App\Models\Post;
 use App\Repositories\PostRepository;
 
@@ -17,6 +18,6 @@ final readonly class UnpublishPostAction
 
     public function execute(Post $post): Post
     {
-        return $this->posts->update($post, ['status' => PublishStatus::Draft]);
+        return tap($this->posts->update($post, ['status' => PublishStatus::Draft]), fn () => SiteContentChanged::dispatch());
     }
 }

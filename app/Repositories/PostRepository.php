@@ -42,6 +42,16 @@ final class PostRepository
         return $this->published()->with(['cover', 'category'])->orderByDesc('published_at')->orderByDesc('id')->limit($limit)->get();
     }
 
+    /**
+     * Every live post, newest first.
+     *
+     * @return Collection<int, Post>
+     */
+    public function allLive(): Collection
+    {
+        return $this->published()->orderByDesc('published_at')->orderByDesc('id')->get();
+    }
+
     public function slugIsTaken(string $slug, ?int $exceptId = null): bool
     {
         return Post::query()->where('slug', $slug)->when($exceptId !== null, fn (Builder $query): Builder => $query->whereKeyNot($exceptId))->exists();
@@ -71,9 +81,11 @@ final class PostRepository
     }
 
     /**
+     * Status published and a publish date that has come.
+     *
      * @return Builder<Post>
      */
-    private function published(): Builder
+    public function published(): Builder
     {
         return Post::query()
             ->where('status', PublishStatus::Published)
