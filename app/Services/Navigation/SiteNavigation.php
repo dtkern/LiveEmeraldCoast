@@ -5,21 +5,35 @@ declare(strict_types=1);
 namespace App\Services\Navigation;
 
 use App\Data\NavItem;
+use App\Repositories\PageRepository;
 use Illuminate\Support\Facades\Route;
 
 /**
  * The site menu and the mobile tabs, from `config/lec/navigation.php`. An
  * item whose route does not exist yet (a section a later plan builds) is left
- * out, so the menu grows as the site does.
+ * out, so the menu grows as the site does. The owner's published pages
+ * marked "show in the site menu" follow the built-in items.
  */
 final class SiteNavigation
 {
+    public function __construct(private readonly PageRepository $pages) {}
+
     /**
      * @return list<NavItem>
      */
     public function main(): array
     {
-        return $this->itemsOf('main');
+        $items = $this->itemsOf('main');
+
+        foreach ($this->pages->navigationPages() as $page) {
+            $items[] = new NavItem(
+                $page->nav_label ?: $page->title,
+                route('pages.show', $page->slug),
+                request()->routeIs('pages.show') && request()->route('slug') === $page->slug,
+            );
+        }
+
+        return $items;
     }
 
     /**
