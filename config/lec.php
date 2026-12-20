@@ -17,4 +17,31 @@ return [
     /** Dates are stored in UTC and shown in this zone (all five counties are Central). */
     'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'America/Chicago'),
 
+    /*
+    | Defaults of the site settings the owner edits in the dashboard
+    | (Settings::get('site.name')). A saved value wins; these apply otherwise.
+    */
+    'settings' => [
+        'site' => [
+            'name' => 'LiveEmeraldCoast',
+            'default_town_slug' => 'destin',
+            'contact_email' => null,
+        ],
+        'seo' => [
+            'title_suffix' => ' | LiveEmeraldCoast',
+            'default_og_media_id' => null,
+            'noindex_all' => false,
+        ],
+        /** Full profile URLs; empty profiles are not shown. */
+        'social' => [
+            'facebook' => null,
+            'instagram' => null,
+            'x' => null,
+            'tiktok' => null,
+            'youtube' => null,
+            'pinterest' => null,
+            'linkedin' => null,
+        ],
+    ],
+
 ];

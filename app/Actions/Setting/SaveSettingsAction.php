@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Actions\Setting;
+
+use App\Repositories\SettingRepository;
+use App\Services\Settings\Settings;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+use InvalidArgumentException;
+
+/**
+ * Saves site settings the owner changed. Only known keys (those of
+ * `config('lec.settings')`); a value equal to its default removes the row,
+ * so a default changed in a later deploy applies again.
+ */
+final class SaveSettingsAction
+{
+    /**
+     * Validation per key; keys not listed take any value.
+     *
+     * @var array<string, list<string>>
+     */
+    private const array RULES = [
+        'site.name' => ['required', 'string', 'max:80'],
+        'site.contact_email' => ['nullable', 'email', 'max:255'],
+        'site.default_town_slug' => ['required', 'string', 'max:140'],
+        'seo.title_suffix' => ['nullable', 'string', 'max:40'],
+        'seo.default_og_media_id' => ['nullable', 'integer'],
+        'seo.noindex_all' => ['boolean'],
+        'social.facebook' => ['nullable', 'url:https', 'max:255'],
+        'social.instagram' => ['nullable', 'url:https', 'max:255'],
+        'social.x' => ['nullable', 'url:https', 'max:255'],
+        'social.tiktok' => ['nullable', 'url:https', 'max:255'],
+        'social.youtube' => ['nullable', 'url:https', 'max:255'],
+        'social.pinterest' => ['nullable', 'url:https', 'max:255'],
+        'social.linkedin' => ['nullable', 'url:https', 'max:255'],
+    ];
+
+    public function __construct(
+        private readonly SettingRepository $settingRepository,
+        private readonly Settings $settings,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $values  by dotted key
+     */
+    public function execute(array $values): void
+    {
+        $defaults = Settings::defaults();
+
+        foreach (array_keys($values) as $key) {
+            if (! array_key_exists($key, $defaults)) {
+                throw new InvalidArgumentException("Unknown setting [{$key}].");
+            }
+        }
+
+        $rules = [];
+        $data = [];
+
+        foreach ($values as $key => $value) {
+            $field = str_replace('.', '__', $key);
+            $data[$field] = $value === '' ? null : $value;
+            $rules[$field] = self::RULES[$key] ?? [];
+        }
+
+        $validator = Validator::make($data, $rules);
+        $validator->setAttributeNames(array_map(
+            fn (string $field): string => str_replace(['__', '_'], ' ', $field),
+            array_combine(array_keys($rules), array_keys($rules)),
+        ));
+
+        if ($validator->fails()) {
+            $errors = [];
+
+            foreach ($validator->errors()->messages() as $field => $messages) {
+                $errors[str_replace('__', '.', $field)] = $messages;
+            }
+
+            throw ValidationException::withMessages($errors);
+        }
+
+        foreach ($data as $field => $value) {
+            $key = str_replace('__', '.', $field);
+            $value = $this->cast($key, $value);
+
+            if ($value === $defaults[$key]) {
+                $this->settingRepository->forget($key);
+
+                continue;
+            }
+
+            $this->settingRepository->put($key, $value);
+        }
+
+        $this->settings->refresh();
+    }
+
+    private function cast(string $key, mixed $value): mixed
+    {
+        $rules = self::RULES[$key] ?? [];
+
+        return match (true) {
+            $value === null => null,
+            in_array('boolean', $rules, true) => (bool) $value,
+            in_array('integer', $rules, true) => (int) $value,
+            default => $value,
+        };
+    }
+}
