@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Filament\Admin\Pages;
 
 use App\Actions\Setting\SaveSettingsAction;
+use App\Filament\Forms\MediaPicker;
 use App\Services\Settings\Settings;
+use App\Support\ValidationErrors;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
@@ -67,7 +69,8 @@ final class SiteSettings extends Page
             Section::make('SEO defaults')->columns(2)->schema([
                 TextInput::make('seo.title_suffix')->label('Title suffix')->maxLength(40)
                     ->helperText('Added after every page title, e.g. " | LiveEmeraldCoast".'),
-                TextInput::make('seo.default_og_media_id')->label('Default share image (media ID)')->numeric(),
+                MediaPicker::make('seo.default_og_media_id')->label('Default share image')
+                    ->helperText('Used when a page has no image of its own. 1200 × 630 works best.'),
                 Toggle::make('seo.noindex_all')->label('Hide the whole site from search engines')
                     ->helperText('Use while the site is being prepared.'),
             ]),
@@ -98,13 +101,7 @@ final class SiteSettings extends Page
         try {
             $saveSettings->execute($values);
         } catch (ValidationException $exception) {
-            $errors = [];
-
-            foreach ($exception->errors() as $key => $messages) {
-                $errors["data.{$key}"] = $messages;
-            }
-
-            throw ValidationException::withMessages($errors);
+            throw ValidationErrors::prefixed($exception, 'data');
         }
 
         $this->form->fill(Arr::undot($settings->all()));
