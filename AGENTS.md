@@ -34,7 +34,7 @@ The design is `docs/superpowers/specs/2026-12-18-liveemeraldcoast-design.md`; pl
 - Ports are published on `127.0.0.1` only. PrettyLeads uses 8101, 8102 and 3317.
 - Workers and the scheduler load code once: after changing PHP code a job or command runs, `docker compose restart worker scheduler` (run `php artisan migrate` first).
 - MySQL data lives in `docker/mysql/dbdata` (git-ignored); `docker/mysql/init/` runs only on an empty data dir and grants the test user the per-process databases of `--parallel` (`liveemeraldcoast_test_test_<n>`).
-- The app image has no Node: the Vite build runs in the image's first stage (`docker compose build app`).
+- The app image has no Node: the Vite build runs in the image's first stage (`docker compose build app`). The dev site reads `public/build` from the checkout: after a CSS/JS change run `docker compose --profile e2e run --rm playwright npm run build`. Pest renders pages without Vite (`withoutVite()` in `Tests\TestCase`).
 
 ## Test suite (mandatory)
 

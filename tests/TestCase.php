@@ -30,13 +30,15 @@ abstract class TestCase extends BaseTestCase
 
     /**
      * The suite never touches the network: any HTTP call without a matching
-     * Http::fake() throws a StrayRequestException.
+     * Http::fake() throws a StrayRequestException. Pages render without the
+     * Vite manifest (the assets are built in the image, not in the checkout).
      */
     protected function setUp(): void
     {
         parent::setUp();
 
         Http::preventStrayRequests();
+        $this->withoutVite();
     }
 
     /**

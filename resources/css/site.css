@@ -1,0 +1,75 @@
+@import 'tailwindcss';
+
+@source '../views/**/*.blade.php';
+@source '../../app/**/*.php';
+@source '../../storage/framework/views/*.php';
+
+/*
+ * The coastal palette (spec 6.3, mockup v2). Text passes WCAG AA on white:
+ * body-size teal text uses `deep`, muted text uses `muted-text`; `teal`
+ * and `muted` are for larger type and decoration only.
+ */
+@theme {
+    --color-navy: #0c2d3a;
+    --color-teal: #13a89e;
+    --color-seafoam: #3cc3b5;
+    --color-foam: #a8ece3;
+    --color-deep: #0a6f73;
+    --color-deeper: #0c4f5c;
+    --color-band: #eef7f6;
+    --color-muted: #6b8790;
+    --color-muted-text: #557079;
+    --color-line: #e6efef;
+    --color-flag-green: #8ef0a8;
+
+    --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+    html {
+        @apply text-navy antialiased;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-teal;
+    }
+}
+
+/* Rich text the owner writes (rich_text sections, blog posts). */
+@layer components {
+    .prose-coast {
+        @apply max-w-none leading-relaxed text-navy;
+    }
+
+    .prose-coast :where(h2) {
+        @apply mt-8 mb-3 text-2xl font-extrabold tracking-tight;
+    }
+
+    .prose-coast :where(h3) {
+        @apply mt-6 mb-2 text-xl font-bold;
+    }
+
+    .prose-coast :where(p, ul, ol, blockquote) {
+        @apply my-4;
+    }
+
+    .prose-coast :where(ul) {
+        @apply list-disc pl-6;
+    }
+
+    .prose-coast :where(ol) {
+        @apply list-decimal pl-6;
+    }
+
+    .prose-coast :where(a) {
+        @apply font-semibold text-deep underline;
+    }
+
+    .prose-coast :where(blockquote) {
+        @apply border-l-4 border-teal pl-4 italic text-muted-text;
+    }
+
+    .prose-coast :where(img) {
+        @apply my-6 rounded-lg;
+    }
+}
