@@ -4,7 +4,7 @@
 @if ($pictures || $data['caption'])
     <figure class="mt-12">
         @if ($pictures)
-            <div class="flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:px-6">
+            <div role="region" aria-label="{{ $data['caption'] ?: 'Pictures' }}" tabindex="0" class="flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:px-6">
                 @foreach ($pictures as $media)
                     <div class="w-72 shrink-0 snap-start md:w-96"><x-site.picture :media="$media" sizes="24rem" class="aspect-[4/3] w-full rounded-lg object-cover" /></div>
                 @endforeach

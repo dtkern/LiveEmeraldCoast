@@ -16,6 +16,11 @@ final class MediaRepository
         return $id === null ? null : Media::query()->find($id);
     }
 
+    public function findByAlt(string $alt): ?Media
+    {
+        return Media::query()->where('alt', $alt)->orderBy('id')->first();
+    }
+
     /**
      * @param  list<int>  $ids
      * @return array<int, Media> by id

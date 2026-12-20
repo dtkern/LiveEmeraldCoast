@@ -7,7 +7,7 @@
     @endif
     <div class="flex flex-1 flex-col p-5">
         @if ($post->category)
-            <p class="text-xs font-bold uppercase tracking-widest text-teal">{{ $post->category->name }}</p>
+            <p class="text-xs font-bold uppercase tracking-widest text-deep">{{ $post->category->name }}</p>
         @endif
         <h2 class="mt-1 text-lg font-bold leading-snug"><a href="{{ route('blog.show', $post->slug) }}" class="hover:underline">{{ $post->title }}</a></h2>
         @if ($post->excerpt)

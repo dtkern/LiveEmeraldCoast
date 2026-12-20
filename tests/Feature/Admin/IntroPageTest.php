@@ -64,3 +64,7 @@ it('edits an intro page without an address or menu fields', function (): void {
     expect($page->refresh()->seo_title)->toBe('Destin, the luckiest fishing village')
         ->and($page->slug)->toBeNull();
 });
+
+it('only opens intro pages of towns and areas', function (): void {
+    app(OpenIntroPageAction::class)->execute(User::factory()->create());
+})->throws(InvalidArgumentException::class);

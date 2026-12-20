@@ -72,3 +72,12 @@ it('picks the default share image with the media picker', function (): void {
 
     Livewire::test(SiteSettings::class)->assertOk();
 });
+
+it('shows a bad credit link on the media form', function (): void {
+    $media = Media::factory()->create();
+
+    Livewire::test(EditMedia::class, ['record' => $media->getRouteKey()])
+        ->fillForm(['credit_url' => 'not a link'])
+        ->call('save')
+        ->assertHasFormErrors(['credit_url']);
+});

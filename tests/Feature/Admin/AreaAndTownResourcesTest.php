@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Actions\Area\SaveAreaAction;
 use App\Actions\Town\SaveTownAction;
 use App\Enums\County;
+use App\Filament\Admin\Resources\Areas\Pages\CreateArea;
 use App\Filament\Admin\Resources\Areas\Pages\EditArea;
 use App\Filament\Admin\Resources\Areas\Pages\ListAreas;
 use App\Filament\Admin\Resources\Towns\Pages\CreateTown;
@@ -85,5 +86,24 @@ it('shows a slug error on the town form', function (): void {
     Livewire::test(CreateTown::class)
         ->fillForm(['name' => 'Destin', 'slug' => 'destin', 'county' => County::Okaloosa->value, 'latitude' => 30.39, 'longitude' => -86.49])
         ->call('create')
+        ->assertHasFormErrors(['slug']);
+});
+
+it('creates an area and shows slug errors on the edit forms', function (): void {
+    Livewire::test(CreateArea::class)
+        ->fillForm(['name' => 'Perdido', 'slug' => 'perdido', 'position' => 7])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Area::where('slug', 'perdido')->exists())->toBeTrue();
+
+    Livewire::test(EditArea::class, ['record' => Area::where('slug', 'navarre')->first()->getRouteKey()])
+        ->fillForm(['slug' => 'pensacola'])
+        ->call('save')
+        ->assertHasFormErrors(['slug']);
+
+    Livewire::test(EditTown::class, ['record' => Town::where('slug', 'navarre')->first()->getRouteKey()])
+        ->fillForm(['slug' => 'Not A Slug'])
+        ->call('save')
         ->assertHasFormErrors(['slug']);
 });

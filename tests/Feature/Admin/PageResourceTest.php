@@ -7,6 +7,7 @@ use App\Filament\Admin\Resources\Pages\PageResource;
 use App\Filament\Admin\Resources\Pages\Pages\CreatePage;
 use App\Filament\Admin\Resources\Pages\Pages\EditPage;
 use App\Filament\Admin\Resources\Pages\Pages\ListPages;
+use App\Models\Media;
 use App\Models\Page;
 use App\Models\Town;
 use App\Models\User;
@@ -145,4 +146,30 @@ it('puts a published page with show_in_nav in the menu after the config items', 
 
     expect(array_slice($labels, -2))->toBe(['Parking', 'About'])
         ->and($labels)->not->toContain('Draft');
+});
+
+it('generates a free page slug from the title', function (): void {
+    Page::factory()->custom('navarre-beach')->create();
+
+    Livewire::test(CreatePage::class)
+        ->fillForm(['title' => 'Navarre Beach'])
+        ->callFormComponentAction('slug', 'generateSlug')
+        ->assertSchemaStateSet(['slug' => 'navarre-beach-2']);
+
+    Livewire::test(CreatePage::class)
+        ->fillForm(['title' => 'Blog'])
+        ->callFormComponentAction('slug', 'generateSlug')
+        ->assertSchemaStateSet(['slug' => 'blog-2']);
+});
+
+it('shows save errors on the page editor and loads its pictures', function (): void {
+    $media = Media::factory()->create(['alt' => 'Pier at dawn']);
+    $page = Page::factory()->custom('mine')->create(['og_image_media_id' => $media->id]);
+
+    $component = Livewire::test(EditPage::class, ['record' => $page->getRouteKey()]);
+    $files = $component->instance()->callSchemaComponentMethod('form.og_image_media_id', 'getUploadedFiles');
+
+    expect(array_values($files))->toBe([['name' => 'Pier at dawn', 'size' => 0, 'type' => 'image/webp', 'url' => $media->url(480)]]);
+
+    $component->fillForm(['slug' => 'admin'])->call('save')->assertHasFormErrors(['slug']);
 });

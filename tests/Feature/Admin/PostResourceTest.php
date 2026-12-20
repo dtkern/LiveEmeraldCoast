@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 use App\Enums\PublishStatus;
 use App\Filament\Admin\Resources\PostCategories\Pages\CreatePostCategory;
+use App\Filament\Admin\Resources\PostCategories\Pages\EditPostCategory;
+use App\Filament\Admin\Resources\PostCategories\Pages\ListPostCategories;
+use App\Filament\Admin\Resources\PostCategories\PostCategoryResource;
 use App\Filament\Admin\Resources\Posts\Pages\CreatePost;
 use App\Filament\Admin\Resources\Posts\Pages\EditPost;
 use App\Filament\Admin\Resources\Posts\Pages\ListPosts;
@@ -11,6 +14,7 @@ use App\Filament\Admin\Resources\Posts\PostResource;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\User;
+use App\Repositories\PostRepository;
 use App\Services\Content\PostPreviewUrl;
 use Livewire\Livewire;
 
@@ -101,4 +105,50 @@ it('creates a category', function (): void {
         ->assertHasNoFormErrors();
 
     expect(PostCategory::sole()->name)->toBe('Food and drink');
+});
+
+it('shows a taken slug on the post form', function (): void {
+    Post::factory()->create(['slug' => 'taken']);
+
+    Livewire::test(CreatePost::class)
+        ->fillForm(['title' => 'Another', 'slug' => 'taken', 'body_html' => '<p>x</p>'])
+        ->call('create')
+        ->assertHasFormErrors(['slug']);
+
+    $post = Post::factory()->create(['slug' => 'mine']);
+
+    Livewire::test(EditPost::class, ['record' => $post->getRouteKey()])
+        ->fillForm(['slug' => 'taken'])
+        ->call('save')
+        ->assertHasFormErrors(['slug']);
+});
+
+it('lists, edits and checks categories', function (): void {
+    $category = PostCategory::factory()->create(['name' => 'Food', 'slug' => 'food']);
+    Post::factory()->count(2)->inCategory($category)->create();
+
+    $this->get(PostCategoryResource::getUrl('index'))->assertOk();
+    Livewire::test(ListPostCategories::class)->assertCanSeeTableRecords([$category])->assertTableColumnStateSet('posts_count', 2, $category);
+
+    Livewire::test(EditPostCategory::class, ['record' => $category->getRouteKey()])
+        ->fillForm(['name' => 'Food and drink'])
+        ->callFormComponentAction('slug', 'generateSlug')
+        ->assertSchemaStateSet(['slug' => 'food-and-drink'])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($category->refresh()->slug)->toBe('food-and-drink')->and($category->posts()->count())->toBe(2);
+
+    Livewire::test(CreatePostCategory::class)
+        ->fillForm(['name' => 'Copy', 'slug' => 'food-and-drink'])
+        ->call('create')
+        ->assertHasFormErrors(['slug']);
+});
+
+it('returns the latest live posts', function (): void {
+    $older = Post::factory()->published()->create(['published_at' => now()->subDays(2)]);
+    $newer = Post::factory()->published()->create(['published_at' => now()->subDay()]);
+    Post::factory()->draft()->create();
+
+    expect(app(PostRepository::class)->latestPublished(5)->pluck('id')->all())->toBe([$newer->id, $older->id]);
 });

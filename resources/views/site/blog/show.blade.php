@@ -1,7 +1,7 @@
 {{-- A post: category, title, date, sponsor label, cover and body. --}}
 <x-site::app :title="$post->title" :seo="$seo">
     <article class="mx-auto max-w-3xl px-4 pt-10 md:px-6">
-        <p class="text-xs font-bold uppercase tracking-widest text-teal">
+        <p class="text-xs font-bold uppercase tracking-widest text-deep">
             <a href="{{ route('blog.index') }}" class="hover:underline">Blog</a>
             @if ($post->category)
                 <span aria-hidden="true">·</span>
