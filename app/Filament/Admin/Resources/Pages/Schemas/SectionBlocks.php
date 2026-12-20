@@ -8,6 +8,7 @@ use App\Data\SectionDefinition;
 use App\Filament\Forms\MediaPicker;
 use App\Services\Content\LiveSectionRegistry;
 use App\Services\Content\SectionRegistry;
+use App\Support\SafeLink;
 use Filament\Forms\Components\Builder\Block;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
@@ -139,7 +140,7 @@ final class SectionBlocks
                 Textarea::make('subheadline')->rows(2)->maxLength(300)->columnSpanFull(),
                 MediaPicker::make('image_media_id')->label('Picture')->columnSpanFull(),
                 TextInput::make('cta_label')->label('Button label')->maxLength(40),
-                TextInput::make('cta_url')->label('Button link')->maxLength(255)->placeholder('/towns/destin or https://…'),
+                TextInput::make('cta_url')->label('Button link')->maxLength(255)->regex(SafeLink::PATTERN)->validationMessages(['regex' => SafeLink::MESSAGE])->placeholder('/towns/destin or https://…'),
             ],
             'rich_text' => [
                 self::richEditor('html')->label('Text')->columnSpanFull(),
@@ -163,14 +164,14 @@ final class SectionBlocks
                 TextInput::make('headline')->maxLength(120)->columnSpanFull(),
                 Textarea::make('text')->rows(2)->maxLength(300)->columnSpanFull(),
                 TextInput::make('cta_label')->label('Button label')->maxLength(40),
-                TextInput::make('cta_url')->label('Button link')->maxLength(255),
+                TextInput::make('cta_url')->label('Button link')->maxLength(255)->regex(SafeLink::PATTERN)->validationMessages(['regex' => SafeLink::MESSAGE]),
             ],
             'link_cards' => [
                 TextInput::make('heading')->maxLength(120)->columnSpanFull(),
                 Repeater::make('items')->label('Cards')
                     ->schema([
                         TextInput::make('title')->required()->maxLength(80),
-                        TextInput::make('url')->label('Link')->maxLength(255),
+                        TextInput::make('url')->label('Link')->maxLength(255)->regex(SafeLink::PATTERN)->validationMessages(['regex' => SafeLink::MESSAGE]),
                         Textarea::make('text')->rows(2)->maxLength(200)->columnSpanFull(),
                         MediaPicker::make('image_media_id')->label('Picture')->columnSpanFull(),
                     ])

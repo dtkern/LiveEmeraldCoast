@@ -55,7 +55,7 @@ it('schedules a post for a future date', function (): void {
     $when = now()->addDays(3)->startOfMinute();
 
     Livewire::test(EditPost::class, ['record' => $post->getRouteKey()])
-        ->fillForm(['published_at' => $when->toDateTimeString()])
+        ->fillForm(['published_at' => $when->copy()->timezone('America/Chicago')->toDateTimeString()])
         ->callAction('publish')
         ->assertActionHidden('publish')
         ->assertActionVisible('unpublish');

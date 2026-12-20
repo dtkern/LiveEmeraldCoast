@@ -18,6 +18,10 @@
         @endif
     </x-slot:hero>
 
+    @if ($sponsoredBy)
+        <p class="mx-auto mt-6 max-w-7xl px-4 text-xs font-bold uppercase tracking-widest text-muted-text md:px-6">Sponsored by {{ $sponsoredBy }}</p>
+    @endif
+
     {{ $renderer->render($introSections, $context) }}
     {{ $renderer->render($automaticSections, $context) }}
 </x-site::app>

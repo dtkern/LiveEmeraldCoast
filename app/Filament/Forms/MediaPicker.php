@@ -49,4 +49,20 @@ final class MediaPicker extends FileUpload
 
         $this->deleteUploadedFileUsing(static function (): void {});
     }
+
+    /**
+     * The media id in a picker's state while editing (a list of uploads) or once saved (the id).
+     */
+    public static function idOf(mixed $state): ?int
+    {
+        $id = null;
+
+        foreach (is_array($state) ? $state : [$state] as $value) {
+            if (is_numeric($value)) {
+                $id = (int) $value;
+            }
+        }
+
+        return $id;
+    }
 }

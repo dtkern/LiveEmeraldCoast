@@ -27,10 +27,12 @@ final readonly class BlogController
 
     public function index(): View
     {
+        $posts = $this->posts->publishedPaginated(null, self::PER_PAGE);
+
         return view('site.blog.index', [
-            'posts' => $this->posts->publishedPaginated(null, self::PER_PAGE),
+            'posts' => $posts,
             'categories' => $this->categories->ordered(),
-            'seo' => $this->seo->forBlogIndex(),
+            'seo' => $this->seo->forBlogIndex($posts->currentPage()),
         ]);
     }
 
@@ -40,10 +42,12 @@ final readonly class BlogController
 
         abort_if($category === null, 404);
 
+        $posts = $this->posts->publishedPaginated($category, self::PER_PAGE);
+
         return view('site.blog.category', [
             'category' => $category,
-            'posts' => $this->posts->publishedPaginated($category, self::PER_PAGE),
-            'seo' => $this->seo->forCategory($category),
+            'posts' => $posts,
+            'seo' => $this->seo->forCategory($category, $posts->currentPage()),
         ]);
     }
 

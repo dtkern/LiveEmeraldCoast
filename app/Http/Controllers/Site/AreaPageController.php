@@ -48,7 +48,8 @@ final readonly class AreaPageController
             'introHero' => $sections['hero'],
             'introSections' => $sections['rest'],
             'automaticSections' => $this->automatic->forArea($area),
-            'context' => PageContext::forRequest($area),
+            'context' => PageContext::forRequest($area)->sponsoredBy($sections['sponsored_by']),
+            'sponsoredBy' => $sections['sponsored_by'],
             'seo' => $this->seo->forArea($area, $intro),
         ]);
     }

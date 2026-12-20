@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Filament\Forms;
 
+use App\Data\SeoMeta;
 use App\Repositories\MediaRepository;
 use App\Services\Seo\SeoMetaBuilder;
+use Closure;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Components\ViewField;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * The SEO fields of a page, post or category (App\Support\SeoColumns) with
@@ -22,8 +25,9 @@ final class SeoFieldset
 {
     /**
      * @param  string  $titleField  the record's own title field, the default of the search and share titles
+     * @param  (Closure(Get, ?Model): SeoMeta)|null  $seoFor  the record's SEO head from the form state (SharePreviewSeo); the preview shows its share card
      */
-    public static function make(string $titleField = 'title'): Section
+    public static function make(string $titleField = 'title', ?Closure $seoFor = null): Section
     {
         return Section::make('Search and sharing')
             ->description('Leave a field empty to use the default shown under it.')
@@ -48,7 +52,7 @@ final class SeoFieldset
                     ->view('filament.forms.share-preview')
                     ->dehydrated(false)
                     ->columnSpanFull()
-                    ->viewData(fn (Get $get): array => ['preview' => self::previewData([
+                    ->viewData(fn (Get $get, ?Model $record): array => ['preview' => $seoFor !== null ? self::previewOf($seoFor($get, $record)) : self::previewData([
                         'title' => $get($titleField),
                         'slug' => $get('slug'),
                         'seo_title' => $get('seo_title'),
@@ -58,6 +62,21 @@ final class SeoFieldset
                         'og_image_media_id' => $get('og_image_media_id'),
                     ])]),
             ]);
+    }
+
+    /**
+     * The share card of a SEO head.
+     *
+     * @return array{title: string, description: string, host: string, image_url: string|null}
+     */
+    public static function previewOf(SeoMeta $seo): array
+    {
+        return [
+            'title' => $seo->ogTitle,
+            'description' => $seo->ogDescription,
+            'host' => (string) parse_url((string) config('app.url'), PHP_URL_HOST),
+            'image_url' => $seo->ogImage?->url,
+        ];
     }
 
     /**
@@ -77,15 +96,7 @@ final class SeoFieldset
             ?? self::text($state['seo_description'] ?? null)
             ?? 'The first 160 characters of the text.';
 
-        $mediaId = null;
-
-        foreach ((array) ($state['og_image_media_id'] ?? []) as $value) {
-            if (is_numeric($value)) {
-                $mediaId = (int) $value;
-            }
-        }
-
-        $media = app(MediaRepository::class)->find($mediaId);
+        $media = app(MediaRepository::class)->find(MediaPicker::idOf($state['og_image_media_id'] ?? null));
 
         return [
             'title' => $title,

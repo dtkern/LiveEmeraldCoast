@@ -16,7 +16,8 @@ test('the town picker switches to Pensacola and the choice survives a reload', a
     await page.goto('/');
 
     await page.locator('[data-current-town] summary').click();
-    await Promise.all([page.waitForURL('**/'), page.getByLabel('Your town').selectOption('pensacola')]);
+    await page.getByLabel('Your town').selectOption('pensacola');
+    await Promise.all([page.waitForURL('**/'), page.getByRole('button', { name: 'Show this town' }).click()]);
 
     await expect(page.locator('[data-current-town]')).toHaveAttribute('data-current-town', 'pensacola');
     await page.reload();

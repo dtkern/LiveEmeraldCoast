@@ -36,3 +36,7 @@ it('sends the www home page to the bare host and leaves other hosts alone', func
     $this->get('http://www.liveemeraldcoast.test/')->assertStatus(301)->assertRedirect('http://liveemeraldcoast.test/');
     $this->get('http://webserver/areas')->assertOk();
 });
+
+it('sends the dashboard on www to the bare host too, so previews keep their signature', function (): void {
+    $this->get('http://www.liveemeraldcoast.test/admin/login')->assertStatus(301)->assertRedirect('http://liveemeraldcoast.test/admin/login');
+});

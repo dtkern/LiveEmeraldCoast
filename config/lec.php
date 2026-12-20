@@ -22,7 +22,7 @@ return [
     | may not take them as its slug (SavePageAction).
     */
     'reserved_slugs' => [
-        'admin', 'api', 'areas', 'account', 'advertise', 'beaches', 'blog', 'eat', 'events',
+        'admin', 'api', 'areas', 'account', 'advertise', 'beaches', 'blog', 'build', 'css', 'eat', 'events', 'filament', 'fonts', 'js',
         'livewire', 'login', 'members', 'newsletter', 'preview', 'register', 'robots.txt', 'saved',
         'sitemap.xml', 'stay', 'storage', 'things-to-do', 'town', 'towns', 'up',
     ],

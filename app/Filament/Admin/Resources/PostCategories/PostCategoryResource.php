@@ -8,6 +8,7 @@ use App\Filament\Admin\Resources\PostCategories\Pages\CreatePostCategory;
 use App\Filament\Admin\Resources\PostCategories\Pages\EditPostCategory;
 use App\Filament\Admin\Resources\PostCategories\Pages\ListPostCategories;
 use App\Filament\Forms\SeoFieldset;
+use App\Filament\Forms\SharePreviewSeo;
 use App\Models\PostCategory;
 use App\Repositories\PostCategoryRepository;
 use App\Services\Content\SlugGenerator;
@@ -60,7 +61,7 @@ final class PostCategoryResource extends Resource
                     ),
                 Textarea::make('description')->rows(2)->maxLength(300)->columnSpanFull(),
             ]),
-            SeoFieldset::make('name'),
+            SeoFieldset::make('name', SharePreviewSeo::forCategory(...)),
         ]);
     }
 

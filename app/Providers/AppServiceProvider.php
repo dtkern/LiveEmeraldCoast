@@ -19,6 +19,7 @@ use App\Services\Seo\Sitemap\PostSitemapSource;
 use App\Services\Seo\Sitemap\TownSitemapSource;
 use App\Services\Seo\SitemapBuilder;
 use App\Services\Settings\Settings;
+use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
@@ -45,6 +46,9 @@ final class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // The dashboard reads and shows dates in the coast's time (stored in UTC).
+        FilamentTimezone::set((string) config('lec.display_timezone'));
+
         Blade::anonymousComponentPath(resource_path('views/site/layouts'), 'site');
 
         Relation::morphMap([

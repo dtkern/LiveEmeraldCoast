@@ -90,3 +90,13 @@ it('adds Blog to the site menu', function (): void {
 
     expect($labels)->toContain('Blog');
 });
+
+it('gives each page of the list its own canonical address', function (): void {
+    Post::factory()->published()->count(13)->create();
+    $food = PostCategory::factory()->create(['slug' => 'food']);
+    Post::factory()->published()->inCategory($food)->count(13)->create();
+
+    $this->get('/blog')->assertSee('<link rel="canonical" href="'.url('/blog').'"', false);
+    $this->get('/blog?page=2')->assertSee('<link rel="canonical" href="'.url('/blog').'?page=2"', false);
+    $this->get('/blog/category/food?page=2')->assertSee('<link rel="canonical" href="'.url('/blog/category/food').'?page=2"', false);
+});

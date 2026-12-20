@@ -62,3 +62,12 @@ it('does not remember an unknown or hidden town', function (string $town): void 
     $this->from('http://localhost/blog')->post('/town', ['town' => $town])
         ->assertRedirect('http://localhost/blog')->assertCookieMissing('lec_town');
 })->with(['made-up', 'navarre', '']);
+
+it('changes town only when the visitor asks, not on every keystroke', function (): void {
+    $this->seed(AreaSeeder::class);
+
+    $html = (string) $this->get('/towns/destin')->getContent();
+
+    expect($html)->toContain('Show this town')->not->toContain('x-on:change="$el.form.submit()"')
+        ->and(substr_count($html, ' selected'))->toBeLessThanOrEqual(1);
+});

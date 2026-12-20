@@ -10,6 +10,7 @@ use App\Filament\Admin\Resources\Posts\Pages\EditPost;
 use App\Filament\Admin\Resources\Posts\Pages\ListPosts;
 use App\Filament\Forms\MediaPicker;
 use App\Filament\Forms\SeoFieldset;
+use App\Filament\Forms\SharePreviewSeo;
 use App\Models\Post;
 use App\Repositories\PostRepository;
 use App\Services\Content\SlugGenerator;
@@ -79,7 +80,7 @@ final class PostResource extends Resource
                 TextInput::make('sponsored_by')->label('Sponsored by')->maxLength(120)
                     ->helperText('Shows "Sponsored by …" and marks the outside links as sponsored.'),
             ]),
-            SeoFieldset::make()->columnSpanFull(),
+            SeoFieldset::make(seoFor: SharePreviewSeo::forPost(...))->columnSpanFull(),
         ]);
     }
 

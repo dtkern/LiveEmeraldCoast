@@ -14,7 +14,7 @@
             <p class="mt-2 text-sm text-muted-text">{{ $post->excerpt }}</p>
         @endif
         <p class="mt-auto pt-4 text-xs text-muted-text">
-            <time datetime="{{ $post->published_at?->toDateString() }}">{{ $post->published_at?->format('F j, Y') }}</time>
+            <time datetime="{{ $post->published_at?->toDateString() }}">{{ $post->published_at?->timezone(config('lec.display_timezone'))->format('F j, Y') }}</time>
             @if ($post->sponsored_by)
                 · Sponsored
             @endif

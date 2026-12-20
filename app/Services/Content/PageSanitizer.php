@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services\Content;
 
+use App\Support\SafeLink;
+
 /**
  * Normalizes sections before they are stored: only known types survive,
  * each as `{type, variant, data}` with a variant of its type and exactly the
@@ -75,6 +77,10 @@ final readonly class PageSanitizer
     {
         if ($field === 'html' || str_ends_with($field, '_html')) {
             return $this->htmlSanitizer->clean(is_string($value) ? $value : null, $sponsored);
+        }
+
+        if ($field === 'cta_url' || $field === 'url') {
+            return SafeLink::href($value);
         }
 
         return $value;

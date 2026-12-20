@@ -39,7 +39,8 @@ final readonly class TownPageController
             'introHero' => $sections['hero'],
             'introSections' => $sections['rest'],
             'automaticSections' => $this->automatic->forTown($town),
-            'context' => PageContext::forRequest($town),
+            'context' => PageContext::forRequest($town)->sponsoredBy($sections['sponsored_by']),
+            'sponsoredBy' => $sections['sponsored_by'],
             'seo' => $this->seo->forTown($town, $intro),
         ]);
     }

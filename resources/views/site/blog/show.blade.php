@@ -11,7 +11,7 @@
         <h1 class="mt-2 text-3xl font-extrabold leading-tight tracking-tight md:text-5xl">{{ $post->title }}</h1>
         <p class="mt-3 text-sm text-muted-text">
             @if ($post->published_at)
-                <time datetime="{{ $post->published_at->toIso8601String() }}">{{ $post->published_at->format('F j, Y') }}</time>
+                <time datetime="{{ $post->published_at->toIso8601String() }}">{{ $post->published_at->timezone(config('lec.display_timezone'))->format('F j, Y') }}</time>
             @else
                 Not published yet
             @endif

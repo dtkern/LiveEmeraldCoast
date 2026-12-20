@@ -18,7 +18,16 @@ final readonly class PageContext
         public ?Town $town,
         public ?Area $area,
         public bool $isPreview = false,
+        public bool $sponsored = false,
     ) {}
+
+    /**
+     * The same place, for sponsored content (outbound links get `nofollow sponsored`).
+     */
+    public function sponsoredBy(?string $sponsor): self
+    {
+        return new self($this->town, $this->area, $this->isPreview, filled($sponsor));
+    }
 
     /**
      * A town subject: that town and its first area; an area subject: that

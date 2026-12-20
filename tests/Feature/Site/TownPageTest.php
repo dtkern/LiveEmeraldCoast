@@ -92,3 +92,14 @@ it('shows sections that later plans append', function (): void {
 
     $this->get('/towns/gulf-breeze')->assertSeeInOrder(['Nearby in the Navarre area', 'Later plan']);
 });
+
+it('labels a sponsored intro page and marks its links', function (): void {
+    Page::factory()->intro($this->town)->published()->create([
+        'sponsored_by' => 'Destin Charters',
+        'sections' => [['type' => 'cta_band', 'variant' => 'light', 'data' => ['headline' => 'Fish with us', 'text' => null, 'cta_label' => 'Book', 'cta_url' => 'https://charters.example']]],
+    ]);
+
+    $this->get('/towns/gulf-breeze')
+        ->assertSee('Sponsored by Destin Charters')
+        ->assertSee('href="https://charters.example" rel="noopener nofollow sponsored"', false);
+});

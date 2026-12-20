@@ -52,7 +52,7 @@ final class PageController
     {
         return view('site.page', [
             'page' => $page,
-            'context' => $context,
+            'context' => $context->sponsoredBy($page->sponsored_by),
             'seo' => $this->seo->forPage($page, $context),
         ]);
     }

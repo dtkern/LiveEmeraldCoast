@@ -8,7 +8,7 @@
                 @endif
             </div>
             @if ($data['cta_label'] && $data['cta_url'])
-                <a href="{{ $data['cta_url'] }}" class="inline-block shrink-0 rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white hover:bg-deeper">{{ $data['cta_label'] }}</a>
+                <a href="{{ $data['cta_url'] }}"@if ($rel = App\Support\SafeLink::rel($data['cta_url'], $context->sponsored)) rel="{{ $rel }}"@endif class="inline-block shrink-0 rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white hover:bg-deeper">{{ $data['cta_label'] }}</a>
             @endif
         </div>
     </section>

@@ -2,11 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Actions\Page\OpenIntroPageAction;
 use App\Actions\Setting\SaveSettingsAction;
 use App\Data\SeoImage;
 use App\Data\SeoMeta;
+use App\Filament\Admin\Resources\Pages\Pages\EditPage;
 use App\Filament\Forms\SeoFieldset;
+use App\Models\Media;
 use App\Models\Page;
+use App\Models\Town;
+use App\Models\User;
 use App\Services\Seo\JsonLdValidator;
 use Database\Seeders\AreaSeeder;
 use Database\Seeders\HomePageSeeder;
@@ -65,4 +70,22 @@ it('previews the share card with the page title when the share title is empty', 
     expect($preview['title'])->toBe('Navarre Beach')
         ->and($preview['host'])->toBe(parse_url(config('app.url'), PHP_URL_HOST))
         ->and(view('filament.forms.share-preview', ['preview' => $preview])->render())->toContain('Navarre Beach');
+});
+
+it('previews the share card with the defaults the site uses', function (): void {
+    $this->seed(AreaSeeder::class);
+    $this->actingAs(User::factory()->owner()->create());
+    $hero = Media::factory()->create();
+    $home = Page::factory()->home()->published()->create(['sections' => [
+        ['type' => 'hero', 'variant' => 'full_bleed', 'data' => ['headline' => 'Gulf days', 'subheadline' => 'Sugar-white sand and emerald water all year.', 'image_media_id' => $hero->id, 'cta_label' => null, 'cta_url' => null]],
+    ]]);
+    $intro = app(OpenIntroPageAction::class)->execute(Town::where('slug', 'destin')->firstOrFail());
+
+    Livewire\Livewire::test(EditPage::class, ['record' => $home->getRouteKey()])
+        ->assertSee('LiveEmeraldCoast · Beaches, events and things to do')
+        ->assertSee('Gulf days Sugar-white sand and emerald water all year.')
+        ->assertSee($hero->url(1600), false);
+
+    Livewire\Livewire::test(EditPage::class, ['record' => $intro->getRouteKey()])
+        ->assertSee('Things to do in Destin, Florida');
 });

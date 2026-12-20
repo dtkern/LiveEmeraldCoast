@@ -6,6 +6,7 @@ namespace App\Filament\Admin\Resources\Pages\Schemas;
 
 use App\Enums\PageKind;
 use App\Filament\Forms\SeoFieldset;
+use App\Filament\Forms\SharePreviewSeo;
 use App\Models\Page;
 use App\Repositories\PageRepository;
 use App\Services\Content\SlugGenerator;
@@ -64,7 +65,7 @@ final class PageForm
                         ->blockNumbers(false)
                         ->addActionLabel('Add a section'),
                 ]),
-                Tab::make('SEO')->schema([SeoFieldset::make()]),
+                Tab::make('SEO')->schema([SeoFieldset::make(seoFor: SharePreviewSeo::forPage(...))]),
                 Tab::make('Menu')->visible($isCustom)->columns(3)->schema([
                     Toggle::make('show_in_nav')->label('Show in the site menu')->columnSpanFull(),
                     TextInput::make('nav_label')->label('Menu label')->maxLength(40)->placeholder('The page title'),

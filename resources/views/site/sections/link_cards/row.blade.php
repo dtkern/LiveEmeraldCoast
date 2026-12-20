@@ -14,7 +14,7 @@
                     @endif
                     <h3 class="font-bold">
                         @if (filled($item['url'] ?? null))
-                            <a href="{{ $item['url'] }}" class="hover:underline">{{ $item['title'] }}</a>
+                            <a href="{{ $item['url'] }}"@if ($rel = App\Support\SafeLink::rel($item['url'], $context->sponsored)) rel="{{ $rel }}"@endif class="hover:underline">{{ $item['title'] }}</a>
                         @else
                             {{ $item['title'] }}
                         @endif

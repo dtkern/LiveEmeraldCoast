@@ -43,4 +43,12 @@ final readonly class SeoMeta
             $this->ogTitle, $this->ogDescription, $this->ogImage, $this->ogType, $this->twitterSite, $jsonLd,
         );
     }
+
+    public function withCanonical(string $canonical): self
+    {
+        return new self(
+            $this->title, $this->description, $canonical, $this->robots, $this->siteName,
+            $this->ogTitle, $this->ogDescription, $this->ogImage, $this->ogType, $this->twitterSite, $this->jsonLd,
+        );
+    }
 }

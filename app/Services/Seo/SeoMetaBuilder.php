@@ -151,7 +151,7 @@ final readonly class SeoMetaBuilder
         ]);
     }
 
-    public function forCategory(PostCategory $category): SeoMeta
+    public function forCategory(PostCategory $category, int $page = 1): SeoMeta
     {
         $seo = $this->build(
             $category,
@@ -161,14 +161,14 @@ final readonly class SeoMetaBuilder
             '/blog/category/'.$category->slug,
         );
 
-        return $seo->withJsonLd([$this->jsonLd->breadcrumbs([
+        return self::paged($seo, $page, filled($category->canonical_url))->withJsonLd([$this->jsonLd->breadcrumbs([
             ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
             ['name' => 'Blog', 'url' => self::canonicalFor('/blog')],
             ['name' => $category->name, 'url' => $seo->canonical],
         ])]);
     }
 
-    public function forBlogIndex(): SeoMeta
+    public function forBlogIndex(int $page = 1): SeoMeta
     {
         $seo = $this->build(
             new NoSeoFields,
@@ -178,10 +178,19 @@ final readonly class SeoMetaBuilder
             '/blog',
         );
 
-        return $seo->withJsonLd([$this->jsonLd->breadcrumbs([
+        return self::paged($seo, $page, false)->withJsonLd([$this->jsonLd->breadcrumbs([
             ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
             ['name' => 'Blog', 'url' => $seo->canonical],
         ])]);
+    }
+
+    /**
+     * Page N (> 1) of a list is its own canonical address (`?page=N`),
+     * unless the owner set a canonical address.
+     */
+    private static function paged(SeoMeta $seo, int $page, bool $ownerCanonical): SeoMeta
+    {
+        return $page > 1 && ! $ownerCanonical ? $seo->withCanonical($seo->canonical.'?page='.$page) : $seo;
     }
 
     public function build(
