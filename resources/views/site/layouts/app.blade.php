@@ -7,7 +7,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0c2d3a">
-    <title>{{ $title ?? config('lec.settings.site.name') }}</title>
+    @if ($seo)
+        <x-site.head :seo="$seo" />
+    @else
+        <title>{{ $title ?? config('lec.settings.site.name') }}</title>
+    @endif
     @vite(['resources/css/site.css', 'resources/js/site.js'])
     {{ $head ?? '' }}
 </head>

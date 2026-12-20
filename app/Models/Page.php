@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Contracts\HasSeoFields;
 use App\Enums\PageKind;
 use App\Enums\PublishStatus;
 use Carbon\CarbonImmutable;
@@ -45,10 +46,15 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
     'show_in_nav', 'nav_label', 'nav_position', 'sponsored_by', 'published_at',
     'seo_title', 'seo_description', 'canonical_url', 'noindex', 'og_title', 'og_description', 'og_image_media_id',
 ])]
-final class Page extends Model
+final class Page extends Model implements HasSeoFields
 {
     /** @use HasFactory<PageFactory> */
     use HasFactory;
+
+    public function seoField(string $name): mixed
+    {
+        return $this->getAttribute($name);
+    }
 
     public function isPublished(): bool
     {

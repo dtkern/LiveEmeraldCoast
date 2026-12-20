@@ -1,0 +1,208 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Seo;
+
+use App\Contracts\HasSeoFields;
+use App\Data\PageContext;
+use App\Data\SeoImage;
+use App\Data\SeoMeta;
+use App\Enums\PageKind;
+use App\Models\Media;
+use App\Models\Page;
+use App\Repositories\MediaRepository;
+use App\Services\Settings\Settings;
+use Illuminate\Support\Str;
+
+/**
+ * The SEO head of every public page (spec 6.4): the owner's SEO fields where
+ * set, generated defaults otherwise, so the owner overrides only what they want.
+ */
+final readonly class SeoMetaBuilder
+{
+    public const int DESCRIPTION_LENGTH = 160;
+
+    public const string ROBOTS_HIDDEN = 'noindex, nofollow';
+
+    public const string HOME_TITLE_TAIL = ' · Beaches, events and things to do from Panama City to Pensacola';
+
+    public const string SITE_DESCRIPTION = 'Beaches, events, places to eat and stay, and things to do on Florida\'s Emerald Coast, from Panama City to Pensacola.';
+
+    private const int SHARE_WIDTH = 1600;
+
+    public function __construct(
+        private Settings $settings,
+        private MediaRepository $mediaRepository,
+        private JsonLdBuilder $jsonLd,
+    ) {}
+
+    public function forPage(Page $page, PageContext $context): SeoMeta
+    {
+        $isHome = $page->kind === PageKind::Home;
+        $path = $isHome ? '/' : '/'.$page->slug;
+
+        $seo = $this->build(
+            $page,
+            $isHome ? $this->siteName().self::HOME_TITLE_TAIL : $page->title,
+            self::plainTextOfSections($page->sections ?? []),
+            $this->heroImageOf($page),
+            $path,
+            isPreview: $context->isPreview,
+        );
+
+        return $seo->withJsonLd($isHome ? [$this->jsonLd->website()] : [$this->jsonLd->breadcrumbs([
+            ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+            ['name' => $page->title, 'url' => $seo->canonical],
+        ])]);
+    }
+
+    public function build(
+        HasSeoFields $subject,
+        string $fallbackTitle,
+        string $fallbackText,
+        ?Media $fallbackImage,
+        string $path,
+        string $ogType = 'website',
+        bool $isPreview = false,
+    ): SeoMeta {
+        $baseTitle = self::filled($subject->seoField('seo_title')) ?? $fallbackTitle;
+        $description = self::filled($subject->seoField('seo_description')) ?? self::excerpt($fallbackText);
+        $hidden = $isPreview || (bool) $subject->seoField('noindex') || (bool) $this->settings->get('seo.noindex_all');
+        $image = $this->mediaRepository->find(self::intOrNull($subject->seoField('og_image_media_id')))
+            ?? $fallbackImage
+            ?? $this->mediaRepository->find(self::intOrNull($this->settings->get('seo.default_og_media_id')));
+
+        return new SeoMeta(
+            title: $this->withSuffix($baseTitle),
+            description: $description,
+            canonical: self::filled($subject->seoField('canonical_url')) ?? self::canonicalFor($path),
+            robots: $hidden ? self::ROBOTS_HIDDEN : null,
+            siteName: $this->siteName(),
+            ogTitle: self::filled($subject->seoField('og_title')) ?? $baseTitle,
+            ogDescription: self::filled($subject->seoField('og_description')) ?? $description,
+            ogImage: $image === null ? null : self::shareImage($image),
+            ogType: $ogType,
+            twitterSite: $this->twitterHandle(),
+        );
+    }
+
+    /**
+     * APP_URL plus the path, without a query string or a trailing slash (but `/`).
+     */
+    public static function canonicalFor(string $path): string
+    {
+        $path = '/'.trim((string) parse_url($path, PHP_URL_PATH), '/');
+
+        return JsonLdBuilder::siteUrl().$path;
+    }
+
+    /**
+     * The first DESCRIPTION_LENGTH characters of the text, cut at a word, with "…".
+     */
+    public static function excerpt(string $text): string
+    {
+        $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+
+        if ($text === '') {
+            return self::SITE_DESCRIPTION;
+        }
+
+        if (mb_strlen($text) <= self::DESCRIPTION_LENGTH) {
+            return $text;
+        }
+
+        $cut = mb_substr($text, 0, self::DESCRIPTION_LENGTH);
+        $lastSpace = mb_strrpos($cut, ' ');
+
+        return rtrim($lastSpace === false ? $cut : mb_substr($cut, 0, $lastSpace), ' ,.;:-–—').'…';
+    }
+
+    /**
+     * The readable text of stored sections, in order.
+     *
+     * @param  iterable<mixed>  $sections
+     */
+    public static function plainTextOfSections(iterable $sections): string
+    {
+        $parts = [];
+
+        foreach ($sections as $section) {
+            $data = is_array($section) && is_array($section['data'] ?? null) ? $section['data'] : [];
+
+            array_walk_recursive($data, function (mixed $value, string|int $key) use (&$parts): void {
+                if (is_string($value) && in_array($key, ['headline', 'subheadline', 'html', 'text', 'question', 'answer_html', 'caption', 'heading', 'title'], true)) {
+                    $parts[] = html_entity_decode(strip_tags(str_replace('<', ' <', $value)), ENT_QUOTES | ENT_HTML5);
+                }
+            });
+        }
+
+        return implode(' ', $parts);
+    }
+
+    public function withSuffix(string $title): string
+    {
+        $siteName = $this->siteName();
+
+        if ($siteName !== '' && Str::contains($title, $siteName)) {
+            return $title;
+        }
+
+        return $title.(string) $this->settings->get('seo.title_suffix');
+    }
+
+    private function heroImageOf(Page $page): ?Media
+    {
+        foreach ($page->sections ?? [] as $section) {
+            if ($section['type'] === 'hero') {
+                return $this->mediaRepository->find(self::intOrNull($section['data']['image_media_id'] ?? null));
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The 1600 wide variant when there is one, else the original.
+     */
+    private static function shareImage(Media $media): SeoImage
+    {
+        if (isset($media->variants[self::SHARE_WIDTH])) {
+            return new SeoImage(
+                $media->url(self::SHARE_WIDTH),
+                self::SHARE_WIDTH,
+                (int) round($media->height * self::SHARE_WIDTH / max(1, $media->width)),
+                $media->alt,
+            );
+        }
+
+        return new SeoImage($media->url(), $media->width, $media->height, $media->alt);
+    }
+
+    /**
+     * `@handle` from the X profile URL (https://x.com/handle).
+     */
+    private function twitterHandle(): ?string
+    {
+        $url = $this->settings->get('social.x');
+        $path = is_string($url) ? trim((string) parse_url($url, PHP_URL_PATH), '/') : '';
+        $handle = explode('/', $path)[0];
+
+        return preg_match('/^[A-Za-z0-9_]+$/', $handle) === 1 ? '@'.$handle : null;
+    }
+
+    private function siteName(): string
+    {
+        return (string) $this->settings->get('site.name');
+    }
+
+    private static function filled(mixed $value): ?string
+    {
+        return is_string($value) && trim($value) !== '' ? trim($value) : null;
+    }
+
+    private static function intOrNull(mixed $value): ?int
+    {
+        return is_numeric($value) ? (int) $value : null;
+    }
+}

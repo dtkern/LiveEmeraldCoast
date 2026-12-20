@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Site;
 use App\Data\PageContext;
 use App\Models\Page;
 use App\Repositories\PageRepository;
+use App\Services\Seo\SeoMetaBuilder;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
 
@@ -16,7 +17,10 @@ use Illuminate\Http\Response;
  */
 final class PageController
 {
-    public function __construct(private readonly PageRepository $pages) {}
+    public function __construct(
+        private readonly PageRepository $pages,
+        private readonly SeoMetaBuilder $seo,
+    ) {}
 
     public function home(): View
     {
@@ -46,6 +50,10 @@ final class PageController
 
     private function show(Page $page, PageContext $context): View
     {
-        return view('site.page', ['page' => $page, 'context' => $context]);
+        return view('site.page', [
+            'page' => $page,
+            'context' => $context,
+            'seo' => $this->seo->forPage($page, $context),
+        ]);
     }
 }
