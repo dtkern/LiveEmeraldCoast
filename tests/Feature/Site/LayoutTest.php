@@ -13,16 +13,16 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 
 beforeEach(function (): void {
-    Route::middleware('web')->get('/up-layout', fn (): string => Blade::render(
+    Route::middleware('web')->get('/_test/layout', fn (): string => Blade::render(
         '<x-site::app title="Layout test"><x-slot:hero><div>Hero here</div></x-slot:hero><p>Body here</p></x-site::app>'
     ));
-    Route::middleware('web')->get('/up-plain', fn (): string => Blade::render('<x-site::app title="Plain"><p>Body here</p></x-site::app>'));
+    Route::middleware('web')->get('/_test/plain', fn (): string => Blade::render('<x-site::app title="Plain"><p>Body here</p></x-site::app>'));
 });
 
 it('renders the layout with header, town picker, footer areas and no conditions strip', function (): void {
     $this->seed(AreaSeeder::class);
 
-    $this->get('/up-layout')
+    $this->get('/_test/layout')
         ->assertOk()
         ->assertSee('LiveEmeraldCoast')->assertSee('Destin')->assertSee('Gulf Breeze')
         ->assertSee('<title>Layout test</title>', false)
@@ -34,13 +34,13 @@ it('renders the layout with header, town picker, footer areas and no conditions 
 });
 
 it('uses the solid header without a hero', function (): void {
-    $this->get('/up-plain')->assertOk()->assertSee('data-header="solid"', false)->assertSee('Body here');
+    $this->get('/_test/plain')->assertOk()->assertSee('data-header="solid"', false)->assertSee('Body here');
 });
 
 it('lists the social profiles that are set', function (): void {
     app(SaveSettingsAction::class)->execute(['social.instagram' => 'https://www.instagram.com/liveemeraldcoast']);
 
-    $this->get('/up-plain')->assertSee('https://www.instagram.com/liveemeraldcoast')->assertDontSee('facebook.com');
+    $this->get('/_test/plain')->assertSee('https://www.instagram.com/liveemeraldcoast')->assertDontSee('facebook.com');
 });
 
 it('shows the conditions strip when the provider has a snapshot', function (): void {
@@ -56,12 +56,12 @@ it('shows the conditions strip when the provider has a snapshot', function (): v
         }
     });
 
-    $this->get('/up-layout')->assertSee('data-conditions-strip', false)->assertSee('81°')->assertSee('Green');
+    $this->get('/_test/layout')->assertSee('data-conditions-strip', false)->assertSee('81°')->assertSee('Green');
 });
 
 it('marks the chosen town in the picker', function (): void {
     $this->seed(AreaSeeder::class);
 
-    $this->withCookie('lec_town', 'pensacola')->get('/up-layout')
+    $this->withCookie('lec_town', 'pensacola')->get('/_test/layout')
         ->assertSee('data-current-town="pensacola"', false);
 });

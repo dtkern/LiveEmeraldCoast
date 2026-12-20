@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Contracts\ConditionsProvider;
+use App\Models\Area;
+use App\Models\Town;
 use App\Services\Conditions\NullConditionsProvider;
+use App\Services\Content\LiveSectionRegistry;
+use App\Services\Content\LiveSections\TownsInAreaSection;
 use App\Services\Location\CurrentTown;
 use App\Services\Settings\Settings;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
@@ -18,10 +23,18 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->scoped(Settings::class);
         $this->app->scoped(CurrentTown::class);
         $this->app->bind(ConditionsProvider::class, NullConditionsProvider::class);
+        $this->app->singleton(LiveSectionRegistry::class);
     }
 
     public function boot(): void
     {
         Blade::anonymousComponentPath(resource_path('views/site/layouts'), 'site');
+
+        Relation::morphMap([
+            'town' => Town::class,
+            'area' => Area::class,
+        ]);
+
+        $this->app->make(LiveSectionRegistry::class)->register($this->app->make(TownsInAreaSection::class));
     }
 }

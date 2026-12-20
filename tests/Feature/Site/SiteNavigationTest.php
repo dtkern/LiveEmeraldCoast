@@ -6,7 +6,7 @@ use App\Services\Navigation\SiteNavigation;
 use Illuminate\Support\Facades\Route;
 
 it('shows only navigation items whose route exists', function (): void {
-    Route::get('/fake-beaches', fn () => 'x')->name('fake.beaches');
+    Route::get('/_test/beaches', fn () => 'x')->name('fake.beaches');
     Route::getRoutes()->refreshNameLookups();
     config()->set('lec.navigation.main', [['label' => 'Beaches', 'route' => 'fake.beaches'], ['label' => 'Events', 'route' => 'missing.route']]);
 
@@ -14,13 +14,13 @@ it('shows only navigation items whose route exists', function (): void {
 });
 
 it('marks the current item', function (): void {
-    Route::get('/fake-beaches', fn () => collect(app(SiteNavigation::class)->tabs())
+    Route::get('/_test/beaches', fn () => collect(app(SiteNavigation::class)->tabs())
         ->map(fn ($item): string => $item->label.':'.($item->isCurrent ? 'yes' : 'no'))->implode(','))->name('fake.beaches');
-    Route::get('/fake-events', fn () => 'x')->name('fake.events');
+    Route::get('/_test/events', fn () => 'x')->name('fake.events');
     Route::getRoutes()->refreshNameLookups();
     config()->set('lec.navigation.tabs', [['label' => 'Beaches', 'route' => 'fake.beaches'], ['label' => 'Events', 'route' => 'fake.events']]);
 
-    $this->get('/fake-beaches')->assertOk()->assertContent('Beaches:yes,Events:no');
+    $this->get('/_test/beaches')->assertOk()->assertContent('Beaches:yes,Events:no');
 });
 
 it('lists the planned sections in the config', function (): void {

@@ -18,6 +18,16 @@ return [
     'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'America/Chicago'),
 
     /*
+    | Addresses the site uses itself (now or in a later plan): an owner page
+    | may not take them as its slug (SavePageAction).
+    */
+    'reserved_slugs' => [
+        'admin', 'api', 'areas', 'account', 'advertise', 'beaches', 'blog', 'eat', 'events',
+        'livewire', 'login', 'members', 'newsletter', 'preview', 'register', 'robots.txt', 'saved',
+        'sitemap.xml', 'stay', 'storage', 'things-to-do', 'town', 'towns', 'up',
+    ],
+
+    /*
     | Defaults of the site settings the owner edits in the dashboard
     | (Settings::get('site.name')). A saved value wins; these apply otherwise.
     */

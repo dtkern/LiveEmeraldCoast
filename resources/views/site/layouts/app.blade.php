@@ -1,4 +1,4 @@
-@props(['title' => null])
+@props(['title' => null, 'seo' => null])
 @inject('currentTown', 'App\Services\Location\CurrentTown')
 @php($hasHero = isset($hero) && $hero->isNotEmpty())
 <!DOCTYPE html>

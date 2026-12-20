@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Data;
+
+use App\Models\Area;
+use App\Models\Town;
+use App\Services\Location\CurrentTown;
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * Where a page is being shown: the town and area its live sections read.
+ */
+final readonly class PageContext
+{
+    public function __construct(
+        public ?Town $town,
+        public ?Area $area,
+        public bool $isPreview = false,
+    ) {}
+
+    /**
+     * A town subject: that town and its first area; an area subject: that
+     * area; none: the visitor's town (CurrentTown) and its first area.
+     */
+    public static function forRequest(?Model $subject = null, bool $isPreview = false): self
+    {
+        if ($subject instanceof Area) {
+            return new self(null, $subject, $isPreview);
+        }
+
+        $town = $subject instanceof Town ? $subject : app(CurrentTown::class)->town();
+
+        return new self($town, $town?->areas->first(), $isPreview);
+    }
+}
