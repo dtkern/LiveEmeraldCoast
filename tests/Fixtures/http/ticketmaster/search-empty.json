@@ -1,0 +1,14 @@
+{
+  "_links": {
+    "self": {
+      "href": "/discovery/v2/events.json?geoPoint=dj6kzszwv&radius=50&unit=miles&countryCode=US&sort=date,asc&size=20{&page}",
+      "templated": true
+    }
+  },
+  "page": {
+    "size": 20,
+    "totalElements": 0,
+    "totalPages": 0,
+    "number": 0
+  }
+}

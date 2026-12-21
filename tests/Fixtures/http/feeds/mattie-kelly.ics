@@ -1,0 +1,121 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Mattie Kelly Arts Center - ECPv6.18.6//NONSGML v1.0//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Mattie Kelly Arts Center
+X-ORIGINAL-URL:https://mattiekellyartscenter.org
+X-WR-CALDESC:Events for Mattie Kelly Arts Center
+REFRESH-INTERVAL;VALUE=DURATION:PT1H
+X-Robots-Tag:noindex
+X-PUBLISHED-TTL:PT1H
+BEGIN:VTIMEZONE
+TZID:America/Chicago
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:20260308T080000
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:20261101T070000
+END:STANDARD
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:20270314T080000
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:20271107T070000
+END:STANDARD
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0600
+TZOFFSETTO:-0500
+TZNAME:CDT
+DTSTART:20280312T080000
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0600
+TZNAME:CST
+DTSTART:20281105T070000
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270110T190000
+DTEND;TZID=America/Chicago:20270110T210000
+DTSTAMP:20261024T200127Z
+CREATED:20260923T025225Z
+LAST-MODIFIED:20261024T200127Z
+UID:9225-1799607600-1799614800@mattiekellyartscenter.org
+SUMMARY:MYSTIC PIZZA The Musical
+DESCRIPTION:Based on the beloved 1988 MGM rom-com that launched the career of Julia Roberts\, MYSTIC PIZZA is a new musical about three working-class girls who navigate the complexities of life\, love\, and family in a small-town pizza joint serving everyone from the townies to the privileged country club set. And what’s in that secret sauce\, you ask? The hits of the 80s and 90s! The hit songs range from “Girls Just Want to Have Fun” to “Hold On” to “Nothing’s Gonna Stop Us Now.” \n‘ONE SHOW-STOPPING DANCE SEQUENCE AFTER ANOTHER! It’s hard to imagine any audience not wanting to stand up and cheer!”\n-StageScene.com \n“THOROUGHLY ENJOYABLE! ENTERTAINING! DELIGHTFUL! ROLLICKING\, GOOD-FUN”\n-Hollywood Progressive \n“DELIGHTFUL…IT MIGHT JUST MELT YOUR HEART!””\n-The Orange Curtain Review \nAGE RECOMMENDATION: 14+ includes adult themes and some strong language.
+URL:https://mattiekellyartscenter.org/event/mystic-pizza-the-musical/
+LOCATION:Mattie Kelly Arts Center\, 100 College Blvd East\, Niceville\, FL\, 32578\, United States
+CATEGORIES:Broadway
+ATTACH;FMTTYPE=image/jpeg:https://mattiekellyartscenter.org/wp-content/uploads/2026/09/Mystic-Pizza_social.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270123T190000
+DTEND;TZID=America/Chicago:20270123T210000
+DTSTAMP:20260923T025610Z
+CREATED:20260923T025610Z
+LAST-MODIFIED:20260923T025610Z
+UID:9228-1800730800-1800738000@mattiekellyartscenter.org
+SUMMARY:The Lion King – Film with Live Orchestra
+DESCRIPTION:Disney’s animated masterpiece comes to life on the big screen as the Northwest Florida Symphony Orchestra performs the Academy Award-winning score live\, synchronized with the complete film. \nExperience Hans Zimmer’s score and the songs of Elton John and Tim Rice\, from “Circle of Life” through the triumphant finale. \nTickets: $45 for adults; $16 for youth age 18 and under.
+URL:https://mattiekellyartscenter.org/event/the-lion-king-film-with-live-orchestra/
+LOCATION:Mattie Kelly Arts Center\, 100 College Blvd East\, Niceville\, FL\, 32578\, United States
+CATEGORIES:Northwest Florida Symphony Orchestra
+ATTACH;FMTTYPE=image/jpeg:https://mattiekellyartscenter.org/wp-content/uploads/2026/09/NFSO-The-Lion-King_thumb_v2.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270129T190000
+DTEND;TZID=America/Chicago:20270129T210000
+DTSTAMP:20261024T200311Z
+CREATED:20260923T025848Z
+LAST-MODIFIED:20261024T200311Z
+UID:9231-1801249200-1801256400@mattiekellyartscenter.org
+SUMMARY:Clue
+DESCRIPTION:A mansion. A murder. A mystery. Six mysterious guests gather at Boddy Manor for a night they will never forget in this stage comedy based on the 1985 Paramount Pictures film and the classic Hasbro board game. \nClue is a rapid-fire whodunit packed with murder\, blackmail\, laughter\, and a final twist. \nAGE RECOMMENDATION: 10+ includes mild themes of murder\, deception\, and some innuendo.
+URL:https://mattiekellyartscenter.org/event/clue/
+LOCATION:Mattie Kelly Arts Center\, 100 College Blvd East\, Niceville\, FL\, 32578\, United States
+CATEGORIES:Broadway
+ATTACH;FMTTYPE=image/jpeg:https://mattiekellyartscenter.org/wp-content/uploads/2026/09/Clue.jpg
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270202T094500
+DTEND;TZID=America/Chicago:20270202T104500
+DTSTAMP:20261102T151406Z
+CREATED:20260923T030348Z
+LAST-MODIFIED:20261102T151406Z
+UID:9234-1801561500-1801565100@mattiekellyartscenter.org
+SUMMARY:The Magic School Bus – Lost in the Solar System
+DESCRIPTION:When Ms. Frizzle’s class gets lost on the way to the planetarium\, she blasts everyone into outer space for an epic interplanetary field trip. \nOld and new rivalries force the students to work together in this musical adaptation based on the original Scholastic book series.
+URL:https://mattiekellyartscenter.org/event/the-magic-school-bus-lost-in-the-solar-system/
+LOCATION:Mattie Kelly Arts Center\, 100 College Blvd East\, Niceville\, FL\, 32578\, United States
+CATEGORIES:Children's Shows
+ATTACH;FMTTYPE=image/png:https://mattiekellyartscenter.org/wp-content/uploads/2026/09/sold-out.png
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/Chicago:20270202T113000
+DTEND;TZID=America/Chicago:20270202T123000
+DTSTAMP:20261102T151415Z
+CREATED:20260923T030519Z
+LAST-MODIFIED:20261102T151415Z
+UID:9237-1801567800-1801571400@mattiekellyartscenter.org
+SUMMARY:The Magic School Bus – Lost in the Solar System
+DESCRIPTION:When Ms. Frizzle’s class gets lost on the way to the planetarium\, she blasts everyone into outer space for an epic interplanetary field trip. \nOld and new rivalries force the students to work together in this musical adaptation based on the original Scholastic book series.
+URL:https://mattiekellyartscenter.org/event/9237/
+LOCATION:Mattie Kelly Arts Center\, 100 College Blvd East\, Niceville\, FL\, 32578\, United States
+CATEGORIES:Children's Shows
+ATTACH;FMTTYPE=image/png:https://mattiekellyartscenter.org/wp-content/uploads/2026/09/sold-out.png
+END:VEVENT
+END:VCALENDAR

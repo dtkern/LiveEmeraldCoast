@@ -1,0 +1,367 @@
+{
+  "_links": {
+    "self": {
+      "href": "/discovery/v2/events.json?geoPoint=dj6kzszwv&radius=50&unit=miles&countryCode=US&sort=date,asc&size=20{&page}",
+      "templated": true
+    }
+  },
+  "_embedded": {
+    "events": [
+      {
+        "name": "The Saltwater Sound: Gulf Coast Tour",
+        "type": "event",
+        "id": "vvG1fZ9KpQx7Lm",
+        "test": false,
+        "url": "https://www.ticketmaster.com/the-saltwater-sound-gulf-coast-tour-pensacola-florida-02-13-2027/event/1B00655A9C3E4F21",
+        "locale": "en-us",
+        "images": [
+          {
+            "ratio": "16_9",
+            "url": "https://s1.ticketm.net/dam/a/3f1/0b6c2d1e-7a4f-4c8e-9b21-5d7e3a9c03f1_1876541_RETINA_LANDSCAPE_16_9.jpg",
+            "width": 1136,
+            "height": 639,
+            "fallback": false
+          },
+          {
+            "ratio": "3_2",
+            "url": "https://s1.ticketm.net/dam/a/3f1/0b6c2d1e-7a4f-4c8e-9b21-5d7e3a9c03f1_1876541_ARTIST_PAGE_3_2.jpg",
+            "width": 305,
+            "height": 203,
+            "fallback": false
+          }
+        ],
+        "distance": 43.21,
+        "units": "MILES",
+        "sales": {
+          "public": {
+            "startDateTime": "2026-11-06T16:00:00Z",
+            "startTBD": false,
+            "endDateTime": "2027-02-14T01:30:00Z"
+          }
+        },
+        "dates": {
+          "start": {
+            "localDate": "2027-02-13",
+            "localTime": "19:30:00",
+            "dateTime": "2027-02-14T01:30:00Z",
+            "dateTBD": false,
+            "dateTBA": false,
+            "timeTBA": false,
+            "noSpecificTime": false
+          },
+          "timezone": "America/Chicago",
+          "status": {
+            "code": "onsale"
+          },
+          "spanMultipleDays": false
+        },
+        "classifications": [
+          {
+            "primary": true,
+            "segment": {
+              "id": "KZFzniwnSyZfZ7v7nJ",
+              "name": "Music"
+            },
+            "genre": {
+              "id": "KnvZfZ7vAeA",
+              "name": "Rock"
+            },
+            "subGenre": {
+              "id": "KZazBEonSMnZfZ7v6dt",
+              "name": "Alternative Rock"
+            }
+          }
+        ],
+        "promoter": {
+          "id": "494"
+        },
+        "priceRanges": [
+          {
+            "type": "standard",
+            "currency": "USD",
+            "min": 45.0,
+            "max": 125.0
+          }
+        ],
+        "pleaseNote": "All bags are subject to search. No re-entry.",
+        "seatmap": {
+          "staticUrl": "https://maps.ticketmaster.com/maps/geometry/3/event/1B00655A9C3E4F21/staticImage?type=png&systemId=HOST"
+        },
+        "_links": {
+          "self": {
+            "href": "/discovery/v2/events/vvG1fZ9KpQx7Lm?locale=en-us"
+          },
+          "venues": [
+            {
+              "href": "/discovery/v2/venues/KovZpZA6ktvA?locale=en-us"
+            }
+          ]
+        },
+        "_embedded": {
+          "venues": [
+            {
+              "name": "Pensacola Bay Center",
+              "type": "venue",
+              "id": "KovZpZA6ktvA",
+              "test": false,
+              "locale": "en-us",
+              "postalCode": "32502",
+              "timezone": "America/Chicago",
+              "city": {
+                "name": "Pensacola"
+              },
+              "state": {
+                "name": "Florida",
+                "stateCode": "FL"
+              },
+              "country": {
+                "name": "United States Of America",
+                "countryCode": "US"
+              },
+              "address": {
+                "line1": "201 E Gregory St"
+              },
+              "location": {
+                "longitude": "-87.2105",
+                "latitude": "30.4157"
+              },
+              "_links": {
+                "self": {
+                  "href": "/discovery/v2/venues/KovZpZA6ktvA?locale=en-us"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "Thunderhead: Live at Club LA",
+        "type": "event",
+        "id": "Z7r9jZ1A7kPqE",
+        "test": false,
+        "url": "https://www.ticketmaster.com/thunderhead-live-at-club-la-destin-florida-01-22-2027/event/1B00655B04D1A7C3",
+        "locale": "en-us",
+        "images": [
+          {
+            "ratio": "16_9",
+            "url": "https://s1.ticketm.net/dam/c/8a2/5c1f9e3b-2d4a-4b7e-8f60-1a9d2c7e48a2_105641_TABLET_LANDSCAPE_16_9.jpg",
+            "width": 1024,
+            "height": 576,
+            "fallback": true
+          }
+        ],
+        "distance": 4.12,
+        "units": "MILES",
+        "sales": {
+          "public": {
+            "startDateTime": "2026-10-02T15:00:00Z",
+            "startTBD": false,
+            "endDateTime": "2027-01-23T02:00:00Z"
+          }
+        },
+        "dates": {
+          "start": {
+            "localDate": "2027-01-22",
+            "localTime": "20:00:00",
+            "dateTime": "2027-01-23T02:00:00Z",
+            "dateTBD": false,
+            "dateTBA": false,
+            "timeTBA": false,
+            "noSpecificTime": false
+          },
+          "timezone": "America/Chicago",
+          "status": {
+            "code": "canceled"
+          },
+          "spanMultipleDays": false
+        },
+        "classifications": [
+          {
+            "primary": true,
+            "segment": {
+              "id": "KZFzniwnSyZfZ7v7nJ",
+              "name": "Music"
+            },
+            "genre": {
+              "id": "KnvZfZ7vAeA",
+              "name": "Rock"
+            },
+            "subGenre": {
+              "id": "KZazBEonSMnZfZ7v6dt",
+              "name": "Alternative Rock"
+            }
+          }
+        ],
+        "info": "Ages 21 and up.",
+        "_links": {
+          "self": {
+            "href": "/discovery/v2/events/Z7r9jZ1A7kPqE?locale=en-us"
+          },
+          "venues": [
+            {
+              "href": "/discovery/v2/venues/KovZ917AJ3fV?locale=en-us"
+            }
+          ]
+        },
+        "_embedded": {
+          "venues": [
+            {
+              "name": "Club LA",
+              "type": "venue",
+              "id": "KovZ917AJ3fV",
+              "test": false,
+              "locale": "en-us",
+              "postalCode": "32541",
+              "timezone": "America/Chicago",
+              "city": {
+                "name": "Destin"
+              },
+              "state": {
+                "name": "Florida",
+                "stateCode": "FL"
+              },
+              "country": {
+                "name": "United States Of America",
+                "countryCode": "US"
+              },
+              "address": {
+                "line1": "34876 Emerald Coast Pkwy"
+              },
+              "location": {
+                "longitude": "-86.4298",
+                "latitude": "30.3884"
+              },
+              "_links": {
+                "self": {
+                  "href": "/discovery/v2/venues/KovZ917AJ3fV?locale=en-us"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "Seabreeze Jazz Festival - 4 Day Pass",
+        "type": "event",
+        "id": "G5vYZb4kLs0Ta",
+        "test": false,
+        "url": "https://www.ticketmaster.com/seabreeze-jazz-festival-4-day-pass-panama-city-beach-florida-04-22-2027/event/1B00655C2E6B8D05",
+        "locale": "en-us",
+        "images": [
+          {
+            "ratio": "16_9",
+            "url": "https://s1.ticketm.net/dam/a/d05/7e4b1c9a-3f2d-4a6e-b8c1-9f0e2d7a5d05_1912233_RETINA_PORTRAIT_16_9.jpg",
+            "width": 640,
+            "height": 360,
+            "fallback": false
+          },
+          {
+            "ratio": "4_3",
+            "url": "https://s1.ticketm.net/dam/a/d05/7e4b1c9a-3f2d-4a6e-b8c1-9f0e2d7a5d05_1912233_CUSTOM.jpg",
+            "width": 305,
+            "height": 225,
+            "fallback": false
+          }
+        ],
+        "distance": 37.86,
+        "units": "MILES",
+        "sales": {
+          "public": {
+            "startDateTime": "2026-12-04T15:00:00Z",
+            "startTBD": false,
+            "endDateTime": "2027-04-26T04:00:00Z"
+          }
+        },
+        "dates": {
+          "start": {
+            "localDate": "2027-04-22",
+            "dateTBD": false,
+            "dateTBA": false,
+            "timeTBA": true,
+            "noSpecificTime": false
+          },
+          "end": {
+            "localDate": "2027-04-25",
+            "approximate": false,
+            "noSpecificTime": true
+          },
+          "timezone": "America/Chicago",
+          "status": {
+            "code": "onsale"
+          },
+          "spanMultipleDays": true
+        },
+        "classifications": [
+          {
+            "primary": true,
+            "segment": {
+              "id": "KZFzniwnSyZfZ7v7nJ",
+              "name": "Music"
+            },
+            "genre": {
+              "id": "KnvZfZ7vAvE",
+              "name": "Jazz"
+            },
+            "subGenre": {
+              "id": "KZazBEonSMnZfZ7vF1n",
+              "name": "Jazz"
+            }
+          }
+        ],
+        "_links": {
+          "self": {
+            "href": "/discovery/v2/events/G5vYZb4kLs0Ta?locale=en-us"
+          },
+          "venues": [
+            {
+              "href": "/discovery/v2/venues/KovZpZAEkn6A?locale=en-us"
+            }
+          ]
+        },
+        "_embedded": {
+          "venues": [
+            {
+              "name": "Aaron Bessant Park",
+              "type": "venue",
+              "id": "KovZpZAEkn6A",
+              "test": false,
+              "url": "https://www.ticketmaster.com/aaron-bessant-park-tickets-panama-city-beach/venue/222495",
+              "locale": "en-us",
+              "postalCode": "32413",
+              "timezone": "America/Chicago",
+              "city": {
+                "name": "Panama City Beach"
+              },
+              "state": {
+                "name": "Florida",
+                "stateCode": "FL"
+              },
+              "country": {
+                "name": "United States Of America",
+                "countryCode": "US"
+              },
+              "address": {
+                "line1": "600 Pier Park Drive"
+              },
+              "location": {
+                "longitude": "-85.8744",
+                "latitude": "30.2349"
+              },
+              "_links": {
+                "self": {
+                  "href": "/discovery/v2/venues/KovZpZAEkn6A?locale=en-us"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "page": {
+    "size": 20,
+    "totalElements": 3,
+    "totalPages": 1,
+    "number": 0
+  }
+}

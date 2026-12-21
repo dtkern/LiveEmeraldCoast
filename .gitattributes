@@ -9,3 +9,6 @@
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
+
+# Recorded feed answers keep their original CRLF line endings.
+tests/Fixtures/http/feeds/** -text
