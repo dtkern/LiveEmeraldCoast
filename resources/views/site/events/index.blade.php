@@ -27,7 +27,10 @@
     </nav>
 
     @if ($days === [])
-        <p class="mx-auto mt-10 max-w-7xl px-4 text-muted-text md:px-6">No upcoming events are listed here yet.</p>
+        <p class="mx-auto mt-10 max-w-7xl px-4 text-muted-text md:px-6">
+            No upcoming events are listed here yet.
+            <a href="{{ route('filament.account.resources.events.create') }}" class="font-semibold text-deep underline underline-offset-4">Know of an event? Share it</a>
+        </p>
     @else
         <div class="mx-auto mt-8 max-w-4xl px-4 md:px-6">
             @foreach ($days as $heading => $dayEvents)
@@ -56,5 +59,8 @@
                 @endif
             </nav>
         @endif
+        <p class="mx-auto mt-10 max-w-4xl px-4 md:px-6">
+            <a href="{{ route('filament.account.resources.events.create') }}" class="font-semibold text-deep underline underline-offset-4">Know of an event? Share it</a>
+        </p>
     @endif
 </x-site::app>

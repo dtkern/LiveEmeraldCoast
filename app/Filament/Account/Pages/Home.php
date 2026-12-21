@@ -11,7 +11,7 @@ use Filament\Support\Icons\Heroicon;
 
 /**
  * The member area's front page: a thank-you and the ways to share events
- * and photos (the buttons arrive with Tasks 8 and 9).
+ * and photos.
  */
 final class Home extends Page
 {

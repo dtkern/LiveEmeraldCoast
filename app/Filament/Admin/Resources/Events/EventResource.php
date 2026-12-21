@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Filament\Admin\Resources\Events;
 
+use App\Actions\Event\ApproveEventAction;
+use App\Actions\Event\RejectEventAction;
 use App\Actions\Event\SaveEventAction;
 use App\Enums\EventOrigin;
 use App\Enums\EventStatus;
@@ -18,12 +20,14 @@ use App\Models\Event;
 use App\Repositories\EventRepository;
 use App\Support\EventTimes;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -132,7 +136,43 @@ final class EventResource extends Resource
                     ->options(collect(ImportSource::cases())->mapWithKeys(fn (ImportSource $s): array => [$s->value => $s->label()])->all()),
                 SelectFilter::make('town_id')->label('Town')->relationship('town', 'name')->searchable(),
             ])
-            ->recordActions([EditAction::make()]);
+            ->recordActions([self::approveAction(), self::rejectAction(), EditAction::make()]);
+    }
+
+    /**
+     * Approve a member's event that waits for review (ApproveEventAction).
+     */
+    public static function approveAction(): Action
+    {
+        return Action::make('approve')
+            ->label('Approve')
+            ->icon(Heroicon::OutlinedCheckCircle)
+            ->color('success')
+            ->visible(fn (Event $record): bool => $record->review_status === ReviewStatus::Pending)
+            ->action(function (Event $record): void {
+                app(ApproveEventAction::class)->execute($record);
+                Notification::make()->title('Approved. The member hears that it is live.')->success()->send();
+            });
+    }
+
+    /**
+     * Decline a member's event that waits for review, with an optional note
+     * the member reads (RejectEventAction).
+     */
+    public static function rejectAction(): Action
+    {
+        return Action::make('reject')
+            ->label('Don\'t approve')
+            ->icon(Heroicon::OutlinedXCircle)
+            ->color('danger')
+            ->visible(fn (Event $record): bool => $record->review_status === ReviewStatus::Pending)
+            ->schema([
+                Textarea::make('note')->label('Note to the member (optional)')->rows(3)->maxLength(RejectEventAction::NOTE_MAX),
+            ])
+            ->action(function (Event $record, array $data): void {
+                app(RejectEventAction::class)->execute($record, is_string($data['note'] ?? null) ? $data['note'] : null);
+                Notification::make()->title('Not approved. The member has been told.')->success()->send();
+            });
     }
 
     /**

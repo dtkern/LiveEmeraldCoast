@@ -27,6 +27,8 @@ final class EditEvent extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            EventResource::approveAction()->record($this->record),
+            EventResource::rejectAction()->record($this->record),
             Action::make('view')
                 ->label('View on site')
                 ->icon(Heroicon::OutlinedArrowTopRightOnSquare)

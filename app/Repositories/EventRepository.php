@@ -195,6 +195,29 @@ final class EventRepository
     }
 
     /**
+     * The events the member shared, for the member's own list.
+     *
+     * @return Builder<Event>
+     */
+    public function submittedByQuery(?int $memberId): Builder
+    {
+        return Event::query()->where('submitted_by_id', $memberId ?? 0);
+    }
+
+    /**
+     * How many events the member shared since the time.
+     */
+    public function submittedSinceCount(int $memberId, CarbonImmutable $since): int
+    {
+        return Event::query()->where('submitted_by_id', $memberId)->where('created_at', '>=', $since)->count();
+    }
+
+    public function delete(Event $event): void
+    {
+        $event->delete();
+    }
+
+    /**
      * @param  array<string, mixed>  $attributes
      */
     public function create(array $attributes): Event

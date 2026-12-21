@@ -42,7 +42,10 @@
 
         <div class="mt-10 flex flex-col gap-4 border-t border-white/15 pt-6 text-sm text-white/85 md:flex-row md:items-center md:justify-between">
             <p>© {{ now()->year }} {{ $settings->get('site.name') }}</p>
-            <a href="{{ route('filament.account.auth.login') }}" class="hover:underline">Member sign in</a>
+            <p class="flex gap-4">
+                <a href="{{ route('filament.account.resources.events.create') }}" class="hover:underline">Share an event</a>
+                <a href="{{ route('filament.account.auth.login') }}" class="hover:underline">Member sign in</a>
+            </p>
             @if ($social)
                 <ul class="flex flex-wrap gap-4" aria-label="Follow us">
                     @foreach ($social as $label => $url)
