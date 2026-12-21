@@ -6,8 +6,10 @@ use App\Contracts\Importer;
 use App\Data\Conditions\SurfZoneDay;
 use App\Data\Conditions\WeatherAlert;
 use App\Data\ImportResult;
+use App\Data\PageContext;
 use App\Enums\ImportSource;
 use App\Enums\RipCurrentRisk;
+use App\Services\Content\SectionRenderer;
 use App\Services\Sources\ImporterRegistry;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -130,4 +132,17 @@ function alertSample(string $event, CarbonInterface $onset, CarbonInterface $end
 function daySample(string $period, RipCurrentRisk $rip): SurfZoneDay
 {
     return new SurfZoneDay($period, $rip, 'Around 1 foot.', 'Moderate', 'in the upper 50s');
+}
+
+/**
+ * A live (or static) section rendered as the page builder renders it.
+ *
+ * @param  array<string, mixed>  $data
+ */
+function renderLiveSection(string $type, string $variant, array $data, ?PageContext $context = null): string
+{
+    return (string) app(SectionRenderer::class)->render(
+        [['type' => $type, 'variant' => $variant, 'data' => $data]],
+        $context ?? new PageContext(null, null),
+    );
 }

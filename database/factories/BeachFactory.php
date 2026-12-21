@@ -35,6 +35,27 @@ final class BeachFactory extends Factory
         ];
     }
 
+    /**
+     * Linked to its conditions sources, as the imports and the seeder leave it.
+     */
+    public function linked(string $zone = 'FLZ206', string $grid = 'MOB/111,57', ?string $tide = '8729547', ?string $water = '8729210', ?string $uv = '32541'): static
+    {
+        [$office, $cell] = explode('/', $grid);
+        [$x, $y] = array_map(intval(...), explode(',', $cell));
+
+        return $this->state(fn (array $attributes): array => [
+            'nws_office' => $office,
+            'nws_grid_x' => $x,
+            'nws_grid_y' => $y,
+            'nws_zone' => $zone,
+            'nws_station' => 'KDTS',
+            'nws_linked_at' => now(),
+            'tide_station' => $tide,
+            'water_temp_station' => $water,
+            'uv_zip' => $uv,
+        ]);
+    }
+
     public function hidden(): static
     {
         return $this->state(fn (array $attributes): array => ['is_visible' => false]);

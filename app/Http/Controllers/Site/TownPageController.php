@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Site;
 
+use App\Contracts\ConditionsProvider;
 use App\Data\PageContext;
 use App\Repositories\PageRepository;
 use App\Repositories\TownRepository;
@@ -23,6 +24,7 @@ final readonly class TownPageController
         private PageRepository $pages,
         private AutomaticSections $automatic,
         private SeoMetaBuilder $seo,
+        private ConditionsProvider $conditions,
     ) {}
 
     public function __invoke(string $slug): View
@@ -42,6 +44,7 @@ final readonly class TownPageController
             'context' => PageContext::forRequest($town)->sponsoredBy($sections['sponsored_by']),
             'sponsoredBy' => $sections['sponsored_by'],
             'seo' => $this->seo->forTown($town, $intro),
+            'conditions' => $this->conditions->forTown($town),
         ]);
     }
 }

@@ -6,6 +6,7 @@ use App\Actions\Setting\SaveSettingsAction;
 use App\Contracts\ConditionsProvider;
 use App\Data\ConditionsItem;
 use App\Data\ConditionsSnapshot;
+use App\Models\Beach;
 use App\Models\Town;
 use Carbon\CarbonImmutable;
 use Database\Seeders\AreaSeeder;
@@ -49,14 +50,19 @@ it('shows the conditions strip when the provider has a snapshot', function (): v
     {
         public function forTown(Town $town): ?ConditionsSnapshot
         {
-            return new ConditionsSnapshot($town->name, [
+            return $this->forBeach(Beach::factory()->make(['name' => $town->name.' Beach']));
+        }
+
+        public function forBeach(Beach $beach): ?ConditionsSnapshot
+        {
+            return new ConditionsSnapshot($beach->name, [
                 new ConditionsItem('Air', '81°'),
                 new ConditionsItem('Flag', 'Green', 'good'),
             ], CarbonImmutable::now());
         }
     });
 
-    $this->get('/_test/layout')->assertSee('data-conditions-strip', false)->assertSee('81°')->assertSee('Green');
+    $this->get('/_test/layout')->assertSee('data-conditions-strip', false)->assertSee('Conditions at Destin Beach')->assertSee('81°')->assertSee('Green');
 });
 
 it('marks the chosen town in the picker', function (): void {

@@ -1,6 +1,6 @@
 {{-- A town page: the intro page's hero or the automatic one, the intro page's sections, then the automatic sections. --}}
 @inject('renderer', 'App\Services\Content\SectionRenderer')
-<x-site::app :title="$town->name" :seo="$seo">
+<x-site::app :title="$town->name" :seo="$seo" :conditions="$conditions ?? false">
     <x-slot:hero>
         @if ($introHero)
             {{ $renderer->render([$introHero], $context) }}

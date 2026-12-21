@@ -8,9 +8,10 @@ use App\Contracts\ConditionsProvider;
 use App\Models\Area;
 use App\Models\Beach;
 use App\Models\Town;
-use App\Services\Conditions\NullConditionsProvider;
+use App\Services\Conditions\BeachConditionsProvider;
 use App\Services\Content\AutomaticSections;
 use App\Services\Content\LiveSectionRegistry;
+use App\Services\Content\LiveSections\BeachConditionsSection;
 use App\Services\Content\LiveSections\TownsInAreaSection;
 use App\Services\Location\CurrentTown;
 use App\Services\Seo\Sitemap\AreaSitemapSource;
@@ -42,7 +43,7 @@ final class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(Settings::class);
         $this->app->scoped(CurrentTown::class);
-        $this->app->bind(ConditionsProvider::class, NullConditionsProvider::class);
+        $this->app->bind(ConditionsProvider::class, BeachConditionsProvider::class);
         $this->app->singleton(LiveSectionRegistry::class);
         $this->app->singleton(AutomaticSections::class);
 
@@ -85,5 +86,7 @@ final class AppServiceProvider extends ServiceProvider
         ]);
 
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(TownsInAreaSection::class));
+        $this->app->make(LiveSectionRegistry::class)->register($this->app->make(BeachConditionsSection::class));
+        $this->app->make(AutomaticSections::class)->appendForTown('beach_conditions', 'compact', [], 20);
     }
 }
