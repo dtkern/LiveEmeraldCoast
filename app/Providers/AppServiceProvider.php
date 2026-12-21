@@ -22,7 +22,10 @@ use App\Services\Seo\SitemapBuilder;
 use App\Services\Settings\Settings;
 use App\Services\Sources\Access\FdepAccessImporter;
 use App\Services\Sources\Access\WaltonAccessImporter;
+use App\Services\Sources\Epa\UvImporter;
 use App\Services\Sources\ImporterRegistry;
+use App\Services\Sources\Noaa\TidesImporter;
+use App\Services\Sources\Noaa\WaterTemperatureImporter;
 use App\Services\Sources\Nws\NwsAlertsImporter;
 use App\Services\Sources\Nws\NwsWeatherImporter;
 use App\Services\Sources\Nws\SurfZoneImporter;
@@ -56,6 +59,9 @@ final class AppServiceProvider extends ServiceProvider
             NwsWeatherImporter::class,
             NwsAlertsImporter::class,
             SurfZoneImporter::class,
+            TidesImporter::class,
+            WaterTemperatureImporter::class,
+            UvImporter::class,
         ], ImporterRegistry::TAG);
         $this->app->singleton(ImporterRegistry::class);
         $this->app->when(ImporterRegistry::class)->needs('$importers')->giveTagged(ImporterRegistry::TAG);

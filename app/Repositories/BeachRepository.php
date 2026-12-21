@@ -54,6 +54,19 @@ final class BeachRepository
     }
 
     /**
+     * The distinct values of a column over the visible beaches, sorted
+     * (the stations, zones or ZIPs to fetch).
+     *
+     * @return list<string>
+     */
+    public function visibleDistinct(string $column): array
+    {
+        /** @var list<string> */
+        return Beach::query()->where('is_visible', true)->whereNotNull($column)->distinct()->orderBy($column)->pluck($column)
+            ->map(fn (mixed $value): string => (string) $value)->values()->all();
+    }
+
+    /**
      * The beaches access points can join: shown and not merged away.
      *
      * @return Collection<int, Beach>

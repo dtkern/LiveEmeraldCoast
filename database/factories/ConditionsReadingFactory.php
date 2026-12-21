@@ -7,6 +7,10 @@ namespace Database\Factories;
 use App\Data\Conditions\ForecastPeriod;
 use App\Data\Conditions\SurfZoneDay;
 use App\Data\Conditions\SurfZoneForecast;
+use App\Data\Conditions\TideEvent;
+use App\Data\Conditions\TidePredictions;
+use App\Data\Conditions\UvForecast;
+use App\Data\Conditions\WaterTemperature;
 use App\Data\Conditions\WeatherAlert;
 use App\Data\Conditions\WeatherAlerts;
 use App\Data\Conditions\WeatherReading;
@@ -76,6 +80,41 @@ final class ConditionsReadingFactory extends Factory
                 $days,
                 array_keys($days),
             )))->toArray(),
+        ]);
+    }
+
+    /**
+     * @param  list<TideEvent>  $events
+     */
+    public function tides(string $station, array $events): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'kind' => ConditionsKind::Tides,
+            'station' => $station,
+            'payload' => (new TidePredictions($station, (string) config("lec.stations.tide.{$station}.name", $station), $events))->toArray(),
+        ]);
+    }
+
+    public function waterTemp(string $station, float $fahrenheit, ?CarbonInterface $observedAt = null): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'kind' => ConditionsKind::WaterTemp,
+            'station' => $station,
+            'payload' => (new WaterTemperature(
+                $station,
+                (string) config("lec.stations.water_temp.{$station}.name", $station),
+                $fahrenheit,
+                CarbonImmutable::instance($observedAt ?? now()),
+            ))->toArray(),
+        ]);
+    }
+
+    public function uv(string $zip, int $index, string $date): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'kind' => ConditionsKind::Uv,
+            'station' => $zip,
+            'payload' => (new UvForecast($zip, $index, CarbonImmutable::parse($date)))->toArray(),
         ]);
     }
 
