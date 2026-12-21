@@ -20,7 +20,7 @@ Phase 1 of the spec ("The guide") is split into five plans, each leaving working
 |---|---|
 | **1A Foundation (this plan)** | Setup, owner dashboard, settings, media, areas and towns, layout and look, page builder, town and area pages, blog, SEO, sitemap, redirects. |
 | 1B Beaches and conditions | Import framework and source-health screen; NWS, NOAA, EPA, FWC and FL DOH conditions; FDEP and Walton beach access import; Beach records; beach and access-point pages; the conditions strip and live sections; Leaflet maps on a paid tile service. |
-| 1C Events and members | Ticketmaster and calendar-feed imports, duplicate matching; event pages; "This weekend in [town]"; member accounts; event submission, approval queue and trusted members. |
+| 1C Events and members | Ticketmaster and calendar-feed imports, duplicate matching; event pages; "This weekend in [town]"; member accounts; event submission, approval queue and trusted members; member photo submissions to town and beach pages (same queue). |
 | 1D Places, stays and things to do | OpenStreetMap import; Viator, GetYourGuide, Expedia and Booking.com adapters on placeholder keys with per-program switches; picture sources; claimed listings; "Report a problem"; Google Places switch (off). |
 | 1E Ads, signup and launch | Owner's own sponsored cards in every ad slot; newsletter signup with email confirmation; affiliate disclosure, privacy and terms pages; production Docker/Caddy and the manual deploy workflow; Lighthouse. |
 

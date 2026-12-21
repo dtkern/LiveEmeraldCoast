@@ -105,10 +105,11 @@ Everything is pulled automatically, refreshed on a schedule, and stored so each 
 
 **Pictures** (my call, since Google photos are off), in this order of preference:
 1. The owner's own photos, uploaded in the dashboard.
-2. Photos that come with the source: Viator and GetYourGuide activities, Ticketmaster events, Expedia/Booking hotels (as their affiliate terms allow).
-3. **Claimed listings**: any business can claim its place page for free with a member account, then upload photos and correct hours, phone and website (the owner approves the claim). This also keeps hours and open/closed status current, and is the natural upsell to a paid featured listing.
-4. Wikimedia Commons, for beaches, parks, landmarks and towns (often linked from OSM through Wikidata). Free, with attribution and the license shown.
-5. A free stock photo per category (Unsplash or Pexels, following their attribution and hotlinking rules) when nothing else exists.
+2. Photos members submit to town and beach pages, once the owner approves them (6.5).
+3. Photos that come with the source: Viator and GetYourGuide activities, Ticketmaster events, Expedia/Booking hotels (as their affiliate terms allow).
+4. **Claimed listings**: any business can claim its place page for free with a member account, then upload photos and correct hours, phone and website (the owner approves the claim). This also keeps hours and open/closed status current, and is the natural upsell to a paid featured listing.
+5. Wikimedia Commons, for beaches, parks, landmarks and towns (often linked from OSM through Wikidata). Free, with attribution and the license shown.
+6. A free stock photo per category (Unsplash or Pexels, following their attribution and hotlinking rules) when nothing else exists.
 
 Every stored image records its source, license and credit line, and the credit is shown where the license requires it.
 
@@ -144,6 +145,7 @@ Rules for every import:
 
 - **Members**: one free account type for people who submit events and for businesses that advertise. Newsletter subscribers and app users do not need an account.
 - **Event submission**: a member fills in a form (title, date and time, venue/town, description, photo, link). It goes to the owner's approval queue; approved events go live. Members the owner marks as **trusted** skip the queue.
+- **Photo submissions**: a member can upload their own photos to a town or beach page (one or several at a time, with an optional caption). Before uploading they confirm the photo is theirs and allow the site to show it; the credit line is their display name. Photos go to the owner's approval queue (trusted members skip it, as with events); approved photos join that page's gallery, and the owner can promote one to the page's main photo or remove it later. A rejection can carry a short note to the member.
 - Submitting is free. A paid **boost** (pinned in listings, included in the newsletter) comes with the ad marketplace (Phase 3).
 
 ### 6.6 Weekly newsletter
@@ -222,7 +224,7 @@ The owner also advertises their own business in unsold slots at no cost.
 
 Each phase is planned and built separately, in this order.
 
-1. **The guide.** Areas and towns; all data sources in 6.2; public site and look (6.3); page builder, blog and SEO (6.4); member accounts, event submissions and claimed listings (6.5, 6.2); picture sources and "Report a problem" (6.2); the owner's own ads shown in every ad slot; newsletter signup collecting subscribers; affiliate links wired in, switched on per program as the owner is approved. Done when the site is live with fresh data across all six areas and the owner can publish a beach page with live sections.
+1. **The guide.** Areas and towns; all data sources in 6.2; public site and look (6.3); page builder, blog and SEO (6.4); member accounts, event and photo submissions, and claimed listings (6.5, 6.2); picture sources and "Report a problem" (6.2); the owner's own ads shown in every ad slot; newsletter signup collecting subscribers; affiliate links wired in, switched on per program as the owner is approved. Done when the site is live with fresh data across all six areas and the owner can publish a beach page with live sections.
 2. **The newsletter.** Weekly issue assembly, preview and pause, sending, unsubscribe and area changes, bounce handling (6.6).
 3. **The ad marketplace.** Self-serve buying, approval, refunds, advertiser dashboard and emails, featured-listing subscriptions, event boosts (6.7).
 4. **The phone apps.** Capacitor wrapper, push alerts, near me, offline saved items, store submission (6.8).
