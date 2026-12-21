@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Models\Redirect;
+use Illuminate\Database\Eloquent\Collection;
 
 final class RedirectRepository
 {
@@ -34,6 +35,17 @@ final class RedirectRepository
     public function create(array $attributes): Redirect
     {
         return Redirect::query()->create($attributes);
+    }
+
+    /**
+     * The redirects whose target is one of the given addresses.
+     *
+     * @param  list<string>  $targets
+     * @return Collection<int, Redirect>
+     */
+    public function pointingTo(array $targets): Collection
+    {
+        return Redirect::query()->whereIn('to_url', $targets)->get();
     }
 
     /**

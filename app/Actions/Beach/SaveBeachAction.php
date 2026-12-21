@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Actions\Beach;
+
+use App\Enums\County;
+use App\Events\SiteContentChanged;
+use App\Models\Beach;
+use App\Repositories\BeachRepository;
+use App\Support\Slug;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+
+/**
+ * Creates or changes a beach, links it to the nearest stations it has none
+ * for and reassigns the access points (a new center, radius or keyword
+ * moves them).
+ */
+final readonly class SaveBeachAction
+{
+    public function __construct(
+        private BeachRepository $beaches,
+        private LinkBeachStationsAction $linkStations,
+        private AssignAccessPointsAction $assignPoints,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function execute(?Beach $beach, array $data): Beach
+    {
+        $required = $beach === null ? 'required' : 'sometimes';
+
+        if (array_key_exists('assign_keywords', $data) && is_array($data['assign_keywords'])) {
+            $data['assign_keywords'] = array_values(array_filter(
+                array_map(fn (mixed $keyword): mixed => is_string($keyword) ? trim($keyword) : $keyword, $data['assign_keywords']),
+                fn (mixed $keyword): bool => $keyword !== '',
+            ));
+        }
+
+        foreach (['tide_station', 'water_temp_station', 'uv_zip'] as $field) {
+            if (($data[$field] ?? null) === '') {
+                $data[$field] = null;
+            }
+        }
+
+        /** @var array<string, mixed> $validated */
+        $validated = Validator::make($data, [
+            'name' => [$required, 'string', 'max:120'],
+            'slug' => [$required, 'string', 'max:140', 'regex:'.Slug::PATTERN, Rule::unique('beaches', 'slug')->ignore($beach?->id)],
+            'town_id' => [$required, 'integer', Rule::exists('towns', 'id')],
+            'county' => [$required, Rule::enum(County::class)],
+            'latitude' => [$required, 'numeric', 'between:29,31.5'],
+            'longitude' => [$required, 'numeric', 'between:-88,-84.5'],
+            'is_visible' => ['sometimes', 'boolean'],
+            'assign_radius_miles' => ['sometimes', 'numeric', 'between:0.1,10'],
+            'assign_keywords' => ['sometimes', 'nullable', 'array'],
+            'assign_keywords.*' => ['string', 'max:60'],
+            'tide_station' => ['sometimes', 'nullable', 'string', Rule::in(LinkBeachStationsAction::keys('tide'))],
+            'water_temp_station' => ['sometimes', 'nullable', 'string', Rule::in(LinkBeachStationsAction::keys('water_temp'))],
+            'uv_zip' => ['sometimes', 'nullable', 'string', Rule::in(LinkBeachStationsAction::keys('uv_zips'))],
+        ], [
+            'slug.regex' => Slug::MESSAGE,
+            'latitude.between' => 'Enter a latitude on the Emerald Coast (between 29 and 31.5).',
+            'longitude.between' => 'Enter a longitude on the Emerald Coast (between -88 and -84.5).',
+            'assign_radius_miles.between' => 'Enter a radius between 0.1 and 10 miles.',
+        ])->validate();
+
+        if (($validated['assign_keywords'] ?? null) === []) {
+            $validated['assign_keywords'] = null;
+        }
+
+        $saved = DB::transaction(function () use ($beach, $validated): Beach {
+            $beach = $beach === null ? $this->beaches->create($validated) : $this->beaches->update($beach, $validated);
+            $beach = $this->linkStations->execute($beach);
+            $this->assignPoints->execute();
+
+            return $beach;
+        });
+
+        SiteContentChanged::dispatch();
+
+        return $saved;
+    }
+}

@@ -6,6 +6,7 @@ namespace App\Providers;
 
 use App\Contracts\ConditionsProvider;
 use App\Models\Area;
+use App\Models\Beach;
 use App\Models\Town;
 use App\Services\Conditions\NullConditionsProvider;
 use App\Services\Content\AutomaticSections;
@@ -58,6 +59,7 @@ final class AppServiceProvider extends ServiceProvider
         Relation::morphMap([
             'town' => Town::class,
             'area' => Area::class,
+            'beach' => Beach::class,
         ]);
 
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(TownsInAreaSection::class));
