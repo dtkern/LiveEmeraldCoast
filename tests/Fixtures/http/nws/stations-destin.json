@@ -1,0 +1,176 @@
+{
+ "@context": [
+  "https://geojson.org/geojson-ld/geojson-context.jsonld",
+  {
+   "@version": "1.1",
+   "wx": "https://api.weather.gov/ontology#",
+   "s": "https://schema.org/",
+   "geo": "http://www.opengis.net/ont/geosparql#",
+   "unit": "http://codes.wmo.int/common/unit/",
+   "@vocab": "https://api.weather.gov/ontology#",
+   "geometry": {
+    "@id": "s:GeoCoordinates",
+    "@type": "geo:wktLiteral"
+   },
+   "city": "s:addressLocality",
+   "state": "s:addressRegion",
+   "distance": {
+    "@id": "s:Distance",
+    "@type": "s:QuantitativeValue"
+   },
+   "bearing": {
+    "@type": "s:QuantitativeValue"
+   },
+   "value": {
+    "@id": "s:value"
+   },
+   "unitCode": {
+    "@id": "s:unitCode",
+    "@type": "@id"
+   },
+   "forecastOffice": {
+    "@type": "@id"
+   },
+   "forecastGridData": {
+    "@type": "@id"
+   },
+   "publicZone": {
+    "@type": "@id"
+   },
+   "county": {
+    "@type": "@id"
+   },
+   "observationStations": {
+    "@container": "@list",
+    "@type": "@id"
+   }
+  }
+ ],
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "id": "https://api.weather.gov/stations/KDTS",
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -86.4675,
+     30.39333
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/stations/KDTS",
+    "@type": "wx:ObservationStation",
+    "elevation": {
+     "unitCode": "wmoUnit:m",
+     "value": 6.096
+    },
+    "stationIdentifier": "KDTS",
+    "name": "Destin, Destin-Ft. Walton Beach Airport",
+    "timeZone": "America/Chicago",
+    "dataProviders": [
+     "ASOS-HFM",
+     "ASOS"
+    ],
+    "provider": "ASOS-HFM",
+    "subProvider": "",
+    "distance": {
+     "unitCode": "wmoUnit:m",
+     "value": 4024.4037656589
+    },
+    "bearing": {
+     "unitCode": "wmoUnit:degree_(angle)",
+     "value": 73
+    },
+    "forecast": "https://api.weather.gov/zones/forecast/FLZ206",
+    "county": "https://api.weather.gov/zones/county/FLC091",
+    "fireWeatherZone": "https://api.weather.gov/zones/fire/FLZ206"
+   }
+  },
+  {
+   "id": "https://api.weather.gov/stations/KVPS",
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -86.51667,
+     30.48333
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/stations/KVPS",
+    "@type": "wx:ObservationStation",
+    "elevation": {
+     "unitCode": "wmoUnit:m",
+     "value": 25.908
+    },
+    "stationIdentifier": "KVPS",
+    "name": "Valparaiso / Eglin Air Force Base",
+    "timeZone": "America/Chicago",
+    "dataProviders": [
+     "OTHER-MTR"
+    ],
+    "provider": "OTHER-MTR",
+    "subProvider": "",
+    "distance": {
+     "unitCode": "wmoUnit:m",
+     "value": 11163.121042336
+    },
+    "bearing": {
+     "unitCode": "wmoUnit:degree_(angle)",
+     "value": 355
+    },
+    "forecast": "https://api.weather.gov/zones/forecast/FLZ206",
+    "county": "https://api.weather.gov/zones/county/FLC091",
+    "fireWeatherZone": "https://api.weather.gov/zones/fire/FLZ206"
+   }
+  },
+  {
+   "id": "https://api.weather.gov/stations/KCEW",
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -86.52,
+     30.77222
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/stations/KCEW",
+    "@type": "wx:ObservationStation",
+    "elevation": {
+     "unitCode": "wmoUnit:m",
+     "value": 64.9224
+    },
+    "stationIdentifier": "KCEW",
+    "name": "Crestview, Sikes Airport",
+    "timeZone": "America/Chicago",
+    "dataProviders": [
+     "ASOS",
+     "ASOS-HFM"
+    ],
+    "provider": "ASOS",
+    "subProvider": "",
+    "distance": {
+     "unitCode": "wmoUnit:m",
+     "value": 43269.54548675
+    },
+    "bearing": {
+     "unitCode": "wmoUnit:degree_(angle)",
+     "value": 358
+    },
+    "forecast": "https://api.weather.gov/zones/forecast/FLZ205",
+    "county": "https://api.weather.gov/zones/county/FLC091",
+    "fireWeatherZone": "https://api.weather.gov/zones/fire/FLZ205"
+   }
+  }
+ ],
+ "observationStations": [
+  "https://api.weather.gov/stations/KDTS",
+  "https://api.weather.gov/stations/KVPS",
+  "https://api.weather.gov/stations/KCEW"
+ ],
+ "pagination": {
+  "next": "https://api.weather.gov/stations?id%5B0%5D=KASD&id%5B1%5D=KAUO&id%5B2%5D=KBFM&id%5B3%5D=KCEW&id%5B4%5D=KDHN&id%5B5%5D=KDTS&id%5B6%5D=KECP&id%5B7%5D=KGPT&id%5B8%5D=KGZH&id%5B9%5D=KHBG&id%5B10%5D=KHDC&id%5B11%5D=KHKS&id%5B12%5D=KJAN&id%5B13%5D=KMAI&id%5B14%5D=KMEI&id%5B15%5D=KMGM&id%5B16%5D=KMOB&id%5B17%5D=KMSY&id%5B18%5D=KNDZ&id%5B19%5D=KNPA&id%5B20%5D=KNSE&id%5B21%5D=KPAM&id%5B22%5D=KPIB&id%5B23%5D=KPNS&id%5B24%5D=KPQL&id%5B25%5D=KPRN&id%5B26%5D=KTOI&id%5B27%5D=KVPS&cursor=eyJzIjo1MDB9"
+ }
+}

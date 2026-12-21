@@ -19,8 +19,8 @@ Phase 1 of the spec ("The guide") is split into five plans, each leaving working
 | Plan | Delivers |
 |---|---|
 | **1A Foundation (this plan)** | Setup, owner dashboard, settings, media, areas and towns, layout and look, page builder, town and area pages, blog, SEO, sitemap, redirects. |
-| 1B Beaches and conditions | Import framework and source-health screen; NWS, NOAA, EPA, FWC and FL DOH conditions; FDEP and Walton beach access import; Beach records; beach and access-point pages; the conditions strip and live sections; Leaflet maps on a paid tile service. |
-| 1C Events and members | Ticketmaster and calendar-feed imports, duplicate matching; event pages; "This weekend in [town]"; member accounts; event submission, approval queue and trusted members. |
+| 1B Beaches and conditions | Import framework and source-health screen; NWS, NOAA, EPA, FWC and FL DOH conditions; FDEP and Walton beach access import; Beach records; beach pages with a reusable access-point map centered on the beach; the conditions strip and live sections; Leaflet maps on a paid tile service. |
+| 1C Events and members | Ticketmaster and calendar-feed imports, duplicate matching; event pages; "This weekend in [town]"; member accounts; event submission, approval queue and trusted members; member photo submissions to town and beach pages (same queue). |
 | 1D Places, stays and things to do | OpenStreetMap import; Viator, GetYourGuide, Expedia and Booking.com adapters on placeholder keys with per-program switches; picture sources; claimed listings; "Report a problem"; Google Places switch (off). |
 | 1E Ads, signup and launch | Owner's own sponsored cards in every ad slot; newsletter signup with email confirmation; affiliate disclosure, privacy and terms pages; production Docker/Caddy and the manual deploy workflow; Lighthouse. |
 
@@ -604,7 +604,7 @@ Plus resource tests (create, schedule, category filter) and the navigation check
 - Test: `tests/Feature/Seo/SitemapTest.php`, `tests/Feature/Seo/RobotsTest.php`, `tests/Feature/Seo/RedirectTest.php`, `tests/Feature/Seo/CanonicalHostTest.php`
 
 **Interfaces:**
-- Produces: `SitemapSource::entries(): iterable<SitemapEntry>`; `SitemapEntry(string $url, ?CarbonInterface $lastModified)`; sources are tagged `lec.sitemap_sources` in `AppServiceProvider` (later plans tag beaches, access points, events, places, activities). `/sitemap.xml` cached 60 minutes, flushed on `SiteContentChanged`.
+- Produces: `SitemapSource::entries(): iterable<SitemapEntry>`; `SitemapEntry(string $url, ?CarbonInterface $lastModified)`; sources are tagged `lec.sitemap_sources` in `AppServiceProvider` (later plans tag beaches, events, places, activities). `/sitemap.xml` cached 60 minutes, flushed on `SiteContentChanged`.
 - Sitemap rules: the home page, published indexable custom pages, published posts with `published_at <= now()`, categories with at least one such post, visible towns and areas (unless their intro page has `noindex`). Nothing when `seo.noindex_all`.
 - Produces: `/robots.txt`: `User-agent: *`, `Disallow: /admin`, `Disallow: /preview`, `Sitemap: {APP_URL}/sitemap.xml`; with `seo.noindex_all` → `Disallow: /` only.
 - Produces: `RedirectResolver::resolve(string $path): ?Redirect` — exact match on the lowercased path without trailing slash; increments `hits` and sets `last_hit_at`. Applied only when the request would 404 (live pages always win; my call). `SaveRedirectAction::execute(?Redirect $redirect, array $data): Redirect` refuses: `from_path` not starting with `/`; `from_path` equal to the target path; a target that is itself another redirect's `from_path` (chain) or whose redirect points back (loop) — messages "A redirect can't point to itself.", "That address already redirects somewhere else. Point to the final address instead.".

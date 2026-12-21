@@ -2,6 +2,18 @@
 
 declare(strict_types=1);
 
+use App\Contracts\Importer;
+use App\Data\Conditions\SurfZoneDay;
+use App\Data\Conditions\WeatherAlert;
+use App\Data\ImportResult;
+use App\Data\PageContext;
+use App\Enums\ImportSource;
+use App\Enums\RipCurrentRisk;
+use App\Services\Content\SectionRenderer;
+use App\Services\Sources\ImporterRegistry;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /*
@@ -17,3 +29,120 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->in('Feature');
+
+/*
+|--------------------------------------------------------------------------
+| Helpers
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * An importer for the source that returns the result or throws the
+ * exception, bound as the only importer of the registry.
+ */
+function fakeImporter(ImportSource $source, ImportResult|Throwable $outcome): Importer
+{
+    $importer = new class($source, $outcome) implements Importer
+    {
+        public function __construct(
+            private readonly ImportSource $source,
+            private readonly ImportResult|Throwable $outcome,
+        ) {}
+
+        public function source(): ImportSource
+        {
+            return $this->source;
+        }
+
+        public function import(): ImportResult
+        {
+            if ($this->outcome instanceof Throwable) {
+                throw $this->outcome;
+            }
+
+            return $this->outcome;
+        }
+    };
+
+    app()->instance(ImporterRegistry::class, new ImporterRegistry([$importer]));
+
+    return $importer;
+}
+
+/**
+ * A recorded source response from tests/Fixtures/http.
+ */
+function fixtureBody(string $path): string
+{
+    $body = file_get_contents(__DIR__.'/Fixtures/http/'.$path);
+
+    if ($body === false) {
+        throw new RuntimeException("No fixture {$path}.");
+    }
+
+    return $body;
+}
+
+/**
+ * A recorded ArcGIS response without the features whose attribute has the value.
+ */
+function fixtureWithout(string $path, string $attribute, string $value): string
+{
+    /** @var array{features: list<array{attributes: array<string, mixed>}>} $body */
+    $body = json_decode(fixtureBody($path), true, flags: JSON_THROW_ON_ERROR);
+    $body['features'] = array_values(array_filter(
+        $body['features'],
+        fn (array $feature): bool => (string) ($feature['attributes'][$attribute] ?? '') !== $value,
+    ));
+
+    return json_encode($body, JSON_THROW_ON_ERROR);
+}
+
+/**
+ * The features of a recorded ArcGIS response.
+ *
+ * @return list<array{attributes: array<string, mixed>, geometry?: array{x: float, y: float}|null}>
+ */
+function arcGisFixture(string $path): array
+{
+    /** @var array{features: list<array{attributes: array<string, mixed>, geometry?: array{x: float, y: float}|null}>} $body */
+    $body = json_decode(fixtureBody($path), true, flags: JSON_THROW_ON_ERROR);
+
+    return $body['features'];
+}
+
+/**
+ * An NWS alert for a test, its id made from the event.
+ */
+function alertSample(string $event, CarbonInterface $onset, CarbonInterface $ends): WeatherAlert
+{
+    return new WeatherAlert(
+        id: 'urn:test:'.Str::slug($event),
+        event: $event,
+        headline: "{$event} in effect",
+        severity: 'Moderate',
+        onset: CarbonImmutable::instance($onset)->utc(),
+        endsAt: CarbonImmutable::instance($ends)->utc(),
+    );
+}
+
+/**
+ * One day of a surf zone forecast with the given rip current risk.
+ */
+function daySample(string $period, RipCurrentRisk $rip): SurfZoneDay
+{
+    return new SurfZoneDay($period, $rip, 'Around 1 foot.', 'Moderate', 'in the upper 50s');
+}
+
+/**
+ * A live (or static) section rendered as the page builder renders it.
+ *
+ * @param  array<string, mixed>  $data
+ */
+function renderLiveSection(string $type, string $variant, array $data, ?PageContext $context = null): string
+{
+    return (string) app(SectionRenderer::class)->render(
+        [['type' => $type, 'variant' => $variant, 'data' => $data]],
+        $context ?? new PageContext(null, null),
+    );
+}

@@ -73,3 +73,42 @@
         @apply my-6 rounded-lg;
     }
 }
+
+/* Leaflet maps (resources/js/map.js) in the site's palette. */
+@layer components {
+    .lec-marker {
+        @apply rounded-full border-[3px] border-white bg-teal shadow-md;
+    }
+
+    .leaflet-container {
+        font: inherit;
+    }
+
+    .leaflet-container a.leaflet-popup-close-button {
+        @apply text-muted-text;
+    }
+
+    .leaflet-popup-content-wrapper {
+        @apply rounded-xl text-navy;
+    }
+
+    .leaflet-popup-content {
+        @apply m-4 text-sm leading-normal;
+    }
+
+    .leaflet-container .leaflet-popup-content a {
+        @apply font-semibold text-deep underline;
+    }
+
+    .leaflet-container .leaflet-control-attribution {
+        @apply bg-white/90 text-muted-text;
+    }
+
+    .leaflet-container .leaflet-control-attribution a {
+        @apply text-deep;
+    }
+
+    .lec-popup [data-popup-hide] {
+        @apply hidden;
+    }
+}

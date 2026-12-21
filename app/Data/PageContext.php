@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Data;
 
 use App\Models\Area;
+use App\Models\Beach;
 use App\Models\Town;
 use App\Services\Location\CurrentTown;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Where a page is being shown: the town and area its live sections read.
+ * Where a page is being shown: the town, area and beach its live sections read.
  */
 final readonly class PageContext
 {
@@ -19,6 +20,7 @@ final readonly class PageContext
         public ?Area $area,
         public bool $isPreview = false,
         public bool $sponsored = false,
+        public ?Beach $beach = null,
     ) {}
 
     /**
@@ -26,15 +28,20 @@ final readonly class PageContext
      */
     public function sponsoredBy(?string $sponsor): self
     {
-        return new self($this->town, $this->area, $this->isPreview, filled($sponsor));
+        return new self($this->town, $this->area, $this->isPreview, filled($sponsor), $this->beach);
     }
 
     /**
-     * A town subject: that town and its first area; an area subject: that
+     * A beach subject: that beach, its town and the town's first area; a
+     * town subject: that town and its first area; an area subject: that
      * area; none: the visitor's town (CurrentTown) and its first area.
      */
     public static function forRequest(?Model $subject = null, bool $isPreview = false): self
     {
+        if ($subject instanceof Beach) {
+            return new self($subject->town, $subject->town->areas->first(), $isPreview, beach: $subject);
+        }
+
         if ($subject instanceof Area) {
             return new self(null, $subject, $isPreview);
         }

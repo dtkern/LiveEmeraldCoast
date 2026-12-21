@@ -1,0 +1,89 @@
+{
+ "geometryType": "esriGeometryPoint", 
+ "spatialReference": {
+  "wkid": 4326
+ }, 
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 894, 
+    "LOCATION": "3468 E CO HIGHWAY 30A, SANTA ROSA BEACH 32459", 
+    "TYPE": "Regional", 
+    "NAME": "Beach Access - 18: Santa Clara Street", 
+    "ADA": "Y", 
+    "Parking": "Y", 
+    "Bathrooms": "Y", 
+    "Lifeguard": "Y", 
+    "Boat_ramp": "N", 
+    "Flag": "Y", 
+    "AccessType": "BEACH", 
+    "X_Coord": "86° 7' 9.368\" W", 
+    "Y_Coord": "30° 18' 49.096\" N", 
+    "Active": null, 
+    "GlobalID": "0d9fbb98-0441-4d4e-8275-b0b596e1e898", 
+    "DateAssigned": null, 
+    "LastUpdated": null, 
+    "last_edited_date": 1797740292356, 
+    "created_date": 1797740292356
+   }, 
+   "geometry": {
+    "x": -86.1192735447501, 
+    "y": 30.313643331871
+   }
+  }, 
+  {
+   "attributes": {
+    "OBJECTID": 900, 
+    "LOCATION": "186 GULFVIEW HEIGHTS ST, SANTA ROSA BEACH 32459", 
+    "TYPE": "Regional", 
+    "NAME": "Beach Access - 38: Gulfview Heights", 
+    "ADA": "N", 
+    "Parking": "Y", 
+    "Bathrooms": "Y", 
+    "Lifeguard": "Y", 
+    "Boat_ramp": "N", 
+    "Flag": "Y", 
+    "AccessType": "BEACH", 
+    "X_Coord": "86° 13' 15.881\" W", 
+    "Y_Coord": "30° 20' 39.035\" N", 
+    "Active": null, 
+    "GlobalID": "cd4272be-ae06-408b-b263-1ca721e7d28a", 
+    "DateAssigned": null, 
+    "LastUpdated": null, 
+    "last_edited_date": 1797740292356, 
+    "created_date": 1797740292356
+   }, 
+   "geometry": {
+    "x": -86.2210826651096, 
+    "y": 30.3441821050917
+   }
+  }, 
+  {
+   "attributes": {
+    "OBJECTID": 895, 
+    "LOCATION": "118 MONTGOMERY ST, SANTA ROSA BEACH 32459", 
+    "TYPE": "Neighborhood", 
+    "NAME": "Beach Access - 22: Greenwood Drive", 
+    "ADA": "N", 
+    "Parking": "N", 
+    "Bathrooms": "N", 
+    "Lifeguard": "N", 
+    "Boat_ramp": "N", 
+    "Flag": "N", 
+    "AccessType": "BEACH", 
+    "X_Coord": "86° 7' 26.304\" W", 
+    "Y_Coord": "30° 18' 54.989\" N", 
+    "Active": null, 
+    "GlobalID": "2e497399-d5eb-450e-9cf2-b7a83e6ea441", 
+    "DateAssigned": null, 
+    "LastUpdated": null, 
+    "last_edited_date": 1797740292356, 
+    "created_date": 1797740292356
+   }, 
+   "geometry": {
+    "x": -86.1239779792393, 
+    "y": 30.3152802592259
+   }
+  }
+ ]
+}

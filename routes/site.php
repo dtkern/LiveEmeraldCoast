@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Site\AreaPageController;
+use App\Http\Controllers\Site\BeachIndexController;
+use App\Http\Controllers\Site\BeachPageController;
 use App\Http\Controllers\Site\BlogController;
 use App\Http\Controllers\Site\ChooseTownController;
 use App\Http\Controllers\Site\PageController;
@@ -29,6 +31,8 @@ Route::post('/town', ChooseTownController::class)->name('town.choose');
 Route::get('/towns/{slug}', TownPageController::class)->where('slug', '[a-z0-9-]+')->name('towns.show');
 Route::get('/areas', [AreaPageController::class, 'index'])->name('areas.index');
 Route::get('/areas/{slug}', [AreaPageController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('areas.show');
+Route::get('/beaches', BeachIndexController::class)->name('beaches.index');
+Route::get('/beaches/{slug}', BeachPageController::class)->where('slug', '[a-z0-9-]+')->name('beaches.show');
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/category/{slug}', [BlogController::class, 'category'])->where('slug', '[a-z0-9-]+')->name('blog.category');

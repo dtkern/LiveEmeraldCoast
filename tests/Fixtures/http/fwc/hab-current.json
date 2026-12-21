@@ -1,0 +1,72 @@
+{
+ "objectIdFieldName": "OBJECTID",
+ "uniqueIdField": {
+  "name": "OBJECTID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPoint",
+ "spatialReference": {
+  "wkid": 4326,
+  "latestWkid": 4326
+ },
+ "features": [
+  {
+   "attributes": {
+    "HAB_ID": "HABW261218-017",
+    "SAMPLE_DATE": 1797483600000,
+    "SampleDate_t": "Dec 17 2026 ",
+    "LOCATION": "Sand Island; NE of (Pensacola Bay)",
+    "LATITUDE": 30.3348,
+    "LONGITUDE": -87.3153,
+    "SAMPLE_DEPTH": 0.3,
+    "Abundance": "not present/background (0-1,000)",
+    "ExportDate": 1797858375207,
+    "Source": "FWC-FWRI HAB Database",
+    "County": "Escambia"
+   },
+   "geometry": {
+    "x": -87.31530000034208,
+    "y": 30.33479999980767
+   }
+  },
+  {
+   "attributes": {
+    "HAB_ID": "HABW261218-018",
+    "SAMPLE_DATE": 1797483600000,
+    "SampleDate_t": "Dec 17 2026 ",
+    "LOCATION": "Grande Lagoon Drive; E of (Big Lagoon)",
+    "LATITUDE": 30.31941,
+    "LONGITUDE": -87.39082,
+    "SAMPLE_DEPTH": 0.3,
+    "Abundance": "not present/background (0-1,000)",
+    "ExportDate": 1797858375207,
+    "Source": "FWC-FWRI HAB Database",
+    "County": "Escambia"
+   },
+   "geometry": {
+    "x": -87.39081999994045,
+    "y": 30.319410000017168
+   }
+  },
+  {
+   "attributes": {
+    "HAB_ID": "HABW261218-025",
+    "SAMPLE_DATE": 1797483600000,
+    "SampleDate_t": "Dec 17 2026 ",
+    "LOCATION": "Bailey Bridge; E of (North Bay)",
+    "LATITUDE": 30.258667,
+    "LONGITUDE": -85.645806,
+    "SAMPLE_DEPTH": 0.3,
+    "Abundance": "not present/background (0-1,000)",
+    "ExportDate": 1797858375207,
+    "Source": "FWC-FWRI HAB Database",
+    "County": "Bay"
+   },
+   "geometry": {
+    "x": -85.64580600000454,
+    "y": 30.258667000360532
+   }
+  }
+ ]
+}

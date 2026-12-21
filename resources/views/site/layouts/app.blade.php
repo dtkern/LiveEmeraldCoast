@@ -1,5 +1,7 @@
-@props(['title' => null, 'seo' => null])
+{{-- `conditions`: the page's conditions snapshot, or false for no strip (a null prop counts as left out); left out: the visitor's town's. --}}
+@props(['title' => null, 'seo' => null, 'conditions' => null])
 @inject('currentTown', 'App\Services\Location\CurrentTown')
+@inject('conditionsProvider', 'App\Contracts\ConditionsProvider')
 @php($hasHero = isset($hero) && $hero->isNotEmpty())
 <!DOCTYPE html>
 <html lang="en">
@@ -22,9 +24,8 @@
         <div class="relative">
             @include('site.partials.header', ['variant' => 'over-hero'])
             {{ $hero }}
-            @if ($town = $currentTown->town())
-                <x-site.conditions-strip :town="$town" />
-            @endif
+            @php($snapshot = $conditions === null ? (($town = $currentTown->town()) ? $conditionsProvider->forTown($town) : null) : ($conditions ?: null))
+            <x-site.conditions-strip :snapshot="$snapshot" />
         </div>
     @else
         @include('site.partials.header', ['variant' => 'solid'])

@@ -19,4 +19,12 @@ final class Distance
 
         return 2 * self::EARTH_RADIUS_MILES * asin(min(1.0, sqrt($a)));
     }
+
+    /**
+     * "0.8 mi" under ten miles, "12 mi" from there.
+     */
+    public static function label(float $miles): string
+    {
+        return ($miles < 10 ? number_format($miles, 1) : (string) (int) round($miles)).' mi';
+    }
 }

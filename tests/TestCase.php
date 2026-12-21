@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use RuntimeException;
 
 /**
@@ -32,12 +33,14 @@ abstract class TestCase extends BaseTestCase
      * The suite never touches the network: any HTTP call without a matching
      * Http::fake() throws a StrayRequestException. Pages render without the
      * Vite manifest (the assets are built in the image, not in the checkout).
+     * Sleeps are faked, so a source's retry backoff costs no time.
      */
     protected function setUp(): void
     {
         parent::setUp();
 
         Http::preventStrayRequests();
+        Sleep::fake();
         $this->withoutVite();
     }
 

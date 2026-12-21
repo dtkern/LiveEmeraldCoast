@@ -16,6 +16,7 @@ final class DatabaseSeeder extends Seeder
     {
         $this->call([
             AreaSeeder::class,
+            BeachSeeder::class,
             HomePageSeeder::class,
         ]);
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Seo;
 
+use App\Models\Beach;
 use App\Models\Post;
 use App\Services\Settings\Settings;
 
@@ -53,6 +54,32 @@ final readonly class JsonLdBuilder
             '@context' => 'https://schema.org',
             '@type' => 'BreadcrumbList',
             'itemListElement' => $elements,
+        ];
+    }
+
+    /**
+     * A beach: where it is and the town it is in.
+     *
+     * @return array<string, mixed>
+     */
+    public function beach(Beach $beach, string $url): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'Beach',
+            'name' => $beach->name,
+            'url' => $url,
+            'geo' => [
+                '@type' => 'GeoCoordinates',
+                'latitude' => (float) $beach->latitude,
+                'longitude' => (float) $beach->longitude,
+            ],
+            'address' => [
+                '@type' => 'PostalAddress',
+                'addressLocality' => $beach->town->name,
+                'addressRegion' => 'FL',
+                'addressCountry' => 'US',
+            ],
         ];
     }
 

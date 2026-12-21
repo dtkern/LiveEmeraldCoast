@@ -1,0 +1,57 @@
+{
+ "objectIdFieldName": "FID",
+ "uniqueIdField": {
+  "name": "FID",
+  "isSystemMaintained": true
+ },
+ "globalIdFieldName": "",
+ "geometryType": "esriGeometryPoint",
+ "spatialReference": {
+  "wkid": 102100,
+  "latestWkid": 3857
+ },
+ "features": [
+  {
+   "attributes": {
+    "FID": 1,
+    "FID_": 0,
+    "County": "Bay",
+    "EPAbeachID": "FL289095",
+    "STORET_Sta": "Bay12",
+    "SPLocation": "8TH STREET",
+    "Active": "Yes",
+    "SPLat": 29.93689167,
+    "SPLong": -85.40334143,
+    "Link": "https://www.floridahealth.gov/community-environmental-public-health/environmental-public-health/water-quality/beach-water-quality/beach-detail/?County=Bay&SPLocation=8TH+STREET&SPNo&SPLat=29.93689167&SPLong=-85.40334143"
+   }
+  },
+  {
+   "attributes": {
+    "FID": 5,
+    "FID_": 0,
+    "County": "Bay",
+    "EPAbeachID": "FL819911",
+    "STORET_Sta": "Bay8",
+    "SPLocation": "DELWOOD",
+    "Active": "No",
+    "SPLat": 30.13636187,
+    "SPLong": -85.72030868,
+    "Link": " "
+   }
+  },
+  {
+   "attributes": {
+    "FID": 108,
+    "FID_": 0,
+    "County": "Escambia",
+    "EPAbeachID": "FL423052",
+    "STORET_Sta": "Escambia90",
+    "SPLocation": "CASINO BEACH",
+    "Active": "Yes",
+    "SPLat": 30.330325,
+    "SPLong": -87.057253,
+    "Link": "https://www.floridahealth.gov/community-environmental-public-health/environmental-public-health/water-quality/beach-water-quality/beach-detail/?County=Escambia&SPLocation=Casino+Beach&SPNo=&SPLat=30.331723&SPLong=-87.141832"
+   }
+  }
+ ]
+}

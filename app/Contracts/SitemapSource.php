@@ -9,7 +9,8 @@ use App\Data\SitemapEntry;
 /**
  * One kind of public address the sitemap lists. Implementations are tagged
  * SitemapBuilder::SOURCES_TAG in AppServiceProvider (later plans add
- * beaches, access points, events, places and activities).
+ * events, places and activities). Beach access points have no address of
+ * their own: they are shown on their beach's map.
  */
 interface SitemapSource
 {

@@ -1,0 +1,110 @@
+{
+ "@context": [
+  "https://geojson.org/geojson-ld/geojson-context.jsonld",
+  {
+   "@version": "1.1",
+   "wx": "https://api.weather.gov/ontology#",
+   "geo": "http://www.opengis.net/ont/geosparql#",
+   "unit": "http://codes.wmo.int/common/unit/",
+   "@vocab": "https://api.weather.gov/ontology#"
+  }
+ ],
+ "type": "Feature",
+ "geometry": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [
+     -86.4955,
+     30.3712
+    ],
+    [
+     -86.4938,
+     30.3939
+    ],
+    [
+     -86.5201,
+     30.3953
+    ],
+    [
+     -86.5218,
+     30.3726
+    ],
+    [
+     -86.4955,
+     30.3712
+    ]
+   ]
+  ]
+ },
+ "properties": {
+  "units": "us",
+  "forecastGenerator": "BaselineForecastGenerator",
+  "generatedAt": "2026-12-21T15:19:27+00:00",
+  "updateTime": "2026-12-21T09:01:18+00:00",
+  "validTimes": "2026-12-21T03:00:00+00:00/P7DT22H",
+  "elevation": {
+   "unitCode": "wmoUnit:m",
+   "value": 0
+  },
+  "periods": [
+   {
+    "number": 1,
+    "name": "Today",
+    "startTime": "2026-12-21T09:00:00-06:00",
+    "endTime": "2026-12-21T18:00:00-06:00",
+    "isDaytime": true,
+    "temperature": 63,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 0
+    },
+    "windSpeed": "5 to 10 mph",
+    "windDirection": "E",
+    "icon": "https://api.weather.gov/icons/land/day/bkn?size=medium",
+    "shortForecast": "Partly Sunny",
+    "detailedForecast": "Partly sunny, with a high near 63. East wind 5 to 10 mph."
+   },
+   {
+    "number": 2,
+    "name": "Tonight",
+    "startTime": "2026-12-21T18:00:00-06:00",
+    "endTime": "2026-12-22T06:00:00-06:00",
+    "isDaytime": false,
+    "temperature": 55,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 2
+    },
+    "windSpeed": "5 to 10 mph",
+    "windDirection": "E",
+    "icon": "https://api.weather.gov/icons/land/night/few?size=medium",
+    "shortForecast": "Mostly Clear",
+    "detailedForecast": "Mostly clear, with a low around 55. East wind 5 to 10 mph."
+   },
+   {
+    "number": 3,
+    "name": "Tuesday",
+    "startTime": "2026-12-22T06:00:00-06:00",
+    "endTime": "2026-12-22T18:00:00-06:00",
+    "isDaytime": true,
+    "temperature": 69,
+    "temperatureUnit": "F",
+    "temperatureTrend": null,
+    "probabilityOfPrecipitation": {
+     "unitCode": "wmoUnit:percent",
+     "value": 81
+    },
+    "windSpeed": "10 to 25 mph",
+    "windDirection": "SE",
+    "icon": "https://api.weather.gov/icons/land/day/rain_showers,30/tsra_sct,80?size=medium",
+    "shortForecast": "Showers And Thunderstorms",
+    "detailedForecast": "A chance of rain showers before noon, then showers and thunderstorms. Mostly cloudy, with a high near 69. Southeast wind 10 to 25 mph, with gusts as high as 35 mph. Chance of precipitation is 80%. New rainfall amounts between a quarter and half of an inch possible."
+   }
+  ]
+ }
+}

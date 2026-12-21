@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace App\Services\Content;
 
 use App\Models\Area;
+use App\Models\Beach;
 use App\Models\Town;
 
 /**
- * The sections every town page and area page shows after the owner's intro
+ * The sections every town, area and beach page shows after the owner's intro
  * content. Later plans append theirs (conditions, events, beaches, places)
  * from a service provider; lower positions come first, equal positions keep
  * the order they were added in.
@@ -22,6 +23,9 @@ final class AutomaticSections
 
     /** @var list<array{type: string, variant: string, data: array<string, mixed>, position: int}> */
     private array $area = [];
+
+    /** @var list<array{type: string, variant: string, data: array<string, mixed>, position: int}> */
+    private array $beach = [];
 
     public function __construct()
     {
@@ -43,6 +47,22 @@ final class AutomaticSections
     public function appendForArea(string $type, string $variant, array $data = [], int $position = 100): void
     {
         $this->area[] = ['type' => $type, 'variant' => $variant, 'data' => $data, 'position' => $position];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function appendForBeach(string $type, string $variant, array $data = [], int $position = 100): void
+    {
+        $this->beach[] = ['type' => $type, 'variant' => $variant, 'data' => $data, 'position' => $position];
+    }
+
+    /**
+     * @return list<array{type: string, variant: string, data: array<string, mixed>}>
+     */
+    public function forBeach(Beach $beach): array
+    {
+        return self::ordered($this->beach);
     }
 
     /**

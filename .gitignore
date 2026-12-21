@@ -32,6 +32,7 @@ Thumbs.db
 /playwright-report
 /blob-report
 /playwright/.cache
+/tests/Browser/.auth
 .superpowers/
 # Published by `php artisan filament:upgrade` (composer post-autoload-dump)
 /public/css/filament
