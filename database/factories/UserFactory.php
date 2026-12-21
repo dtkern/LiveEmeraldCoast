@@ -33,6 +33,7 @@ final class UserFactory extends Factory
             'password' => self::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'is_owner' => false,
+            'is_trusted' => false,
         ];
     }
 
@@ -43,6 +44,16 @@ final class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes): array => [
             'is_owner' => true,
+        ]);
+    }
+
+    /**
+     * A member whose submissions skip the review queue.
+     */
+    public function trusted(): static
+    {
+        return $this->state(fn (array $attributes): array => [
+            'is_trusted' => true,
         ]);
     }
 
