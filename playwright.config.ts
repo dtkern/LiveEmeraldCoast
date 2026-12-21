@@ -16,13 +16,21 @@ export default defineConfig({
         trace: 'retain-on-failure',
     },
     projects: [
+        // Signs the owner in once per run (the login allows five tries a minute).
+        {
+            name: 'setup',
+            testMatch: /auth\.setup\.ts/,
+            use: { ...devices['Desktop Chrome'] },
+        },
         {
             name: 'mobile',
             use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 } },
+            dependencies: ['setup'],
         },
         {
             name: 'desktop',
             use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 900 } },
+            dependencies: ['setup'],
         },
     ],
 });

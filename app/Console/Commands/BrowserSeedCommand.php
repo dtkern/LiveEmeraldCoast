@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Actions\Beach\SeedBrowserConditionsAction;
+use App\Actions\BeachAccessPoint\SaveAccessPointAction;
 use App\Actions\Page\OpenIntroPageAction;
 use App\Actions\Page\PublishPageAction;
 use App\Actions\Page\SavePageAction;
@@ -13,9 +15,12 @@ use App\Actions\Post\SavePostAction;
 use App\Actions\PostCategory\SavePostCategoryAction;
 use App\Actions\User\CreateOwnerAction;
 use App\Enums\MediaSource;
+use App\Models\Beach;
+use App\Models\BeachAccessPoint;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\Post;
+use App\Repositories\BeachRepository;
 use App\Repositories\MediaRepository;
 use App\Repositories\PageRepository;
 use App\Repositories\PostCategoryRepository;
@@ -23,6 +28,7 @@ use App\Repositories\TownRepository;
 use App\Services\Content\SectionRegistry;
 use App\Services\Media\MediaUploader;
 use Database\Seeders\AreaSeeder;
+use Database\Seeders\BeachSeeder;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -31,10 +37,11 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * `lec:browser:seed`: the content the Playwright suite expects, reset to the
- * same state on every run (the admin spec edits a page). Never in production.
+ * same state on every run (the admin spec edits a page). Only in the local
+ * and testing environments.
  */
 #[Signature('lec:browser:seed')]
-#[Description('Seed the content of the browser suite (not in production)')]
+#[Description('Seed the content of the browser suite (local and testing only)')]
 final class BrowserSeedCommand extends Command
 {
     public const string OWNER_EMAIL = 'owner@e2e.test';
@@ -42,6 +49,22 @@ final class BrowserSeedCommand extends Command
     public const string OWNER_PASSWORD = 'e2e-password-123';
 
     private const string FIXTURES = 'tests/Fixtures/images';
+
+    public const string BEACH = 'navarre-beach';
+
+    /**
+     * Navarre Beach's six browser-suite access points: one numbered, one with parking.
+     *
+     * @var list<array<string, mixed>>
+     */
+    private const array ACCESS_POINTS = [
+        ['name' => 'E2E Navarre Pier access', 'access_number' => '18', 'latitude' => 30.3772, 'longitude' => -86.8768],
+        ['name' => 'E2E Navarre Park access', 'has_parking' => true, 'parking_spaces' => 36, 'latitude' => 30.3774, 'longitude' => -86.8808],
+        ['name' => 'E2E Gulf Boulevard access 1', 'latitude' => 30.3776, 'longitude' => -86.8848],
+        ['name' => 'E2E Gulf Boulevard access 2', 'latitude' => 30.3778, 'longitude' => -86.8888],
+        ['name' => 'E2E Gulf Boulevard access 3', 'latitude' => 30.3780, 'longitude' => -86.8928],
+        ['name' => 'E2E Gulf Boulevard access 4', 'latitude' => 30.3782, 'longitude' => -86.8968],
+    ];
 
     public function handle(
         SectionRegistry $registry,
@@ -56,9 +79,12 @@ final class BrowserSeedCommand extends Command
         SavePostCategoryAction $saveCategory,
         PostCategoryRepository $categories,
         CreateOwnerAction $createOwner,
+        BeachRepository $beaches,
+        SaveAccessPointAction $saveAccessPoint,
+        SeedBrowserConditionsAction $seedConditions,
     ): int {
-        if (app()->isProduction()) {
-            $this->error('lec:browser:seed writes test content: never in production.');
+        if (! app()->environment(['local', 'testing'])) {
+            $this->error('lec:browser:seed writes test content: only in local or testing, never in production.');
 
             return self::FAILURE;
         }
@@ -68,6 +94,7 @@ final class BrowserSeedCommand extends Command
         }
 
         $this->callSilently('db:seed', ['--class' => AreaSeeder::class, '--force' => true]);
+        $this->callSilently('db:seed', ['--class' => BeachSeeder::class, '--force' => true]);
         $createOwner->execute(self::OWNER_EMAIL, 'E2E owner', self::OWNER_PASSWORD);
 
         $landscape = $this->media('E2E landscape over the Gulf', 'landscape.jpg');
@@ -97,6 +124,11 @@ final class BrowserSeedCommand extends Command
             $publishPage->execute($intro);
         }
 
+        $navarre = $beaches->findBySlug(self::BEACH);
+        if ($navarre instanceof Beach) {
+            $this->beach($navarre, $saveAccessPoint, $seedConditions, $openIntro, $savePage, $publishPage);
+        }
+
         $category = $categories->findBySlug('e2e-guides') ?? $saveCategory->execute(null, ['name' => 'E2E guides', 'slug' => 'e2e-guides']);
         $post = Post::query()->where('slug', 'e2e-post')->first();
         $post = $savePost->execute($post, [
@@ -113,6 +145,34 @@ final class BrowserSeedCommand extends Command
         $this->info('Browser suite content is ready. Owner: '.self::OWNER_EMAIL);
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Navarre Beach: its six access points (reset to their seed values),
+     * its published intro page and fresh readings.
+     */
+    private function beach(Beach $beach, SaveAccessPointAction $saveAccessPoint, SeedBrowserConditionsAction $seedConditions, OpenIntroPageAction $openIntro, SavePageAction $savePage, PublishPageAction $publishPage): void
+    {
+        foreach (self::ACCESS_POINTS as $point) {
+            $existing = BeachAccessPoint::query()->where('beach_id', $beach->id)->where('name', $point['name'])->first();
+
+            $saveAccessPoint->execute($existing, [
+                'access_number' => null, 'has_parking' => null, 'parking_spaces' => null,
+                ...$point,
+                'beach_id' => $beach->id,
+                'county' => $beach->county->value,
+                'is_visible' => true,
+            ]);
+        }
+
+        $seedConditions->execute($beach);
+
+        $intro = $openIntro->execute($beach);
+        $savePage->execute($intro, ['sections' => [
+            ['type' => 'hero', 'variant' => 'full_bleed', 'data' => ['headline' => 'E2E Navarre Beach: the quiet one', 'subheadline' => null, 'image_media_id' => null, 'cta_label' => null, 'cta_url' => null]],
+            ['type' => 'rich_text', 'variant' => 'default', 'data' => ['html' => '<p>E2E intro for Navarre Beach: quiet sand and a long pier.</p>', 'anchor' => null]],
+        ]]);
+        $publishPage->execute($intro);
     }
 
     private function media(string $alt, string $file): Media

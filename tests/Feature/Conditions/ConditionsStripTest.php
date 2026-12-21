@@ -28,6 +28,16 @@ it('shows the town page strip for the town\'s nearest beach', function (): void 
         ->assertSee('Rip current: Moderate');
 });
 
+it('lets keyboard users scroll a strip wider than the screen', function (): void {
+    $destin = Town::where('slug', 'destin')->first();
+    Beach::factory()->linked(zone: 'FLZ206')->create(['name' => 'Norriego Point', 'town_id' => $destin->id, 'latitude' => 30.39035, 'longitude' => -86.50838]);
+    ConditionsReading::factory()->surfZone('FLZ206', '2026-12-21', [RipCurrentRisk::Moderate])->create();
+
+    $html = (string) $this->get('/towns/destin')->getContent();
+
+    expect($html)->toMatch('/<div[^>]*overflow-x-auto[^>]*tabindex="0"[^>]*role="region"[^>]*aria-label="Beach conditions"/');
+});
+
 it('shows no strip for a town more than 25 miles from any beach', function (): void {
     Beach::factory()->linked(zone: 'FLZ206')->create(['latitude' => 30.39, 'longitude' => -86.50]);
     ConditionsReading::factory()->surfZone('FLZ206', '2026-12-21', [RipCurrentRisk::Moderate])->create();

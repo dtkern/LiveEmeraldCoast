@@ -1,5 +1,5 @@
 import { expect, test } from './support/test';
-import { expectNoSeriousA11yViolations, OWNER } from './support/axe';
+import { expectNoSeriousA11yViolations, OWNER, OWNER_SESSION } from './support/axe';
 
 test('the owner renames a page, publishes it and sees it on the site', async ({ page }, testInfo) => {
     // One project edits the shared page; two at once would race.
@@ -30,4 +30,33 @@ test('the owner renames a page, publishes it and sees it on the site', async ({ 
     await expect(page.getByRole('heading', { level: 1 })).toContainText('E2E admin page');
     await expect(page).toHaveTitle(new RegExp(title));
     await expectNoSeriousA11yViolations(page);
+});
+
+
+test.describe('signed in as the owner', () => {
+    test.use({ storageState: OWNER_SESSION });
+
+    test('the owner sees the data feeds', async ({ page }) => {
+        await page.goto('/admin/data-feeds');
+        await expect(page.getByText('Beach accesses (Florida DEP)')).toBeVisible();
+        await expectNoSeriousA11yViolations(page);
+    });
+
+    test('the owner edits a beach\'s radius and its access points stay listed', async ({ page }, testInfo) => {
+        // One project edits the shared beach; two at once would race.
+        test.skip(testInfo.project.name !== 'desktop', 'desktop only');
+
+        await page.goto('/admin/beaches');
+        await page.getByPlaceholder('Search').fill('Navarre Beach');
+        await page.getByRole('cell', { name: 'Navarre Beach', exact: true }).first().getByText('Navarre Beach', { exact: true }).click();
+        await page.waitForURL(/\/admin\/beaches\/\d+\/edit/);
+
+        // The seed's radius: saving it again keeps every run's assignments the same.
+        await page.getByLabel('Radius (miles)').fill('2.5');
+        await page.getByRole('button', { name: 'Save changes' }).click();
+        await expect(page.getByText('Saved')).toBeVisible();
+
+        await expect(page.getByText('E2E Navarre Pier access')).toBeVisible();
+        await expectNoSeriousA11yViolations(page);
+    });
 });

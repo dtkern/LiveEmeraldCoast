@@ -46,6 +46,17 @@ it('creates a beach and links it to the nearest stations', function (): void {
     expect(Beach::where('slug', 'wayside-park')->first())->tide_station->toBe('8729547')->uv_zip->toBe('32548');
 });
 
+it('saves the numeric station ids the dashboard\'s selects send', function (): void {
+    $beach = Beach::factory()->create(['tide_station' => '8729678', 'water_temp_station' => '8729840', 'uv_zip' => '32566']);
+
+    $saved = app(SaveBeachAction::class)->execute($beach, ['assign_radius_miles' => 2.5, 'tide_station' => 8729678, 'water_temp_station' => 8729840, 'uv_zip' => 32566]);
+
+    expect($saved->tide_station)->toBe('8729678')
+        ->and($saved->water_temp_station)->toBe('8729840')
+        ->and($saved->uv_zip)->toBe('32566')
+        ->and((float) $saved->assign_radius_miles)->toBe(2.5);
+});
+
 it('refuses a beach off the coast or with a bad slug', function (array $data): void {
     app(SaveBeachAction::class)->execute(null, $data + [
         'name' => 'X', 'slug' => 'x-beach', 'town_id' => Town::factory()->create()->id, 'county' => County::Bay->value, 'latitude' => 30.1, 'longitude' => -85.6,
@@ -84,6 +95,18 @@ it('lists a beach\'s access points', function (): void {
 
     Livewire::test(AccessPointsRelationManager::class, ['ownerRecord' => $beach, 'pageClass' => EditBeach::class])
         ->assertCanSeeTableRecords($points);
+});
+
+it('names every cell of an access point row, unknown amenities included', function (): void {
+    $beach = Beach::factory()->create();
+    BeachAccessPoint::factory()->for($beach)->create(['has_parking' => null, 'has_restrooms' => null]);
+
+    $html = Livewire::test(AccessPointsRelationManager::class, ['ownerRecord' => $beach, 'pageClass' => EditBeach::class])
+        ->assertSee('Unknown')
+        ->assertSee('Attention')
+        ->html();
+
+    expect($html)->toMatch('/>\s*OK\s*</');
 });
 
 it('shows what the import keeps and lets it update the point again', function (): void {

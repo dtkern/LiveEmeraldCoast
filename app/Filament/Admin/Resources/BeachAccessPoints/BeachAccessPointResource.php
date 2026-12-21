@@ -37,6 +37,8 @@ use UnitEnum;
  */
 final class BeachAccessPointResource extends Resource
 {
+    public const string NOTHING_TO_FLAG = 'OK';
+
     protected static ?string $model = BeachAccessPoint::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
@@ -139,15 +141,43 @@ final class BeachAccessPointResource extends Resource
                 ->color(fn (BeachAccessPoint $record): ?string => $record->beach_id === null ? 'warning' : null),
             TextColumn::make('county')->formatStateUsing(fn (County $state): string => $state->label())->sortable(),
             TextColumn::make('source')->formatStateUsing(fn (AccessPointSource $state): string => $state->label()),
-            IconColumn::make('has_parking')->label('Parking')->boolean(),
-            IconColumn::make('has_restrooms')->label('Restrooms')->boolean(),
+            // A clickable row makes every cell a link: an empty cell would be a link without a name.
+            self::amenityColumn('has_parking', 'Parking'),
+            self::amenityColumn('has_restrooms', 'Restrooms'),
             IconColumn::make('is_visible')->label('Shown')->boolean(),
-            TextColumn::make('attention')->label('')->badge()->color('danger')
+            TextColumn::make('attention')->label('Attention')->badge()
+                ->color(fn (string $state): string => $state === self::NOTHING_TO_FLAG ? 'gray' : 'danger')
                 ->state(fn (BeachAccessPoint $record): array => array_values(array_filter([
                     $record->missing_since === null ? null : 'Missing from source',
                     $record->duplicateOf === null ? null : 'Duplicate of '.$record->duplicateOf->name,
-                ]))),
+                ])) ?: [self::NOTHING_TO_FLAG]),
         ]);
+    }
+
+    /**
+     * Yes, no or unknown, as an icon: a clickable row makes every cell a link,
+     * so no cell may be empty, and Filament's grey placeholder text fails
+     * WCAG AA contrast.
+     */
+    private static function amenityColumn(string $name, string $label): IconColumn
+    {
+        return IconColumn::make($name)->label($label)
+            ->state(fn (BeachAccessPoint $record): string => match ($record->{$name}) {
+                true => 'yes',
+                false => 'no',
+                default => 'unknown',
+            })
+            ->icon(fn (string $state): Heroicon => match ($state) {
+                'yes' => Heroicon::OutlinedCheckCircle,
+                'no' => Heroicon::OutlinedXCircle,
+                default => Heroicon::OutlinedQuestionMarkCircle,
+            })
+            ->color(fn (string $state): string => match ($state) {
+                'yes' => 'success',
+                'no' => 'danger',
+                default => 'gray',
+            })
+            ->tooltip(fn (string $state): string => ucfirst($state));
     }
 
     public static function importLine(BeachAccessPoint $record): string

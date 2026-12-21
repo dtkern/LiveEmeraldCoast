@@ -38,7 +38,7 @@ final class AdminPanelProvider extends PanelProvider
             ->login()
             ->brandName('LiveEmeraldCoast')
             ->colors([
-                'primary' => Color::hex('#13a89e'),
+                'primary' => self::primaryPalette(),
             ])
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')
@@ -64,5 +64,20 @@ final class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+    }
+
+    /**
+     * Filament's teal palette with the site's `deep` and `deeper` as shades
+     * 600 and 700: Filament draws active and link text in those shades, and
+     * its generated ones fail WCAG AA on its light grey backgrounds.
+     *
+     * @return array<int, string>
+     */
+    public static function primaryPalette(): array
+    {
+        return array_replace(Color::hex('#13a89e'), [
+            600 => 'oklch(0.4931 0.0816 199.335)',
+            700 => 'oklch(0.3951 0.0652 214.688)',
+        ]);
     }
 }

@@ -46,6 +46,13 @@ final readonly class SaveBeachAction
             }
         }
 
+        // Station ids and ZIPs are numeric: the dashboard's selects send them as integers.
+        foreach (['tide_station', 'water_temp_station', 'uv_zip'] as $field) {
+            if (is_int($data[$field] ?? null)) {
+                $data[$field] = (string) $data[$field];
+            }
+        }
+
         /** @var array<string, mixed> $validated */
         $validated = Validator::make($data, [
             'name' => [$required, 'string', 'max:120'],
