@@ -27,6 +27,12 @@ final class EditEvent extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('view')
+                ->label('View on site')
+                ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                ->color('gray')
+                ->url(fn (): string => route('events.show', $this->record->slug))
+                ->openUrlInNewTab(),
             Action::make('unlock')
                 ->label('Let the import update this again')
                 ->icon(Heroicon::OutlinedLockOpen)

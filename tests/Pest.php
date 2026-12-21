@@ -12,10 +12,12 @@ use App\Enums\RipCurrentRisk;
 use App\Models\Event;
 use App\Models\Town;
 use App\Services\Content\SectionRenderer;
+use App\Services\Seo\JsonLdValidator;
 use App\Services\Sources\ImporterRegistry;
 use App\Support\EventTimes;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -194,4 +196,17 @@ function eventAt(string $title, string $date, string $time, Town $town): Event
         'starts_at' => $startsAt,
         'ends_at' => $startsAt->addHours(2),
     ]);
+}
+
+/**
+ * The page's structured data blocks, after checking they are valid.
+ *
+ * @return Collection<int, array<string, mixed>>
+ */
+function jsonLdBlocks(string $html): Collection
+{
+    expect(app(JsonLdValidator::class)->validateHtml($html))->toBe([]);
+    preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $matches);
+
+    return collect($matches[1])->map(fn (string $json): array => json_decode($json, true, flags: JSON_THROW_ON_ERROR));
 }

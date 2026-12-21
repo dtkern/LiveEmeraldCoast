@@ -36,6 +36,19 @@ final class EventRepository
             ->where('ends_at', '>=', now());
     }
 
+    /**
+     * Every listed event with what the sitemap needs, by start.
+     *
+     * @return Collection<int, Event>
+     */
+    public function listedForSitemap(): Collection
+    {
+        return $this->listed()
+            ->orderBy('starts_at')
+            ->orderBy('id')
+            ->get(['id', 'slug', 'updated_at', 'noindex', 'canonical_url']);
+    }
+
     public function findBySlug(string $slug): ?Event
     {
         return Event::query()->where('slug', $slug)->first();

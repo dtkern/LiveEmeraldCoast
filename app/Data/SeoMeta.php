@@ -44,6 +44,22 @@ final readonly class SeoMeta
         );
     }
 
+    public function withRobots(?string $robots): self
+    {
+        return new self(
+            $this->title, $this->description, $this->canonical, $robots, $this->siteName,
+            $this->ogTitle, $this->ogDescription, $this->ogImage, $this->ogType, $this->twitterSite, $this->jsonLd,
+        );
+    }
+
+    public function withOgImage(?SeoImage $ogImage): self
+    {
+        return new self(
+            $this->title, $this->description, $this->canonical, $this->robots, $this->siteName,
+            $this->ogTitle, $this->ogDescription, $ogImage, $this->ogType, $this->twitterSite, $this->jsonLd,
+        );
+    }
+
     public function withCanonical(string $canonical): self
     {
         return new self(

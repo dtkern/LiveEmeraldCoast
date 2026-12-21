@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Services\Seo;
 
+use App\Enums\EventStatus;
 use App\Models\Beach;
+use App\Models\Event;
 use App\Models\Post;
 use App\Services\Settings\Settings;
+use App\Support\EventTimes;
+use Carbon\CarbonImmutable;
 
 /**
  * Structured data (schema.org) blocks of public pages.
@@ -79,6 +83,56 @@ final readonly class JsonLdBuilder
                 'addressLocality' => $beach->town->name,
                 'addressRegion' => 'FL',
                 'addressCountry' => 'US',
+            ],
+        ];
+    }
+
+    /**
+     * An event at a place: its times in the coast's time with their offset
+     * (the date alone when it lasts all day), with no end when the end is
+     * only an estimate.
+     *
+     * @return array<string, mixed>
+     */
+    public function event(Event $event, string $url, ?string $imageUrl): array
+    {
+        $at = fn (CarbonImmutable $time): string => $event->is_all_day
+            ? $time->setTimezone(EventTimes::zone())->format('Y-m-d')
+            : $time->setTimezone(EventTimes::zone())->toIso8601String();
+        $venue = is_string($event->venue_name) && trim($event->venue_name) !== '' ? trim($event->venue_name) : null;
+        $address = is_string($event->address) && trim($event->address) !== '' ? trim($event->address) : null;
+        $description = is_string($event->description) && trim($event->description) !== '' ? SeoMetaBuilder::excerpt($event->description) : null;
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'Event',
+            'name' => $event->title,
+            'url' => $url,
+            ...($imageUrl === null ? [] : ['image' => $imageUrl]),
+            ...($description === null ? [] : ['description' => $description]),
+            'startDate' => $at($event->starts_at),
+            ...($event->end_is_estimated ? [] : ['endDate' => $at($event->ends_at)]),
+            'eventStatus' => match ($event->status) {
+                EventStatus::Scheduled => 'https://schema.org/EventScheduled',
+                EventStatus::Canceled => 'https://schema.org/EventCancelled',
+                EventStatus::Postponed => 'https://schema.org/EventPostponed',
+            },
+            'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+            'location' => [
+                '@type' => 'Place',
+                'name' => $venue ?? $event->town->name,
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    ...($address === null ? [] : ['streetAddress' => $address]),
+                    'addressLocality' => $event->town->name,
+                    'addressRegion' => 'FL',
+                    'addressCountry' => 'US',
+                ],
+                'geo' => [
+                    '@type' => 'GeoCoordinates',
+                    'latitude' => (float) $event->latitude,
+                    'longitude' => (float) $event->longitude,
+                ],
             ],
         ];
     }

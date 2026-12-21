@@ -14,8 +14,10 @@
 <meta property="og:locale" content="en_US">
 @if ($seo->ogImage !== null)
 <meta property="og:image" content="{{ $seo->ogImage->url }}">
+@if ($seo->ogImage->width !== null && $seo->ogImage->height !== null)
 <meta property="og:image:width" content="{{ $seo->ogImage->width }}">
 <meta property="og:image:height" content="{{ $seo->ogImage->height }}">
+@endif
 @if ($seo->ogImage->alt)
 <meta property="og:image:alt" content="{{ $seo->ogImage->alt }}">
 @endif

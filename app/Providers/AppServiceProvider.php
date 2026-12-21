@@ -21,6 +21,7 @@ use App\Services\Location\CurrentTown;
 use App\Services\Seo\Sitemap\AreaSitemapSource;
 use App\Services\Seo\Sitemap\BeachSitemapSource;
 use App\Services\Seo\Sitemap\CategorySitemapSource;
+use App\Services\Seo\Sitemap\EventSitemapSource;
 use App\Services\Seo\Sitemap\PageSitemapSource;
 use App\Services\Seo\Sitemap\PostSitemapSource;
 use App\Services\Seo\Sitemap\TownSitemapSource;
@@ -66,6 +67,7 @@ final class AppServiceProvider extends ServiceProvider
             BeachSitemapSource::class,
             PostSitemapSource::class,
             CategorySitemapSource::class,
+            EventSitemapSource::class,
         ], SitemapBuilder::SOURCES_TAG);
         $this->app->when(SitemapBuilder::class)->needs('$sources')->giveTagged(SitemapBuilder::SOURCES_TAG);
 
