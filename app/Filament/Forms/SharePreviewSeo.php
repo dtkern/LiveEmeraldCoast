@@ -9,6 +9,7 @@ use App\Data\SeoMeta;
 use App\Enums\PageKind;
 use App\Filament\Admin\Resources\Pages\Schemas\SectionBlocks;
 use App\Models\Area;
+use App\Models\Beach;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\PostCategory;
@@ -40,6 +41,7 @@ final class SharePreviewSeo
         return match (true) {
             $subject instanceof Town => $builder->forTown($subject, $page),
             $subject instanceof Area => $builder->forArea($subject, $page),
+            $subject instanceof Beach => $builder->forBeach($subject, $page),
             default => $builder->forPage($page, new PageContext(null, null)),
         };
     }

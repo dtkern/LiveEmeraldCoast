@@ -36,6 +36,17 @@ final class BeachRepository
     }
 
     /**
+     * The visible beaches of some towns, by name.
+     *
+     * @param  list<int>  $townIds
+     * @return Collection<int, Beach>
+     */
+    public function visibleInTowns(array $townIds, int $limit): Collection
+    {
+        return Beach::query()->where('is_visible', true)->whereIn('town_id', $townIds)->with('town')->orderBy('name')->limit($limit)->get();
+    }
+
+    /**
      * The visible beaches nearest a point, nearest first.
      *
      * @return Collection<int, Beach>

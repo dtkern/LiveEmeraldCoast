@@ -15,6 +15,7 @@ use App\Data\Conditions\WeatherAlert;
 use App\Data\Conditions\WeatherAlerts;
 use App\Data\Conditions\WeatherReading;
 use App\Enums\ConditionsKind;
+use App\Enums\RipCurrentRisk;
 use App\Models\Beach;
 use App\Models\ConditionsReading;
 use App\Repositories\ConditionsReadingRepository;
@@ -73,6 +74,14 @@ final class BeachConditionsService
             flags: self::flags($beach),
             updatedAt: $this->fetched === [] ? null : max($this->fetched),
         );
+    }
+
+    /**
+     * Today's rip current risk from the beach's surf zone forecast, when known.
+     */
+    public function ripToday(Beach $beach): ?RipCurrentRisk
+    {
+        return $this->surfZone($beach)?->forDate(CarbonImmutable::now((string) config('lec.display_timezone'))->startOfDay())?->rip;
     }
 
     public static function flags(Beach $beach): ?FlagInfo

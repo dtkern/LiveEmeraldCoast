@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Actions\Area\SaveAreaAction;
+use App\Actions\Beach\SaveBeachAction;
 use App\Actions\Page\DeletePageAction;
 use App\Actions\Page\PublishPageAction;
 use App\Actions\Page\UnpublishPageAction;
@@ -16,12 +17,14 @@ use App\Contracts\SitemapSource;
 use App\Data\SitemapEntry;
 use App\Events\SiteContentChanged;
 use App\Models\Area;
+use App\Models\Beach;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Town;
 use App\Services\Seo\SitemapBuilder;
 use Database\Seeders\AreaSeeder;
+use Database\Seeders\BeachSeeder;
 use Illuminate\Support\Facades\Event;
 
 beforeEach(function (): void {
@@ -62,6 +65,29 @@ it('lists the public addresses and omits the hidden ones', function (): void {
         ->not->toContain(url('/draft-page'), url('/secret-page'), url('/towns/secret-cove'), url('/blog/soon'),
             url('/blog/category/empty-category'), url('/towns/holley'))
         ->and($locs)->toHaveCount(count(array_unique($locs)));
+});
+
+it('lists the beaches and every visible beach unless its intro page hides it', function (): void {
+    $this->seed(BeachSeeder::class);
+    Beach::where('slug', 'shell-island')->update(['is_visible' => false]);
+    Page::factory()->intro(Beach::where('slug', 'seaside')->firstOrFail())->create(['noindex' => true]);
+
+    expect(sitemapLocs())->toContain(url('/beaches'), url('/beaches/navarre-beach'), url('/beaches/fort-pickens'))
+        ->not->toContain(url('/beaches/shell-island'), url('/beaches/seaside'));
+});
+
+it('dates a beach by its latest change or its published intro page', function (): void {
+    $this->seed(BeachSeeder::class);
+    $this->travelTo('2026-12-01 10:00:00');
+    Beach::query()->update(['updated_at' => now()]);
+    $this->travelTo('2026-12-05 10:00:00');
+    Page::factory()->intro(Beach::where('slug', 'navarre-beach')->firstOrFail())->published()->create();
+    Page::factory()->intro(Beach::where('slug', 'opal-beach')->firstOrFail())->draft()->create();
+    $this->travelBack();
+
+    $this->get('/sitemap.xml')
+        ->assertSee('<loc>'.url('/beaches/navarre-beach').'</loc><lastmod>2026-12-05T10:00:00', false)
+        ->assertSee('<loc>'.url('/beaches/opal-beach').'</loc><lastmod>2026-12-01T10:00:00', false);
 });
 
 it('gives a last modified date', function (): void {
@@ -123,6 +149,7 @@ it('announces every public change', function (Closure $change): void {
     'post deleted' => [fn () => app(DeletePostAction::class)->execute(Post::factory()->create())],
     'category saved' => [fn () => app(SavePostCategoryAction::class)->execute(null, ['name' => 'Food', 'slug' => 'food'])],
     'town saved' => [fn () => app(SaveTownAction::class)->execute(Town::where('slug', 'destin')->firstOrFail(), ['name' => 'Destin'])],
+    'beach saved' => [fn () => app(SaveBeachAction::class)->execute(Beach::factory()->create(), ['name' => 'Quiet Beach'])],
     'area saved' => [fn () => app(SaveAreaAction::class)->execute(Area::where('slug', 'navarre')->firstOrFail(), ['name' => 'Navarre'])],
     'page unpublished' => [fn () => app(UnpublishPageAction::class)->execute(Page::factory()->published()->create())],
     'page deleted' => [fn () => app(DeletePageAction::class)->execute(Page::factory()->create())],

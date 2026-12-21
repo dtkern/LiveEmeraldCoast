@@ -10,6 +10,7 @@ use App\Data\SeoImage;
 use App\Data\SeoMeta;
 use App\Enums\PageKind;
 use App\Models\Area;
+use App\Models\Beach;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\Post;
@@ -102,6 +103,45 @@ final readonly class SeoMetaBuilder
             ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
             ['name' => 'Areas', 'url' => self::canonicalFor('/areas')],
             ['name' => $area->name, 'url' => $seo->canonical],
+        ])]);
+    }
+
+    /**
+     * A beach page, like forTown; Beach data and breadcrumbs Home › Beaches › beach.
+     */
+    public function forBeach(Beach $beach, ?Page $intro): SeoMeta
+    {
+        $seo = $this->build(
+            $intro ?? new NoSeoFields,
+            "{$beach->name} beach conditions and access",
+            "Rip current risk, water temperature, tides and every public beach access with parking and restrooms at {$beach->name} in {$beach->town->name}, Florida.",
+            $intro?->isPublished() ? $this->heroImageOf($intro) : null,
+            '/beaches/'.$beach->slug,
+        );
+
+        return $seo->withJsonLd([
+            $this->jsonLd->beach($beach, $seo->canonical),
+            $this->jsonLd->breadcrumbs([
+                ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+                ['name' => 'Beaches', 'url' => self::canonicalFor('/beaches')],
+                ['name' => $beach->name, 'url' => $seo->canonical],
+            ]),
+        ]);
+    }
+
+    public function forBeaches(): SeoMeta
+    {
+        $seo = $this->build(
+            new NoSeoFields,
+            'Emerald Coast beaches',
+            'Rip current risk, water temperature and every public access for the beaches of Florida\'s Emerald Coast, from Panama City to Pensacola.',
+            null,
+            '/beaches',
+        );
+
+        return $seo->withJsonLd([$this->jsonLd->breadcrumbs([
+            ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+            ['name' => 'Beaches', 'url' => $seo->canonical],
         ])]);
     }
 

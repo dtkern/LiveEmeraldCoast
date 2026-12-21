@@ -6,10 +6,12 @@ use App\Actions\Page\OpenIntroPageAction;
 use App\Enums\PageKind;
 use App\Enums\PublishStatus;
 use App\Filament\Admin\Resources\Areas\Pages\EditArea;
+use App\Filament\Admin\Resources\Beaches\Pages\EditBeach;
 use App\Filament\Admin\Resources\Pages\PageResource;
 use App\Filament\Admin\Resources\Pages\Pages\EditPage;
 use App\Filament\Admin\Resources\Towns\Pages\EditTown;
 use App\Models\Area;
+use App\Models\Beach;
 use App\Models\Page;
 use App\Models\Town;
 use App\Models\User;
@@ -50,6 +52,26 @@ it('opens the intro page of an area from its edit screen', function (): void {
     expect(Page::sole()->subject->is($area))->toBeTrue();
 });
 
+it('opens the intro page of a beach from its edit screen', function (): void {
+    $beach = Beach::factory()->create(['name' => 'Opal Beach']);
+
+    Livewire::test(EditBeach::class, ['record' => $beach->getRouteKey()])
+        ->callAction('editPageContent')
+        ->assertRedirect(PageResource::getUrl('edit', ['record' => Page::sole()]));
+
+    expect(Page::sole()->subject->is($beach))->toBeTrue()
+        ->and(Page::sole()->title)->toBe('Opal Beach');
+});
+
+it('previews a beach intro page with the beach\'s share card', function (): void {
+    $beach = Beach::factory()->create(['name' => 'Opal Beach']);
+    $page = app(OpenIntroPageAction::class)->execute($beach);
+
+    Livewire::test(EditPage::class, ['record' => $page->getRouteKey()])
+        ->assertOk()
+        ->assertSee('Opal Beach beach conditions and access');
+});
+
 it('edits an intro page without an address or menu fields', function (): void {
     $page = app(OpenIntroPageAction::class)->execute($this->town);
 
@@ -65,6 +87,6 @@ it('edits an intro page without an address or menu fields', function (): void {
         ->and($page->slug)->toBeNull();
 });
 
-it('only opens intro pages of towns and areas', function (): void {
+it('only opens intro pages of towns, areas and beaches', function (): void {
     app(OpenIntroPageAction::class)->execute(User::factory()->create());
 })->throws(InvalidArgumentException::class);

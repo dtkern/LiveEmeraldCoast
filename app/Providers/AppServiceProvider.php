@@ -13,9 +13,11 @@ use App\Services\Content\AutomaticSections;
 use App\Services\Content\LiveSectionRegistry;
 use App\Services\Content\LiveSections\BeachAccessMapSection;
 use App\Services\Content\LiveSections\BeachConditionsSection;
+use App\Services\Content\LiveSections\BeachesNearbySection;
 use App\Services\Content\LiveSections\TownsInAreaSection;
 use App\Services\Location\CurrentTown;
 use App\Services\Seo\Sitemap\AreaSitemapSource;
+use App\Services\Seo\Sitemap\BeachSitemapSource;
 use App\Services\Seo\Sitemap\CategorySitemapSource;
 use App\Services\Seo\Sitemap\PageSitemapSource;
 use App\Services\Seo\Sitemap\PostSitemapSource;
@@ -52,6 +54,7 @@ final class AppServiceProvider extends ServiceProvider
             PageSitemapSource::class,
             AreaSitemapSource::class,
             TownSitemapSource::class,
+            BeachSitemapSource::class,
             PostSitemapSource::class,
             CategorySitemapSource::class,
         ], SitemapBuilder::SOURCES_TAG);
@@ -89,6 +92,15 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(TownsInAreaSection::class));
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(BeachConditionsSection::class));
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(BeachAccessMapSection::class));
-        $this->app->make(AutomaticSections::class)->appendForTown('beach_conditions', 'compact', [], 20);
+        $this->app->make(LiveSectionRegistry::class)->register($this->app->make(BeachesNearbySection::class));
+
+        $automatic = $this->app->make(AutomaticSections::class);
+        $automatic->appendForTown('beach_conditions', 'compact', [], 20);
+        $automatic->appendForTown('beaches_nearby', 'cards', [], 30);
+        $automatic->appendForArea('beaches_nearby', 'list', [], 30);
+        $automatic->appendForBeach('beach_conditions', 'panel', [], 10);
+        $automatic->appendForBeach('beach_access_map', 'map', [], 20);
+        $automatic->appendForBeach('beaches_nearby', 'cards', [], 40);
+        $automatic->appendForBeach('towns_in_area', 'chips', [], 50);
     }
 }
