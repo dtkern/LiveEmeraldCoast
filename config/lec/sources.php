@@ -96,4 +96,48 @@ return [
         'enabled' => filled(env('LEC_TICKETMASTER_KEY')),
     ],
 
+    /* Calendar feeds: see config/lec/event_feeds.php for where and how each is read. */
+    'events_visit_pcb' => [
+        'label' => 'Events (Visit Panama City Beach)',
+        'credit' => 'Visit Panama City Beach',
+        'schedule' => '40 5 * * *',
+        'stale_after_minutes' => 2880,
+        'enabled' => true,
+    ],
+    'events_seaside' => [
+        'label' => 'Events (Seaside)',
+        'credit' => 'Seaside, Florida',
+        'schedule' => '50 5 * * *',
+        'stale_after_minutes' => 2880,
+        'enabled' => true,
+    ],
+    'events_mexico_beach' => [
+        'label' => 'Events (Mexico Beach)',
+        'credit' => 'Mexico Beach Community Development Council',
+        'schedule' => '0 6 * * *',
+        'stale_after_minutes' => 2880,
+        'enabled' => true,
+    ],
+    'events_mattie_kelly' => [
+        'label' => 'Events (Mattie Kelly Arts Center)',
+        'credit' => 'Mattie Kelly Arts Center',
+        'schedule' => '10 6 * * *',
+        'stale_after_minutes' => 2880,
+        'enabled' => true,
+    ],
+    'events_panama_city' => [
+        'label' => 'Events (City of Panama City)',
+        'credit' => 'City of Panama City',
+        'schedule' => '20 6 * * *',
+        'stale_after_minutes' => 2880,
+        'enabled' => true,
+    ],
+    'events_uwf' => [
+        'label' => 'Events (University of West Florida)',
+        'credit' => 'University of West Florida',
+        'schedule' => '30 6 * * *',
+        'stale_after_minutes' => 2880,
+        'enabled' => true,
+    ],
+
 ];

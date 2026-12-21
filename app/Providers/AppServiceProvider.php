@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Contracts\ConditionsProvider;
+use App\Enums\ImportSource;
 use App\Models\Area;
 use App\Models\Beach;
 use App\Models\Town;
@@ -15,6 +16,7 @@ use App\Services\Content\LiveSections\BeachAccessMapSection;
 use App\Services\Content\LiveSections\BeachConditionsSection;
 use App\Services\Content\LiveSections\BeachesNearbySection;
 use App\Services\Content\LiveSections\TownsInAreaSection;
+use App\Services\Events\EventSync;
 use App\Services\Location\CurrentTown;
 use App\Services\Seo\Sitemap\AreaSitemapSource;
 use App\Services\Seo\Sitemap\BeachSitemapSource;
@@ -27,6 +29,11 @@ use App\Services\Settings\Settings;
 use App\Services\Sources\Access\FdepAccessImporter;
 use App\Services\Sources\Access\WaltonAccessImporter;
 use App\Services\Sources\Epa\UvImporter;
+use App\Services\Sources\Events\CalendarFeedImporter;
+use App\Services\Sources\Events\Feeds\IcalReader;
+use App\Services\Sources\Events\Feeds\LocalistReader;
+use App\Services\Sources\Events\Feeds\RssReader;
+use App\Services\Sources\Events\Feeds\TribeReader;
 use App\Services\Sources\Events\TicketmasterImporter;
 use App\Services\Sources\Fdoh\WaterQualitySiteImporter;
 use App\Services\Sources\Fwc\RedTideImporter;
@@ -37,6 +44,7 @@ use App\Services\Sources\Nws\NwsAlertsImporter;
 use App\Services\Sources\Nws\NwsWeatherImporter;
 use App\Services\Sources\Nws\SurfZoneImporter;
 use Filament\Support\Facades\FilamentTimezone;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
@@ -73,9 +81,43 @@ final class AppServiceProvider extends ServiceProvider
             RedTideImporter::class,
             WaterQualitySiteImporter::class,
             TicketmasterImporter::class,
+            ...$this->registerFeedImporters(),
         ], ImporterRegistry::TAG);
         $this->app->singleton(ImporterRegistry::class);
         $this->app->when(ImporterRegistry::class)->needs('$importers')->giveTagged(ImporterRegistry::TAG);
+    }
+
+    /**
+     * One CalendarFeedImporter per feed of config/lec/event_feeds.php, bound
+     * as `lec.importers.feed.{source}` with the reader of the feed's format.
+     *
+     * @return list<string> the binding names
+     */
+    private function registerFeedImporters(): array
+    {
+        $readers = [
+            'ical' => IcalReader::class,
+            'tribe' => TribeReader::class,
+            'localist' => LocalistReader::class,
+            'rss' => RssReader::class,
+        ];
+        $names = [];
+
+        /** @var array<string, array{format: string}> $feeds */
+        $feeds = config('lec.event_feeds', []);
+
+        foreach ($feeds as $value => $feed) {
+            $source = ImportSource::from($value);
+            $name = "lec.importers.feed.{$value}";
+            $this->app->bind($name, fn (Application $app): CalendarFeedImporter => new CalendarFeedImporter(
+                $source,
+                $app->make($readers[$feed['format']]),
+                $app->make(EventSync::class),
+            ));
+            $names[] = $name;
+        }
+
+        return $names;
     }
 
     public function boot(): void
