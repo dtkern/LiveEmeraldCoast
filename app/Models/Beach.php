@@ -38,14 +38,16 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $tide_station
  * @property string|null $water_temp_station
  * @property string|null $uv_zip
+ * @property int|null $water_quality_site_id
  * @property-read Town $town
  * @property-read Beach|null $mergedInto
+ * @property-read WaterQualitySite|null $waterQualitySite
  */
 #[Fillable([
     'slug', 'name', 'town_id', 'county', 'latitude', 'longitude', 'is_visible', 'merged_into_id',
     'assign_radius_miles', 'assign_keywords',
     'nws_office', 'nws_grid_x', 'nws_grid_y', 'nws_zone', 'nws_station', 'nws_linked_at',
-    'tide_station', 'water_temp_station', 'uv_zip',
+    'tide_station', 'water_temp_station', 'uv_zip', 'water_quality_site_id',
 ])]
 final class Beach extends Model
 {
@@ -94,6 +96,16 @@ final class Beach extends Model
     public function mergedInto(): BelongsTo
     {
         return $this->belongsTo(self::class, 'merged_into_id');
+    }
+
+    /**
+     * The FDOH sampling site whose results the beach page links to.
+     *
+     * @return BelongsTo<WaterQualitySite, $this>
+     */
+    public function waterQualitySite(): BelongsTo
+    {
+        return $this->belongsTo(WaterQualitySite::class);
     }
 
     /**

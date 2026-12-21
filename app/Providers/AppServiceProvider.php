@@ -23,6 +23,8 @@ use App\Services\Settings\Settings;
 use App\Services\Sources\Access\FdepAccessImporter;
 use App\Services\Sources\Access\WaltonAccessImporter;
 use App\Services\Sources\Epa\UvImporter;
+use App\Services\Sources\Fdoh\WaterQualitySiteImporter;
+use App\Services\Sources\Fwc\RedTideImporter;
 use App\Services\Sources\ImporterRegistry;
 use App\Services\Sources\Noaa\TidesImporter;
 use App\Services\Sources\Noaa\WaterTemperatureImporter;
@@ -62,6 +64,8 @@ final class AppServiceProvider extends ServiceProvider
             TidesImporter::class,
             WaterTemperatureImporter::class,
             UvImporter::class,
+            RedTideImporter::class,
+            WaterQualitySiteImporter::class,
         ], ImporterRegistry::TAG);
         $this->app->singleton(ImporterRegistry::class);
         $this->app->when(ImporterRegistry::class)->needs('$importers')->giveTagged(ImporterRegistry::TAG);

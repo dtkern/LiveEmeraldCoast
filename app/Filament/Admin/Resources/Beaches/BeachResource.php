@@ -13,6 +13,7 @@ use App\Filament\Admin\Resources\Beaches\Pages\ListBeaches;
 use App\Filament\Admin\Resources\Beaches\RelationManagers\AccessPointsRelationManager;
 use App\Models\Beach;
 use App\Models\Town;
+use App\Models\WaterQualitySite;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
@@ -76,6 +77,11 @@ final class BeachResource extends Resource
                     ->helperText('Empty: the nearest one'),
                 Select::make('uv_zip')->label('UV forecast ZIP')->options(LinkBeachStationsAction::options('uv_zips'))->placeholder('The nearest one')
                     ->helperText('Empty: the nearest one'),
+                Select::make('water_quality_site_id')->label('Water quality sampling site')->searchable()->placeholder('The nearest one')
+                    ->options(fn (): array => WaterQualitySite::query()->where('is_active', true)->whereNull('missing_since')->orderBy('name')
+                        ->get()->mapWithKeys(fn (WaterQualitySite $site): array => [$site->id => "{$site->name} ({$site->station_id})"])->all())
+                    ->helperText('Florida Health tests the water here. Empty: the nearest one within 2 miles.')
+                    ->columnSpan(3),
                 TextEntry::make('nws_zone')->label('NWS zone')->placeholder('Not linked yet')->helperText('Linked automatically'),
                 TextEntry::make('nws_grid')->label('NWS forecast grid')->placeholder('Not linked yet')
                     ->state(fn (?Beach $record): ?string => $record?->nws_office === null ? null : "{$record->nws_office} {$record->nws_grid_x},{$record->nws_grid_y}")

@@ -40,7 +40,7 @@ final readonly class SaveBeachAction
             ));
         }
 
-        foreach (['tide_station', 'water_temp_station', 'uv_zip'] as $field) {
+        foreach (['tide_station', 'water_temp_station', 'uv_zip', 'water_quality_site_id'] as $field) {
             if (($data[$field] ?? null) === '') {
                 $data[$field] = null;
             }
@@ -61,6 +61,7 @@ final readonly class SaveBeachAction
             'tide_station' => ['sometimes', 'nullable', 'string', Rule::in(LinkBeachStationsAction::keys('tide'))],
             'water_temp_station' => ['sometimes', 'nullable', 'string', Rule::in(LinkBeachStationsAction::keys('water_temp'))],
             'uv_zip' => ['sometimes', 'nullable', 'string', Rule::in(LinkBeachStationsAction::keys('uv_zips'))],
+            'water_quality_site_id' => ['sometimes', 'nullable', 'integer', Rule::exists('water_quality_sites', 'id')],
         ], [
             'slug.regex' => Slug::MESSAGE,
             'latitude.between' => 'Enter a latitude on the Emerald Coast (between 29 and 31.5).',
