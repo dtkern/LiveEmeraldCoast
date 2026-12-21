@@ -102,6 +102,25 @@ final class EventRepository
     }
 
     /**
+     * The events the duplicate check compares: not over, visible, approved,
+     * still in their source and not canceled. Postponed ones take part, so
+     * a copy of a postponed event is not shown in its place.
+     *
+     * @return Collection<int, Event>
+     */
+    public function duplicateCandidates(): Collection
+    {
+        return Event::query()
+            ->where('ends_at', '>=', now())
+            ->where('is_visible', true)
+            ->where('review_status', ReviewStatus::Approved)
+            ->whereNull('missing_since')
+            ->where('status', '!=', EventStatus::Canceled)
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
      * Upcoming events whose title contains the term, other than the given
      * one and not themselves duplicates: the choices of "Duplicate of".
      *

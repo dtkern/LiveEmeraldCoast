@@ -9,8 +9,11 @@ use App\Data\ImportResult;
 use App\Data\PageContext;
 use App\Enums\ImportSource;
 use App\Enums\RipCurrentRisk;
+use App\Models\Event;
+use App\Models\Town;
 use App\Services\Content\SectionRenderer;
 use App\Services\Sources\ImporterRegistry;
+use App\Support\EventTimes;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
@@ -145,4 +148,35 @@ function renderLiveSection(string $type, string $variant, array $data, ?PageCont
         [['type' => $type, 'variant' => $variant, 'data' => $data]],
         $context ?? new PageContext(null, null),
     );
+}
+
+/**
+ * An unsaved event in the town on a coast date at a coast time ("19:00"),
+ * or all day ("all-day"); it ends 2 hours after a timed start.
+ */
+function eventAt(string $title, string $date, string $time, Town $town): Event
+{
+    $zone = (string) config('lec.display_timezone');
+
+    if ($time === 'all-day') {
+        return Event::factory()->make([
+            'title' => $title,
+            'town_id' => $town->id,
+            'latitude' => $town->latitude,
+            'longitude' => $town->longitude,
+            'is_all_day' => true,
+            ...EventTimes::allDay(CarbonImmutable::parse($date)),
+        ]);
+    }
+
+    $startsAt = CarbonImmutable::parse("{$date} {$time}", $zone)->utc();
+
+    return Event::factory()->make([
+        'title' => $title,
+        'town_id' => $town->id,
+        'latitude' => $town->latitude,
+        'longitude' => $town->longitude,
+        'starts_at' => $startsAt,
+        'ends_at' => $startsAt->addHours(2),
+    ]);
 }
