@@ -16,12 +16,12 @@ beforeEach(function (): void {
 
 it('lists the static types first, then the live ones', function (): void {
     expect(array_keys(app(SectionRegistry::class)->all()))
-        ->toBe(['hero', 'rich_text', 'image_gallery', 'faq', 'cta_band', 'link_cards', 'towns_in_area', 'beach_conditions', 'beach_access_map', 'beaches_nearby'])
+        ->toBe(['hero', 'rich_text', 'image_gallery', 'faq', 'cta_band', 'link_cards', 'towns_in_area', 'beach_conditions', 'beach_access_map', 'beaches_nearby', 'events_in_area'])
         ->and(app(SectionRegistry::class)->get('towns_in_area')->isLive)->toBeTrue()
         ->and(app(SectionRegistry::class)->has('nope'))->toBeFalse()
         ->and(app(SectionRegistry::class)->resolveVariant('hero', 'nope'))->toBe('full_bleed')
         ->and(app(SectionRegistry::class)->resolveVariant('hero', 'split'))->toBe('split')
-        ->and(array_keys(app(LiveSectionRegistry::class)->all()))->toBe(['towns_in_area', 'beach_conditions', 'beach_access_map', 'beaches_nearby']);
+        ->and(array_keys(app(LiveSectionRegistry::class)->all()))->toBe(['towns_in_area', 'beach_conditions', 'beach_access_map', 'beaches_nearby', 'events_in_area']);
 });
 
 it('renders every variant of every section type with sample data', function (): void {

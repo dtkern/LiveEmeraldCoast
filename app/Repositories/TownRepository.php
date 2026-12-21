@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Models\Area;
 use App\Models\Town;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -25,6 +26,38 @@ final class TownRepository
     public function findBySlug(string $slug): ?Town
     {
         return Town::query()->where('slug', $slug)->first();
+    }
+
+    /**
+     * The visible towns that share an area with the town, the town itself
+     * included (when visible).
+     *
+     * @return list<int>
+     */
+    public function visibleIdsNear(Town $town): array
+    {
+        $areaIds = $town->areas()->pluck('areas.id')->all();
+
+        /** @var list<int> */
+        return Town::query()
+            ->where('is_visible', true)
+            ->where(fn ($query) => $query
+                ->whereKey($town->id)
+                ->orWhereHas('areas', fn ($areas) => $areas->whereIn('areas.id', $areaIds)))
+            ->pluck('id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all();
+    }
+
+    /**
+     * The visible towns of the area.
+     *
+     * @return list<int>
+     */
+    public function visibleIdsInArea(Area $area): array
+    {
+        /** @var list<int> */
+        return $area->towns()->where('is_visible', true)->pluck('towns.id')->map(fn (mixed $id): int => (int) $id)->all();
     }
 
     public function firstVisible(): ?Town

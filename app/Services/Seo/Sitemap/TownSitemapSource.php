@@ -12,7 +12,8 @@ use App\Repositories\TownRepository;
 use App\Services\Seo\SeoMetaBuilder;
 
 /**
- * Visible towns, unless their intro page hides them from search.
+ * Visible towns, unless their intro page hides them from search, and the
+ * weekend page of each (it changes every week, so no last change).
  */
 final readonly class TownSitemapSource implements SitemapSource
 {
@@ -32,6 +33,8 @@ final readonly class TownSitemapSource implements SitemapSource
             if (SitemapRules::isListed($intro, $path)) {
                 yield new SitemapEntry(SeoMetaBuilder::canonicalFor($path), SitemapRules::latest($town->updated_at, $intro?->isPublished() ? $intro->updated_at : null));
             }
+
+            yield new SitemapEntry(SeoMetaBuilder::canonicalFor($path.'/this-weekend'), null);
         }
     }
 }

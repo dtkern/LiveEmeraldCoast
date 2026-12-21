@@ -23,6 +23,8 @@ use App\Services\Settings\Settings;
 use App\Support\EventTimes;
 use App\Support\NoSeoFields;
 use App\Support\SafeLink;
+use App\Support\Weekend;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
 /**
@@ -87,6 +89,28 @@ final readonly class SeoMetaBuilder
             ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
             ...($area === null ? [] : [['name' => $area->name, 'url' => self::canonicalFor('/areas/'.$area->slug)]]),
             ['name' => $town->name, 'url' => $seo->canonical],
+        ])]);
+    }
+
+    /**
+     * "This weekend in {town}": breadcrumbs Home › town › This weekend.
+     *
+     * @param  array{0: CarbonImmutable, 1: CarbonImmutable}  $window
+     */
+    public function forTownWeekend(Town $town, array $window): SeoMeta
+    {
+        $seo = $this->build(
+            new NoSeoFields,
+            "This weekend in {$town->name}: events ".Weekend::shortLabel($window),
+            "Concerts, festivals, markets and things to do in {$town->name} and nearby towns this weekend, ".Weekend::label($window).'.',
+            null,
+            '/towns/'.$town->slug.'/this-weekend',
+        );
+
+        return $seo->withJsonLd([$this->jsonLd->breadcrumbs([
+            ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+            ['name' => $town->name, 'url' => self::canonicalFor('/towns/'.$town->slug)],
+            ['name' => 'This weekend', 'url' => $seo->canonical],
         ])]);
     }
 

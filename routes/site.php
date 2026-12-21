@@ -12,6 +12,7 @@ use App\Http\Controllers\Site\EventPageController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\SeoFilesController;
 use App\Http\Controllers\Site\TownPageController;
+use App\Http\Controllers\Site\TownWeekendController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -31,6 +32,7 @@ Route::get('/robots.txt', [SeoFilesController::class, 'robots'])->name('robots')
 Route::post('/town', ChooseTownController::class)->name('town.choose');
 
 Route::get('/towns/{slug}', TownPageController::class)->where('slug', '[a-z0-9-]+')->name('towns.show');
+Route::get('/towns/{slug}/this-weekend', TownWeekendController::class)->where('slug', '[a-z0-9-]+')->name('towns.weekend');
 Route::get('/areas', [AreaPageController::class, 'index'])->name('areas.index');
 Route::get('/areas/{slug}', [AreaPageController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('areas.show');
 Route::get('/beaches', BeachIndexController::class)->name('beaches.index');

@@ -15,6 +15,7 @@ use App\Services\Content\LiveSectionRegistry;
 use App\Services\Content\LiveSections\BeachAccessMapSection;
 use App\Services\Content\LiveSections\BeachConditionsSection;
 use App\Services\Content\LiveSections\BeachesNearbySection;
+use App\Services\Content\LiveSections\EventsInAreaSection;
 use App\Services\Content\LiveSections\TownsInAreaSection;
 use App\Services\Events\EventSync;
 use App\Services\Location\CurrentTown;
@@ -139,14 +140,18 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(BeachConditionsSection::class));
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(BeachAccessMapSection::class));
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(BeachesNearbySection::class));
+        $this->app->make(LiveSectionRegistry::class)->register($this->app->make(EventsInAreaSection::class));
 
         $automatic = $this->app->make(AutomaticSections::class);
         $automatic->appendForTown('beach_conditions', 'compact', [], 20);
+        $automatic->appendForTown('events_in_area', 'cards', ['window' => EventsInAreaSection::WEEKEND], 25);
         $automatic->appendForTown('beaches_nearby', 'cards', [], 30);
+        $automatic->appendForArea('events_in_area', 'list', ['window' => EventsInAreaSection::UPCOMING], 20);
         $automatic->appendForArea('beaches_nearby', 'list', [], 30);
         $automatic->appendForBeach('beach_conditions', 'panel', [], 10);
         $automatic->appendForBeach('beach_access_map', 'map', [], 20);
         $automatic->appendForBeach('beaches_nearby', 'cards', [], 40);
+        $automatic->appendForBeach('events_in_area', 'list', ['window' => EventsInAreaSection::UPCOMING, 'limit' => 4], 45);
         $automatic->appendForBeach('towns_in_area', 'chips', [], 50);
     }
 }

@@ -1,4 +1,4 @@
-{{-- One event in a list: picture, date, title, time, and "{venue} · {town}". --}}
+{{-- One event in a list: picture, date, title, time, and "{venue} · {town}"; an optional $note ("Through Sunday") below. --}}
 @php
     $start = $event->starts_at->setTimezone(\App\Support\EventTimes::zone());
     $sourceImage = $event->image === null ? \App\Support\SafeLink::web($event->image_url) : null;
@@ -27,5 +27,8 @@
             <span aria-hidden="true">·</span>
             {{ $place }}
         </p>
+        @if (! empty($note))
+            <p class="mt-1 text-sm font-semibold text-deep">{{ $note }}</p>
+        @endif
     </div>
 </article>

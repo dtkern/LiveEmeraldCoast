@@ -88,7 +88,7 @@ it('falls back to a generated title, description and breadcrumbs', function (): 
 it('shows sections that later plans append', function (): void {
     app(AutomaticSections::class)->appendForTown('rich_text', 'default', ['html' => '<p>Later plan</p>']);
 
-    expect(app(AutomaticSections::class)->forTown($this->town))->toHaveCount(4);   // beach conditions (1B), beaches nearby (1B), towns in the area, this one
+    expect(app(AutomaticSections::class)->forTown($this->town))->toHaveCount(5);   // beach conditions (1B), events this weekend (1C), beaches nearby (1B), towns in the area, this one
 
     $this->get('/towns/gulf-breeze')->assertSeeInOrder(['Nearby in the Navarre area', 'Later plan']);
 });
