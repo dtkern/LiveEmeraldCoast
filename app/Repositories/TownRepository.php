@@ -17,6 +17,11 @@ final class TownRepository
         return Town::query()->where('slug', $slug)->where('is_visible', true)->first();
     }
 
+    public function find(int $id): ?Town
+    {
+        return Town::query()->find($id);
+    }
+
     public function findBySlug(string $slug): ?Town
     {
         return Town::query()->where('slug', $slug)->first();

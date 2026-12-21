@@ -88,5 +88,12 @@ return [
         'stale_after_minutes' => 20160,
         'enabled' => true,
     ],
+    'ticketmaster' => [
+        'label' => 'Events (Ticketmaster)',
+        'credit' => 'Ticketmaster',
+        'schedule' => '10 5,17 * * *',
+        'stale_after_minutes' => 1500,
+        'enabled' => filled(env('LEC_TICKETMASTER_KEY')),
+    ],
 
 ];
