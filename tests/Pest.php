@@ -3,9 +3,13 @@
 declare(strict_types=1);
 
 use App\Contracts\Importer;
+use App\Data\Conditions\WeatherAlert;
 use App\Data\ImportResult;
 use App\Enums\ImportSource;
 use App\Services\Sources\ImporterRegistry;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /*
@@ -101,4 +105,19 @@ function arcGisFixture(string $path): array
     $body = json_decode(fixtureBody($path), true, flags: JSON_THROW_ON_ERROR);
 
     return $body['features'];
+}
+
+/**
+ * An NWS alert for a test, its id made from the event.
+ */
+function alertSample(string $event, CarbonInterface $onset, CarbonInterface $ends): WeatherAlert
+{
+    return new WeatherAlert(
+        id: 'urn:test:'.Str::slug($event),
+        event: $event,
+        headline: "{$event} in effect",
+        severity: 'Moderate',
+        onset: CarbonImmutable::instance($onset)->utc(),
+        endsAt: CarbonImmutable::instance($ends)->utc(),
+    );
 }

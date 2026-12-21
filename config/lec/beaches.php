@@ -14,13 +14,15 @@ declare(strict_types=1);
 | contains one of them (case ignored). Rosemary and Alys Beach have no
 | public access in the source data; they are listed because visitors look
 | them up. "Perido" is how the DEP data spells one of the park's points.
+| A center must be on land for NWS (Mexico Beach's waterline point is in
+| marine zone GMZ751; 29.9445, -85.4135 is in FLZ112).
 |
 */
 
 return [
 
     'beaches' => [
-        ['slug' => 'mexico-beach', 'name' => 'Mexico Beach', 'county' => 'bay', 'town' => 'mexico-beach', 'latitude' => 29.94198, 'longitude' => -85.41175, 'radius' => 2.0, 'keywords' => []],
+        ['slug' => 'mexico-beach', 'name' => 'Mexico Beach', 'county' => 'bay', 'town' => 'mexico-beach', 'latitude' => 29.9445, 'longitude' => -85.4135, 'radius' => 2.0, 'keywords' => []],
         ['slug' => 'st-andrews-state-park', 'name' => 'St. Andrews State Park', 'county' => 'bay', 'town' => 'panama-city-beach', 'latitude' => 30.12869, 'longitude' => -85.73799, 'radius' => 1.0, 'keywords' => ['St. Andrews', 'St Andrews']],
         ['slug' => 'shell-island', 'name' => 'Shell Island', 'county' => 'bay', 'town' => 'panama-city-beach', 'latitude' => 30.08336, 'longitude' => -85.66178, 'radius' => 4.0, 'keywords' => ['Shell Island']],
         ['slug' => 'thomas-drive-beach', 'name' => 'Thomas Drive Beaches', 'county' => 'bay', 'town' => 'panama-city-beach', 'latitude' => 30.15176, 'longitude' => -85.76875, 'radius' => 2.2, 'keywords' => []],
