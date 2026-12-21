@@ -52,6 +52,27 @@ final class EventRepository
     }
 
     /**
+     * The source's events with these ids, past and missing ones included,
+     * keyed by id.
+     *
+     * @param  list<string>  $externalIds
+     * @return Collection<string, Event>
+     */
+    public function ofSourceByExternalIds(ImportSource $source, array $externalIds): Collection
+    {
+        if ($externalIds === []) {
+            return new Collection;
+        }
+
+        /** @var Collection<string, Event> */
+        return Event::query()
+            ->where('import_source', $source)
+            ->whereIn('external_id', $externalIds)
+            ->get()
+            ->keyBy('external_id');
+    }
+
+    /**
      * The events of a source that are not over and that it still returns.
      *
      * @return Collection<int, Event>

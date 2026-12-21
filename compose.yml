@@ -73,7 +73,7 @@ services:
     worker:
         <<: *php-service
         container_name: lec_worker
-        command: php artisan queue:work database --queue=default --sleep=3 --tries=1 --timeout=120 --max-time=3600
+        command: php artisan queue:work database --queue=default --sleep=3 --tries=1 --timeout=620 --max-time=3600
 
     # Browser suite (dev only): `docker compose --profile e2e run --rm
     # playwright npx playwright test`. Image pinned to the same version as

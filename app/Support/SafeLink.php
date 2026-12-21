@@ -27,6 +27,17 @@ final class SafeLink
         return preg_match(self::PATTERN, $url) === 1 ? $url : null;
     }
 
+    /**
+     * An http(s) address with a host, or null: the only kind of link an
+     * event (imported or a member's) may carry.
+     */
+    public static function web(mixed $url): ?string
+    {
+        $href = self::href($url);
+
+        return $href !== null && preg_match('#^https?://[^\s/?\#.][^\s]*$#i', $href) === 1 ? $href : null;
+    }
+
     public static function rel(?string $url, bool $sponsored): ?string
     {
         if ($url === null || preg_match('#^https?://#i', $url) !== 1) {

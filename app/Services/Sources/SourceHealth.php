@@ -25,11 +25,19 @@ final readonly class SourceHealth
         return array_map($this->of(...), ImportSource::cases());
     }
 
+    /**
+     * A source that is turned off (Ticketmaster without a key) is never
+     * stale: it is "Not connected.".
+     */
     public function of(ImportSource $source): SourceStatus
     {
         $lastRun = $this->runs->latest($source);
         $lastSuccess = $this->runs->latestSuccess($source);
         $lastSuccessAt = $lastSuccess->finished_at ?? $lastSuccess?->started_at;
+
+        if (! $source->isEnabled()) {
+            return new SourceStatus($source, $lastRun, $lastSuccessAt, false, 'Not connected.');
+        }
         $isStale = $lastSuccessAt === null || $lastSuccessAt->lt(now()->subMinutes($source->staleAfterMinutes()));
 
         $problem = match (true) {

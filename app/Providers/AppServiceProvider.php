@@ -27,6 +27,7 @@ use App\Services\Settings\Settings;
 use App\Services\Sources\Access\FdepAccessImporter;
 use App\Services\Sources\Access\WaltonAccessImporter;
 use App\Services\Sources\Epa\UvImporter;
+use App\Services\Sources\Events\TicketmasterImporter;
 use App\Services\Sources\Fdoh\WaterQualitySiteImporter;
 use App\Services\Sources\Fwc\RedTideImporter;
 use App\Services\Sources\ImporterRegistry;
@@ -71,6 +72,7 @@ final class AppServiceProvider extends ServiceProvider
             UvImporter::class,
             RedTideImporter::class,
             WaterQualitySiteImporter::class,
+            TicketmasterImporter::class,
         ], ImporterRegistry::TAG);
         $this->app->singleton(ImporterRegistry::class);
         $this->app->when(ImporterRegistry::class)->needs('$importers')->giveTagged(ImporterRegistry::TAG);

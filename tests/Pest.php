@@ -102,6 +102,21 @@ function fixtureWithout(string $path, string $attribute, string $value): string
 }
 
 /**
+ * A recorded JSON response without the item of the list at the dotted path
+ * (`_embedded.events`) whose `id` is the given one.
+ */
+function fixtureWithoutPath(string $path, string $jsonPath, string $id): string
+{
+    /** @var array<string, mixed> $body */
+    $body = json_decode(fixtureBody($path), true, flags: JSON_THROW_ON_ERROR);
+    /** @var list<array<string, mixed>> $items */
+    $items = data_get($body, $jsonPath, []);
+    data_set($body, $jsonPath, array_values(array_filter($items, fn (array $item): bool => (string) ($item['id'] ?? '') !== $id)));
+
+    return json_encode($body, JSON_THROW_ON_ERROR);
+}
+
+/**
  * The features of a recorded ArcGIS response.
  *
  * @return list<array{attributes: array<string, mixed>, geometry?: array{x: float, y: float}|null}>

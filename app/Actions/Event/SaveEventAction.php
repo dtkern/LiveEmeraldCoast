@@ -86,17 +86,15 @@ final readonly class SaveEventAction
     }
 
     /**
-     * An http(s) address only: SafeLink keeps disguised `javascript:` out,
-     * and an event's link always leads off the site.
+     * An http(s) address only (SafeLink::web): disguised `javascript:` stays
+     * out, and an event's link always leads off the site.
      *
      * @return \Closure(string, mixed, \Closure(string): void): void
      */
     public static function webLinkRule(): \Closure
     {
         return function (string $attribute, mixed $value, \Closure $fail): void {
-            $href = SafeLink::href($value);
-
-            if ($href === null || preg_match('#^https?://[^\s/$.?\#].[^\s]*$#i', $href) !== 1) {
+            if (SafeLink::web($value) === null) {
                 $fail(self::LINK_MESSAGE);
             }
         };
