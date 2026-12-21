@@ -20,6 +20,11 @@ use Illuminate\Validation\Rule;
  */
 final readonly class SaveBeachAction
 {
+    /**
+     * The NWS link LinkBeachToNwsAction makes from the beach's center.
+     */
+    private const array NWS_LINK = ['nws_office', 'nws_grid_x', 'nws_grid_y', 'nws_zone', 'nws_station', 'nws_linked_at'];
+
     public function __construct(
         private BeachRepository $beaches,
         private LinkBeachStationsAction $linkStations,
@@ -80,6 +85,10 @@ final readonly class SaveBeachAction
             $validated['assign_keywords'] = null;
         }
 
+        if ($beach !== null && self::moves($beach, $validated)) {
+            $validated += array_fill_keys(self::NWS_LINK, null);
+        }
+
         $saved = DB::transaction(function () use ($beach, $validated): Beach {
             $beach = $beach === null ? $this->beaches->create($validated) : $this->beaches->update($beach, $validated);
             $beach = $this->linkStations->execute($beach);
@@ -91,5 +100,22 @@ final readonly class SaveBeachAction
         SiteContentChanged::dispatch();
 
         return $saved;
+    }
+
+    /**
+     * Whether the save moves the beach's center: NWS links the old center,
+     * so the link is cleared and the next weather run makes it again.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private static function moves(Beach $beach, array $validated): bool
+    {
+        foreach (['latitude', 'longitude'] as $field) {
+            if (array_key_exists($field, $validated) && abs((float) $validated[$field] - (float) $beach->{$field}) > 0.0000001) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

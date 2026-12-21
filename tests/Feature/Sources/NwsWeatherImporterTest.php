@@ -72,6 +72,20 @@ it('keeps the last reading when NWS fails', function (): void {
         ->and(WeatherReading::fromArray(ConditionsReading::first()->payload)->temperatureF)->toBe(70);
 });
 
+it('keeps the last reading when NWS answers with neither an observation nor a forecast', function (): void {
+    ConditionsReading::factory()->weather('MOB/98,98', temperatureF: 70)->create();
+    $this->beach->update(['nws_office' => 'MOB', 'nws_grid_x' => 98, 'nws_grid_y' => 98, 'nws_station' => 'KYYY', 'nws_linked_at' => now()]);
+    Http::fake([
+        'api.weather.gov/stations/KYYY/observations/latest' => Http::response(['type' => 'Feature']),
+        'api.weather.gov/gridpoints/MOB/98,98/forecast' => Http::response(['properties' => []]),
+    ]);
+
+    $run = app(RunImportAction::class)->execute(ImportSource::NwsWeather);
+
+    expect($run->status)->toBe(ImportRunStatus::Failed)
+        ->and(WeatherReading::fromArray(ConditionsReading::first()->payload)->temperatureF)->toBe(70);
+});
+
 it('goes on with the other gridpoints when one fails', function (): void {
     Beach::factory()->create(['nws_office' => 'MOB', 'nws_grid_x' => 99, 'nws_grid_y' => 99, 'nws_station' => 'KXXX', 'nws_linked_at' => now()]);
     Http::fake(['api.weather.gov/*' => Http::response('Service Unavailable', 503)]);

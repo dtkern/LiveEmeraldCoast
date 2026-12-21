@@ -73,10 +73,15 @@ final readonly class NwsClient
      */
     public function activeAlerts(array $zones): array
     {
-        $features = $this->get('/alerts/active', ['zone' => implode(',', $zones)])['features'] ?? [];
+        $features = $this->get('/alerts/active', ['zone' => implode(',', $zones)])['features'] ?? null;
+
+        if (! is_array($features)) {
+            throw new SourceException('NWS answered the alerts without a feature list.');
+        }
+
         $alerts = [];
 
-        foreach (is_array($features) ? $features : [] as $feature) {
+        foreach ($features as $feature) {
             if (is_array($feature) && is_array($feature['properties'] ?? null)) {
                 $alerts[] = $feature['properties'];
             }

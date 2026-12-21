@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Actions\Beach\SaveBeachAction;
+use App\Actions\BeachAccessPoint\SaveAccessPointAction;
 use App\Enums\County;
 use App\Filament\Admin\Resources\BeachAccessPoints\Pages\CreateBeachAccessPoint;
 use App\Filament\Admin\Resources\BeachAccessPoints\Pages\EditBeachAccessPoint;
@@ -55,6 +56,30 @@ it('saves the numeric station ids the dashboard\'s selects send', function (): v
         ->and($saved->water_temp_station)->toBe('8729840')
         ->and($saved->uv_zip)->toBe('32566')
         ->and((float) $saved->assign_radius_miles)->toBe(2.5);
+});
+
+it('unlinks a moved beach from NWS so the next weather run links it again', function (): void {
+    $moved = Beach::factory()->linked()->create(['latitude' => 29.94, 'longitude' => -85.41, 'nws_linked_at' => now()]);
+    $renamed = Beach::factory()->linked()->create(['latitude' => 30.39, 'longitude' => -86.50, 'nws_linked_at' => now()]);
+
+    app(SaveBeachAction::class)->execute($moved, ['latitude' => 29.9445, 'longitude' => -85.4135]);
+    app(SaveBeachAction::class)->execute($renamed, ['name' => 'Renamed Beach', 'latitude' => '30.3900000', 'longitude' => -86.5]);
+
+    expect($moved->fresh())->nws_linked_at->toBeNull()->nws_zone->toBeNull()->nws_office->toBeNull()->nws_grid_x->toBeNull()->nws_station->toBeNull()
+        ->and($renamed->fresh())->nws_linked_at->not->toBeNull()->nws_zone->toBe('FLZ206');
+});
+
+it('assigns a point whose beach the owner empties to the beach it falls in, unlocked', function (): void {
+    $around = Beach::factory()->create(['latitude' => 30.39, 'longitude' => -86.50, 'assign_radius_miles' => 1.0]);
+    $chosen = Beach::factory()->create(['latitude' => 30.30, 'longitude' => -87.30]);
+    $imported = BeachAccessPoint::factory()->fdep('X9')->for($chosen)->create(['latitude' => 30.39, 'longitude' => -86.501, 'locked_fields' => ['beach_id', 'name']]);
+    $owner = BeachAccessPoint::factory()->owner()->for($chosen)->create(['latitude' => 30.39, 'longitude' => -86.502, 'locked_fields' => ['beach_id']]);
+
+    app(SaveAccessPointAction::class)->execute($imported, ['beach_id' => '']);
+    app(SaveAccessPointAction::class)->execute($owner, ['beach_id' => null]);
+
+    expect($imported->fresh())->beach_id->toBe($around->id)->locked_fields->toBe(['name'])
+        ->and($owner->fresh())->beach_id->toBe($around->id)->locked_fields->toBe([]);
 });
 
 it('refuses a beach off the coast or with a bad slug', function (array $data): void {

@@ -103,13 +103,27 @@ final readonly class SaveAccessPointAction
      */
     private function update(BeachAccessPoint $point, array $validated): BeachAccessPoint
     {
-        $changed = array_keys((clone $point)->fill($validated)->getDirty());
+        $unlocked = [];
+        $locks = $point->locked_fields ?? [];
+
+        // An emptied beach means "the beach whose radius it falls in", as for a new point: assigned, not locked.
+        if (array_key_exists('beach_id', $validated) && $validated['beach_id'] === null && $point->beach_id !== null) {
+            $validated['beach_id'] = $this->assigner->beachFor((clone $point)->fill($validated), $this->beaches->assignable())?->id;
+            $unlocked = ['beach_id'];
+        }
+
+        $changed = array_diff(array_keys((clone $point)->fill($validated)->getDirty()), $unlocked);
         $newlyLocked = array_values(array_intersect(self::LOCKABLE, $changed));
 
+        if ($unlocked !== []) {
+            $locks = array_values(array_diff($locks, $unlocked));
+            $validated['locked_fields'] = $locks;
+        }
+
         if ($point->source !== AccessPointSource::Owner && $newlyLocked !== []) {
-            $validated['locked_fields'] = array_values(array_unique([...($point->locked_fields ?? []), ...$newlyLocked]));
+            $validated['locked_fields'] = array_values(array_unique([...$locks, ...$newlyLocked]));
         } elseif ($point->source === AccessPointSource::Owner && in_array('beach_id', $newlyLocked, true)) {
-            $validated['locked_fields'] = array_values(array_unique([...($point->locked_fields ?? []), 'beach_id']));
+            $validated['locked_fields'] = array_values(array_unique([...$locks, 'beach_id']));
         }
 
         return $this->points->update($point, $validated);

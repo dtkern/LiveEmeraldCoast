@@ -39,6 +39,17 @@ it('takes the attribute coordinates when the link has none', function (): void {
     expect(WaterQualitySite::where('station_id', 'Bay12')->value('longitude'))->toEqual('-85.4033414');
 });
 
+it('skips a site whose results link is not a web address', function (): void {
+    $body = json_decode(fixtureBody('fdoh/sampling-points.json'), true);
+    $body['features'][0]['attributes']['Link'] = 'javascript:alert(1)//?SPLat=29.9368917&SPLong=-85.4033414';
+    Http::fake(['services1.arcgis.com/*' => Http::response($body)]);
+
+    app(RunImportAction::class)->execute(ImportSource::FdohSites);
+
+    expect(WaterQualitySite::where('station_id', 'Bay12')->exists())->toBeFalse()
+        ->and(WaterQualitySite::count())->toBe(2);
+});
+
 it('moves a beach off an inactive site and keeps the owner\'s pick', function (): void {
     $inactive = WaterQualitySite::factory()->create(['is_active' => false, 'latitude' => 30.39, 'longitude' => -86.50]);
     $picked = WaterQualitySite::factory()->create(['latitude' => 30.30, 'longitude' => -87.40]);

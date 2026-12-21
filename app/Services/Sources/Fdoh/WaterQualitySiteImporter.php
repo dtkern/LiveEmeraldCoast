@@ -122,7 +122,8 @@ final readonly class WaterQualitySiteImporter implements Importer
         $latitude = $fromLink ? (float) $query['SPLat'] : (is_numeric($attributes['SPLat'] ?? null) ? (float) $attributes['SPLat'] : null);
         $longitude = $fromLink ? (float) $query['SPLong'] : (is_numeric($attributes['SPLong'] ?? null) ? (float) $attributes['SPLong'] : null);
 
-        if ($stationId === '' || $county === null || $latitude === null || $longitude === null) {
+        // The link becomes an href on the beach page: only a web address (or none) will do.
+        if ($stationId === '' || $county === null || $latitude === null || $longitude === null || ($link !== '' && preg_match('#^https?://#i', $link) !== 1)) {
             return null;
         }
 

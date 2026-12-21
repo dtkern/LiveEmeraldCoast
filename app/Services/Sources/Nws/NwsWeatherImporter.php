@@ -102,6 +102,10 @@ final readonly class NwsWeatherImporter implements Importer
         $observation = $station === '' ? [] : $this->nws->latestObservation($station);
         $periods = $this->nws->forecastPeriods((string) $beach->nws_office, (int) $beach->nws_grid_x, (int) $beach->nws_grid_y);
 
+        if ($observation === [] && $periods === []) {
+            throw new SourceException('NWS answered with neither an observation nor a forecast.');
+        }
+
         return new WeatherReading(
             temperatureF: Units::fahrenheit(self::measured($observation, 'temperature')),
             description: self::text($observation['textDescription'] ?? null),
