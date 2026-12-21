@@ -11,6 +11,7 @@ use App\Models\Town;
 use App\Services\Conditions\BeachConditionsProvider;
 use App\Services\Content\AutomaticSections;
 use App\Services\Content\LiveSectionRegistry;
+use App\Services\Content\LiveSections\BeachAccessMapSection;
 use App\Services\Content\LiveSections\BeachConditionsSection;
 use App\Services\Content\LiveSections\TownsInAreaSection;
 use App\Services\Location\CurrentTown;
@@ -87,6 +88,7 @@ final class AppServiceProvider extends ServiceProvider
 
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(TownsInAreaSection::class));
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(BeachConditionsSection::class));
+        $this->app->make(LiveSectionRegistry::class)->register($this->app->make(BeachAccessMapSection::class));
         $this->app->make(AutomaticSections::class)->appendForTown('beach_conditions', 'compact', [], 20);
     }
 }
