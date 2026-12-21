@@ -79,7 +79,7 @@ A town can belong to more than one area (example: Gulf Breeze in both Navarre an
 
 The site has a town picker ("📍 Destin ▾") that sets the visitor's current area; distances ("12 mi") are measured from the picked town (or from the device location in the app).
 
-**Beaches vs. access points** (my call). A **Beach** is its own record: a named beach visitors recognize (Henderson Beach State Park, Grayton Beach, Navarre Beach...), seeded from the access datasets and parks, curated by the owner (rename, merge, hide, add). Each beach groups its access points and carries the links to its conditions data (surf-zone forecast area, county flag source, tide station, water-quality sampling site). The Beaches tab, "beaches near you" and beach conditions work on Beaches. Access points keep their own small pages (parking, restrooms, walkover, ADA) and appear on their beach's page and map.
+**Beaches vs. access points** (my call). A **Beach** is its own record: a named beach visitors recognize (Henderson Beach State Park, Grayton Beach, Navarre Beach...), seeded from the access datasets and parks, curated by the owner (rename, merge, hide, add). Each beach groups its access points and carries the links to its conditions data (surf-zone forecast area, county flag source, tide station, water-quality sampling site). The Beaches tab, "beaches near you" and beach conditions work on Beaches. Access points have no pages of their own: every beach page shows its access points on one map, centered on that beach, each marker opening a small card with its details (parking, restrooms, walkover, ADA) and directions. The same map component serves every beach page.
 
 **Town and beach pages** (my call). Each town and each beach has an automatic page built from a template (conditions, events, places, activities, map). The owner can add page-builder content to that page (an intro, photos, guides) that sits above or between the automatic sections; it is the same page, not a separate one. Fully custom pages (guides, the future real estate section) are ordinary page-builder pages.
 
@@ -95,7 +95,7 @@ Everything is pulled automatically, refreshed on a schedule, and stored so each 
 | Tides, water temperature | NOAA CO-OPS (Tides & Currents) | Free. |
 | UV index | EPA UV Index | Free. |
 | Red tide, water quality | FWC red tide reports; Florida Dept. of Health Healthy Beaches advisories | Free. Also drives push alerts. |
-| Beach access points | Florida DEP public beach access dataset; Walton County's beach access layer; other county GIS layers | Imported into the database; each access point gets its own page. |
+| Beach access points | Florida DEP public beach access dataset; Walton County's beach access layer; other county GIS layers | Imported into the database; shown on their beach's map (no page per access point). |
 | Events | Ticketmaster Discovery API; city and tourism-board calendar feeds (iCal/RSS) where they exist; user submissions (6.5) | Eventbrite no longer offers public search. No scraping where terms forbid it. |
 | Restaurants, attractions | OpenStreetMap (stored base: name, address, cuisine, phone, website, often opening hours) + business-claimed listings (see Pictures) | OSM data needs attribution (ODbL). **Google Places is off at launch** (small budget, owner's decision); the code keeps a switch to turn it on later as live, visitor-only enrichment under a monthly cap (Google's terms allow storing only the place ID, require Google attribution, and forbid showing its data on a non-Google map). |
 | Things to do (fishing trips, dolphin cruises, etc.) | Viator affiliate API (main); GetYourGuide partner API (second) | Each activity has a page with a "Book" button through the affiliate link. Commission per booking. |
@@ -129,7 +129,7 @@ Rules for every import:
 
 **Main sections:** Home (conditions, this weekend, beaches near you, sponsored), Beaches, Events, Eat, Stay, Things to do, area and town pages, the blog, and owner-built pages.
 
-**Every item has its own page**: each beach access point, event, place and activity, plus a "This weekend in [town]" page per town that updates itself. This is the main source of search traffic.
+**Every item has its own page**: each beach, event, place and activity (beach access points are shown on their beach's map instead), plus a "This weekend in [town]" page per town that updates itself. This is the main source of search traffic.
 
 ### 6.4 Page builder (CMS) and SEO
 
