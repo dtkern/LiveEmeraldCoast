@@ -25,6 +25,7 @@ use App\Services\Sources\Access\WaltonAccessImporter;
 use App\Services\Sources\ImporterRegistry;
 use App\Services\Sources\Nws\NwsAlertsImporter;
 use App\Services\Sources\Nws\NwsWeatherImporter;
+use App\Services\Sources\Nws\SurfZoneImporter;
 use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Blade;
@@ -54,6 +55,7 @@ final class AppServiceProvider extends ServiceProvider
             WaltonAccessImporter::class,
             NwsWeatherImporter::class,
             NwsAlertsImporter::class,
+            SurfZoneImporter::class,
         ], ImporterRegistry::TAG);
         $this->app->singleton(ImporterRegistry::class);
         $this->app->when(ImporterRegistry::class)->needs('$importers')->giveTagged(ImporterRegistry::TAG);

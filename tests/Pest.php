@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use App\Contracts\Importer;
+use App\Data\Conditions\SurfZoneDay;
 use App\Data\Conditions\WeatherAlert;
 use App\Data\ImportResult;
 use App\Enums\ImportSource;
+use App\Enums\RipCurrentRisk;
 use App\Services\Sources\ImporterRegistry;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -120,4 +122,12 @@ function alertSample(string $event, CarbonInterface $onset, CarbonInterface $end
         onset: CarbonImmutable::instance($onset)->utc(),
         endsAt: CarbonImmutable::instance($ends)->utc(),
     );
+}
+
+/**
+ * One day of a surf zone forecast with the given rip current risk.
+ */
+function daySample(string $period, RipCurrentRisk $rip): SurfZoneDay
+{
+    return new SurfZoneDay($period, $rip, 'Around 1 foot.', 'Moderate', 'in the upper 50s');
 }

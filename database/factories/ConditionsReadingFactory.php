@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Database\Factories;
 
 use App\Data\Conditions\ForecastPeriod;
+use App\Data\Conditions\SurfZoneDay;
+use App\Data\Conditions\SurfZoneForecast;
 use App\Data\Conditions\WeatherAlert;
 use App\Data\Conditions\WeatherAlerts;
 use App\Data\Conditions\WeatherReading;
 use App\Enums\ConditionsKind;
+use App\Enums\RipCurrentRisk;
 use App\Models\ConditionsReading;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -53,6 +56,26 @@ final class ConditionsReadingFactory extends Factory
             'kind' => ConditionsKind::Alerts,
             'station' => $zone,
             'payload' => (new WeatherAlerts($alerts))->toArray(),
+        ]);
+    }
+
+    /**
+     * A surf zone forecast issued on the date, one day per risk.
+     *
+     * @param  list<RipCurrentRisk>  $days
+     */
+    public function surfZone(string $zone, string $issuedOn, array $days): static
+    {
+        $periods = ['Today', 'Tomorrow'];
+
+        return $this->state(fn (array $attributes): array => [
+            'kind' => ConditionsKind::SurfZone,
+            'station' => $zone,
+            'payload' => (new SurfZoneForecast($zone, CarbonImmutable::parse($issuedOn), array_map(
+                fn (RipCurrentRisk $rip, int $index): SurfZoneDay => new SurfZoneDay($periods[$index] ?? 'Later', $rip, 'Around 1 foot.', 'Moderate', 'in the upper 50s'),
+                $days,
+                array_keys($days),
+            )))->toArray(),
         ]);
     }
 
