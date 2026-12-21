@@ -24,6 +24,18 @@ enum AccessPointSource: string
     }
 
     /**
+     * How the import of this source is named (on the Data feeds screen).
+     */
+    public function importLabel(): string
+    {
+        return match ($this) {
+            self::Fdep => ImportSource::FdepAccess->label(),
+            self::Walton => ImportSource::WaltonAccess->label(),
+            self::Owner => $this->label(),
+        };
+    }
+
+    /**
      * @return array<string, string>
      */
     public static function options(): array

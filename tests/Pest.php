@@ -60,3 +60,45 @@ function fakeImporter(ImportSource $source, ImportResult|Throwable $outcome): Im
 
     return $importer;
 }
+
+/**
+ * A recorded source response from tests/Fixtures/http.
+ */
+function fixtureBody(string $path): string
+{
+    $body = file_get_contents(__DIR__.'/Fixtures/http/'.$path);
+
+    if ($body === false) {
+        throw new RuntimeException("No fixture {$path}.");
+    }
+
+    return $body;
+}
+
+/**
+ * A recorded ArcGIS response without the features whose attribute has the value.
+ */
+function fixtureWithout(string $path, string $attribute, string $value): string
+{
+    /** @var array{features: list<array{attributes: array<string, mixed>}>} $body */
+    $body = json_decode(fixtureBody($path), true, flags: JSON_THROW_ON_ERROR);
+    $body['features'] = array_values(array_filter(
+        $body['features'],
+        fn (array $feature): bool => (string) ($feature['attributes'][$attribute] ?? '') !== $value,
+    ));
+
+    return json_encode($body, JSON_THROW_ON_ERROR);
+}
+
+/**
+ * The features of a recorded ArcGIS response.
+ *
+ * @return list<array{attributes: array<string, mixed>, geometry?: array{x: float, y: float}|null}>
+ */
+function arcGisFixture(string $path): array
+{
+    /** @var array{features: list<array{attributes: array<string, mixed>, geometry?: array{x: float, y: float}|null}>} $body */
+    $body = json_decode(fixtureBody($path), true, flags: JSON_THROW_ON_ERROR);
+
+    return $body['features'];
+}

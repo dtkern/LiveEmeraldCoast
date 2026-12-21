@@ -20,6 +20,8 @@ use App\Services\Seo\Sitemap\PostSitemapSource;
 use App\Services\Seo\Sitemap\TownSitemapSource;
 use App\Services\Seo\SitemapBuilder;
 use App\Services\Settings\Settings;
+use App\Services\Sources\Access\FdepAccessImporter;
+use App\Services\Sources\Access\WaltonAccessImporter;
 use App\Services\Sources\ImporterRegistry;
 use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -45,6 +47,10 @@ final class AppServiceProvider extends ServiceProvider
         ], SitemapBuilder::SOURCES_TAG);
         $this->app->when(SitemapBuilder::class)->needs('$sources')->giveTagged(SitemapBuilder::SOURCES_TAG);
 
+        $this->app->tag([
+            FdepAccessImporter::class,
+            WaltonAccessImporter::class,
+        ], ImporterRegistry::TAG);
         $this->app->singleton(ImporterRegistry::class);
         $this->app->when(ImporterRegistry::class)->needs('$importers')->giveTagged(ImporterRegistry::TAG);
     }
