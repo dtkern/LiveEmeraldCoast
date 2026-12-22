@@ -14,6 +14,7 @@ use App\Exceptions\SourceException;
 use App\Models\Event;
 use App\Models\Town;
 use App\Repositories\EventRepository;
+use App\Support\EventLocks;
 use App\Support\EventSlug;
 use App\Support\EventTimes;
 use App\Support\PlainText;
@@ -233,7 +234,7 @@ final readonly class EventSync
      */
     private function update(Event $event, array $attributes): bool
     {
-        $attributes = Arr::except($attributes, $event->locked_fields ?? []) + ['missing_since' => null];
+        $attributes = Arr::except($attributes, EventLocks::withTimeGroup($event->locked_fields)) + ['missing_since' => null];
 
         if (! (clone $event)->fill($attributes)->isDirty()) {
             return false;

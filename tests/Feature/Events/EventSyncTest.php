@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Actions\Event\SaveEventAction;
 use App\Data\EventData;
 use App\Enums\ImportSource;
 use App\Events\SiteContentChanged;
@@ -117,4 +118,32 @@ it('stores an all-day event as whole coast days and folds duplicates afterwards'
 it('skips an event whose title is empty once cleaned', function (): void {
     $result = app(EventSync::class)->sync(ImportSource::Ticketmaster, [syncEvent('blank', '2027-01-08 01:00', ['title' => '<p> </p>'])]);
     expect($result)->created->toBe(0)->warnings->toBe(['Skipped blank: no title.']);
+});
+
+it('keeps the owner\'s times together when the source sends its own again', function (): void {
+    $sync = app(EventSync::class);
+    $sync->sync(ImportSource::Ticketmaster, [syncEvent('a', '2027-01-08 01:00'), syncEvent('b', '2027-01-09 01:00')]);
+
+    $a = app(SaveEventAction::class)->execute(Event::where('external_id', 'a')->first(), ['ends_at' => '2027-01-08 05:00']);
+    $b = app(SaveEventAction::class)->execute(Event::where('external_id', 'b')->first(), ['starts_at' => '2027-01-09 02:00']);
+    expect($a->end_is_estimated)->toBeFalse();
+
+    $sync->sync(ImportSource::Ticketmaster, [
+        syncEvent('a', '2027-01-08 01:00'),
+        syncEvent('b', '2027-01-09 01:00', ['endsAt' => CarbonImmutable::parse('2027-01-09 01:30', 'UTC')]),
+    ]);
+
+    expect($a->fresh())->ends_at->toDateTimeString()->toBe('2027-01-08 05:00:00')->end_is_estimated->toBeFalse()
+        ->and($b->fresh())->starts_at->toDateTimeString()->toBe('2027-01-09 02:00:00')
+        ->and($b->fresh()->ends_at->greaterThan($b->fresh()->starts_at))->toBeTrue();
+});
+
+it('treats an older lock on one time field as a lock on all of them', function (): void {
+    $sync = app(EventSync::class);
+    $sync->sync(ImportSource::Ticketmaster, [syncEvent('a', '2027-01-08 01:00')]);
+    Event::where('external_id', 'a')->update(['ends_at' => '2027-01-08 05:00:00', 'end_is_estimated' => false, 'locked_fields' => json_encode(['ends_at'])]);
+
+    $sync->sync(ImportSource::Ticketmaster, [syncEvent('a', '2027-01-08 01:00')]);
+
+    expect(Event::where('external_id', 'a')->first())->ends_at->toDateTimeString()->toBe('2027-01-08 05:00:00')->end_is_estimated->toBeFalse();
 });

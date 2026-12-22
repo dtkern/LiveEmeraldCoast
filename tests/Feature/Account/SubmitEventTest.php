@@ -151,3 +151,20 @@ it('asks visitors to share an event', function (): void {
     $this->actingAs(User::factory()->create());
     Livewire::test(Home::class)->assertSee('Share an event')->assertSee($create);
 });
+
+it('refuses an event photo path typed into the upload state, and leaves that file alone', function (): void {
+    Storage::fake('public');
+    Storage::fake('local');
+    Storage::disk('local')->put('member-uploads/victim.png', (string) file_get_contents(fixture('images/transparent.png')));
+    Storage::disk('local')->put('secret/other.png', (string) file_get_contents(fixture('images/transparent.png')));
+    $this->actingAs(User::factory()->create());
+
+    foreach (['member-uploads/victim.png', 'member-uploads/../secret/other.png'] as $path) {
+        Livewire::test(CreateEvent::class)->fillForm(memberEventData())->set('data.photo', ['x' => $path])
+            ->call('create')->assertHasFormErrors(['photo']);
+    }
+
+    expect(Event::count())->toBe(0)
+        ->and(Storage::disk('local')->exists('member-uploads/victim.png'))->toBeTrue()
+        ->and(Storage::disk('local')->exists('secret/other.png'))->toBeTrue();
+});

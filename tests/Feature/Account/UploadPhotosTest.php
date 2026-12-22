@@ -114,3 +114,19 @@ it('offers the photo upload from the account home', function (): void {
     Livewire::test(Home::class)->assertSee('Share photos')->assertSee(route('filament.account.resources.photos.upload'));
     $this->get('/account/photos/upload?place=town:'.Town::where('slug', 'destin')->value('id'))->assertOk()->assertSee('These photos are mine');
 });
+
+it('refuses a file path typed into the upload state, and leaves that file alone', function (): void {
+    Storage::disk('local')->put('member-uploads/victim.jpg', photoBytes());
+    Storage::disk('local')->put('secret/other.txt', 'private');
+    $beach = Beach::where('slug', 'navarre-beach')->first();
+    $this->actingAs(User::factory()->create(['name' => 'Mallory']));
+
+    Livewire::test(UploadPhotos::class, ['place' => "beach:{$beach->id}"])
+        ->set('data.photos', ['a' => 'member-uploads/victim.jpg', 'b' => 'secret/other.txt'])
+        ->fillForm(['rights' => true])
+        ->call('submit')->assertHasFormErrors(['photos']);
+
+    expect(GalleryPhoto::count())->toBe(0)
+        ->and(Storage::disk('local')->exists('member-uploads/victim.jpg'))->toBeTrue()
+        ->and(Storage::disk('local')->exists('secret/other.txt'))->toBeTrue();
+});

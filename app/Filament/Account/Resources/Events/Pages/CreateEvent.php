@@ -59,7 +59,7 @@ final class CreateEvent extends CreateRecord
     {
         $path = is_array($path) ? (array_values($path)[0] ?? null) : $path;
 
-        if (! is_string($path) || ! str_starts_with($path, EventResource::UPLOAD_DIRECTORY.'/') || ! Storage::disk('local')->exists($path)) {
+        if (! is_string($path) || ! str_starts_with($path, EventResource::UPLOAD_DIRECTORY.'/') || str_contains($path, '..') || ! Storage::disk('local')->exists($path)) {
             return null;
         }
 

@@ -59,7 +59,7 @@ final class UploadPhotos extends Page
                 'Beaches' => app(BeachRepository::class)->visible()->mapWithKeys(fn ($beach): array => ["beach:{$beach->id}" => $beach->name])->all(),
             ]),
             FileUpload::make('photos')->label('Photos')->required()->multiple()->maxFiles($perUpload)->image()
-                ->disk('local')->directory(PhotoResource::UPLOAD_DIRECTORY)->visibility('private')
+                ->disk('local')->directory(PhotoResource::UPLOAD_DIRECTORY)->visibility('private')->preventFilePathTampering()
                 ->maxSize(MediaUploader::MAX_MEGABYTES * 1024)->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                 ->helperText("JPG, PNG or WebP, up to {$perUpload} at a time and 12 MB each. Phone photos are turned upright and their location data removed."),
             TextInput::make('caption')->label('Caption (optional)')->maxLength(SubmitPhotosAction::CAPTION_MAX),

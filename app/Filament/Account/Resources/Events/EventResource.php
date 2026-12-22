@@ -105,7 +105,7 @@ final class EventResource extends Resource
             ]),
             Section::make('Details')->schema([
                 Textarea::make('description')->label('Description')->required()->rows(6)->maxLength(5000),
-                FileUpload::make('photo')->label('Photo')->image()->disk('local')->directory(self::UPLOAD_DIRECTORY)->visibility('private')
+                FileUpload::make('photo')->label('Photo')->image()->disk('local')->directory(self::UPLOAD_DIRECTORY)->visibility('private')->preventFilePathTampering()
                     ->maxSize(MediaUploader::MAX_MEGABYTES * 1024)->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                     ->helperText('JPG, PNG or WebP, up to 12 MB. You took it, or may share it: it is credited to your display name.'),
                 TextInput::make('url')->label('Link')->url()->maxLength(500)->placeholder('https://…')->helperText('A page with tickets or details.'),

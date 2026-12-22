@@ -92,6 +92,12 @@ final class Event extends Model implements HasSeoFields
         'url', 'image_url', 'price_text', 'is_visible', 'duplicate_of_id',
     ];
 
+    /**
+     * The fields that make up an event's time: locking one locks them all, so
+     * an import never pairs the owner's end with the source's start.
+     */
+    public const array TIME_FIELDS = ['starts_at', 'ends_at', 'is_all_day', 'end_is_estimated'];
+
     public function seoField(string $name): mixed
     {
         return $this->getAttribute($name);

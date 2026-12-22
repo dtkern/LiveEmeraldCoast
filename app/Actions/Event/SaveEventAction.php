@@ -11,6 +11,7 @@ use App\Events\SiteContentChanged;
 use App\Models\Event;
 use App\Repositories\EventRepository;
 use App\Repositories\TownRepository;
+use App\Support\EventLocks;
 use App\Support\EventSlug;
 use App\Support\EventTimes;
 use App\Support\SafeLink;
@@ -185,7 +186,7 @@ final readonly class SaveEventAction
             : array_values(array_intersect(['duplicate_of_id'], $changed));
 
         if ($newlyLocked !== []) {
-            $attributes['locked_fields'] = array_values(array_unique([...$locks, ...$newlyLocked]));
+            $attributes['locked_fields'] = EventLocks::withTimeGroup(array_values(array_unique([...$locks, ...$newlyLocked])));
         }
 
         return $this->events->update($event, $attributes);
