@@ -51,6 +51,8 @@ final class EventResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
+    protected static bool $isGloballySearchable = false;
+
     protected static ?string $navigationLabel = 'My events';
 
     protected static ?string $modelLabel = 'event';
@@ -88,11 +90,11 @@ final class EventResource extends Resource
         return $schema->columns(1)->disabled(fn (?Event $record): bool => ! self::isEditable($record))->components([
             Section::make('The event')->columns(2)->schema([
                 TextInput::make('title')->required()->maxLength(200)->columnSpanFull(),
-                DatePicker::make('date')->label('Date')->required()->native(false)->timezone('UTC')->minDate($today),
+                DatePicker::make('date')->label('Date')->required()->timezone('UTC')->minDate($today),
                 Toggle::make('is_all_day')->label('All day')->live()->inline(false),
                 TimePicker::make('start_time')->label('Start time')->seconds(false)->timezone('UTC')
                     ->required(fn (Get $get): bool => ! $get('is_all_day'))->hidden(fn (Get $get): bool => (bool) $get('is_all_day')),
-                DatePicker::make('end_date')->label('End date')->native(false)->timezone('UTC')->afterOrEqual('date')->helperText('For an event over several days.'),
+                DatePicker::make('end_date')->label('End date')->timezone('UTC')->afterOrEqual('date')->helperText('For an event over several days.'),
                 TimePicker::make('end_time')->label('End time')->seconds(false)->timezone('UTC')->hidden(fn (Get $get): bool => (bool) $get('is_all_day')),
             ]),
             Section::make('Where')->columns(2)->schema([

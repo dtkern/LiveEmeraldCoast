@@ -212,6 +212,16 @@ final class EventRepository
         return Event::query()->where('submitted_by_id', $memberId)->where('created_at', '>=', $since)->count();
     }
 
+    /**
+     * The browser suite's events: titled "E2E …" or shared by its member.
+     *
+     * @return Collection<int, Event>
+     */
+    public function browserSuiteEvents(int $memberId): Collection
+    {
+        return Event::query()->where('title', 'like', 'E2E %')->orWhere('submitted_by_id', $memberId)->get();
+    }
+
     public function delete(Event $event): void
     {
         $event->delete();

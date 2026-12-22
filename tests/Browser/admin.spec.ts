@@ -59,4 +59,31 @@ test.describe('signed in as the owner', () => {
         await expect(page.getByText('E2E Navarre Pier access')).toBeVisible();
         await expectNoSeriousA11yViolations(page);
     });
+
+    test('the owner approves a member\'s event and it goes live', async ({ page }, testInfo) => {
+        // One project approves the seeded event; two at once would race.
+        test.skip(testInfo.project.name !== 'desktop', 'desktop only');
+
+        await page.goto('/admin/events?tab=review');
+        const row = page.getByRole('row', { name: /E2E Pending Cleanup/ });
+        await expect(row).toBeVisible();
+        await expectNoSeriousA11yViolations(page);
+        await row.getByRole('button', { name: 'Approve', exact: true }).click();
+        await expect(page.getByText('Approved. The member hears that it is live.')).toBeVisible();
+
+        await page.goto('/admin/events?tab=upcoming');
+        await page.getByRole('searchbox', { name: 'Search', exact: true }).fill('E2E Pending Cleanup');
+        await page.getByRole('link', { name: 'E2E Pending Cleanup' }).first().click();
+        const href = await page.getByRole('link', { name: 'View on site' }).getAttribute('href');
+        expect(href).toMatch(/\/events\/e2e-pending-cleanup-/);
+
+        await page.goto(new URL(href ?? '', 'http://webserver').pathname);
+        await expect(page.getByRole('heading', { level: 1, name: 'E2E Pending Cleanup' })).toBeVisible();
+    });
+
+    test('the owner sees the approved Navarre Beach photo', async ({ page }) => {
+        await page.goto('/admin/gallery-photos?tab=approved');
+        await expect(page.getByRole('link', { name: 'Navarre Beach' }).first()).toBeVisible();
+        await expectNoSeriousA11yViolations(page);
+    });
 });

@@ -13,6 +13,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -40,6 +41,7 @@ final class AdminPanelProvider extends PanelProvider
             ->colors([
                 'primary' => self::primaryPalette(),
             ])
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn (): string => self::contrastStyles())
             ->discoverResources(in: app_path('Filament/Admin/Resources'), for: 'App\\Filament\\Admin\\Resources')
             ->discoverPages(in: app_path('Filament/Admin/Pages'), for: 'App\\Filament\\Admin\\Pages')
             ->pages([
@@ -79,5 +81,14 @@ final class AdminPanelProvider extends PanelProvider
             600 => 'oklch(0.4931 0.0816 199.335)',
             700 => 'oklch(0.3951 0.0652 214.688)',
         ]);
+    }
+
+    /**
+     * Table placeholders ("Never", "—") in a grey that passes WCAG AA:
+     * Filament's lighter default fails it on white.
+     */
+    public static function contrastStyles(): string
+    {
+        return '<style>.fi-ta-placeholder{color:var(--gray-600)}.dark .fi-ta-placeholder{color:var(--gray-300)}</style>';
     }
 }

@@ -49,6 +49,9 @@ final class EventResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
+    /** The title names records in messages; the dashboard has no global search. */
+    protected static bool $isGloballySearchable = false;
+
     protected static ?string $navigationLabel = 'Events';
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;

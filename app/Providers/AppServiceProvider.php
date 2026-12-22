@@ -46,7 +46,9 @@ use App\Services\Sources\Noaa\WaterTemperatureImporter;
 use App\Services\Sources\Nws\NwsAlertsImporter;
 use App\Services\Sources\Nws\NwsWeatherImporter;
 use App\Services\Sources\Nws\SurfZoneImporter;
+use Filament\Actions\Action;
 use Filament\Support\Facades\FilamentTimezone;
+use Filament\Tables\Table;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Blade;
@@ -128,6 +130,9 @@ final class AppServiceProvider extends ServiceProvider
     {
         // The dashboard reads and shows dates in the coast's time (stored in UTC).
         FilamentTimezone::set((string) config('lec.display_timezone'));
+
+        // An icon-only filter trigger shows its count badge as text outside its name (WCAG 2.5.3).
+        Table::configureUsing(fn (Table $table): Table => $table->filtersTriggerAction(fn (Action $action): Action => $action->button()));
 
         Blade::anonymousComponentPath(resource_path('views/site/layouts'), 'site');
 

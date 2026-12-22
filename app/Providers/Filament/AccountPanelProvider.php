@@ -16,6 +16,7 @@ use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -47,6 +48,7 @@ final class AccountPanelProvider extends PanelProvider
             ->colors([
                 'primary' => AdminPanelProvider::primaryPalette(),
             ])
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn (): string => AdminPanelProvider::contrastStyles())
             ->discoverResources(in: app_path('Filament/Account/Resources'), for: 'App\\Filament\\Account\\Resources')
             ->pages([
                 Home::class,

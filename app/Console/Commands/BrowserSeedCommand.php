@@ -6,6 +6,8 @@ namespace App\Console\Commands;
 
 use App\Actions\Beach\SeedBrowserConditionsAction;
 use App\Actions\BeachAccessPoint\SaveAccessPointAction;
+use App\Actions\Event\SeedBrowserEventsAction;
+use App\Actions\GalleryPhoto\SeedBrowserPhotoAction;
 use App\Actions\Page\OpenIntroPageAction;
 use App\Actions\Page\PublishPageAction;
 use App\Actions\Page\SavePageAction;
@@ -14,6 +16,7 @@ use App\Actions\Post\PublishPostAction;
 use App\Actions\Post\SavePostAction;
 use App\Actions\PostCategory\SavePostCategoryAction;
 use App\Actions\User\CreateOwnerAction;
+use App\Actions\User\SeedBrowserMemberAction;
 use App\Enums\MediaSource;
 use App\Models\Beach;
 use App\Models\BeachAccessPoint;
@@ -47,6 +50,12 @@ final class BrowserSeedCommand extends Command
     public const string OWNER_EMAIL = 'owner@e2e.test';
 
     public const string OWNER_PASSWORD = 'e2e-password-123';
+
+    public const string MEMBER_EMAIL = 'member@e2e.test';
+
+    public const string MEMBER_PASSWORD = 'e2e-password-123';
+
+    public const string MEMBER_NAME = 'E2E Member';
 
     private const string FIXTURES = 'tests/Fixtures/images';
 
@@ -82,6 +91,9 @@ final class BrowserSeedCommand extends Command
         BeachRepository $beaches,
         SaveAccessPointAction $saveAccessPoint,
         SeedBrowserConditionsAction $seedConditions,
+        SeedBrowserMemberAction $seedMember,
+        SeedBrowserEventsAction $seedEvents,
+        SeedBrowserPhotoAction $seedPhoto,
     ): int {
         if (! app()->environment(['local', 'testing'])) {
             $this->error('lec:browser:seed writes test content: only in local or testing, never in production.');
@@ -124,9 +136,13 @@ final class BrowserSeedCommand extends Command
             $publishPage->execute($intro);
         }
 
+        $member = $seedMember->execute(self::MEMBER_EMAIL, self::MEMBER_NAME, self::MEMBER_PASSWORD);
+        $seedEvents->execute($member);
+
         $navarre = $beaches->findBySlug(self::BEACH);
         if ($navarre instanceof Beach) {
             $this->beach($navarre, $saveAccessPoint, $seedConditions, $openIntro, $savePage, $publishPage);
+            $seedPhoto->execute($member, $navarre);
         }
 
         $category = $categories->findBySlug('e2e-guides') ?? $saveCategory->execute(null, ['name' => 'E2E guides', 'slug' => 'e2e-guides']);
@@ -142,7 +158,7 @@ final class BrowserSeedCommand extends Command
         ]);
         $publishPost->execute($post);
 
-        $this->info('Browser suite content is ready. Owner: '.self::OWNER_EMAIL);
+        $this->info('Browser suite content is ready. Owner: '.self::OWNER_EMAIL.', member: '.self::MEMBER_EMAIL);
 
         return self::SUCCESS;
     }

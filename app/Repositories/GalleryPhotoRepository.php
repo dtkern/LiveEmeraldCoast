@@ -71,6 +71,11 @@ final class GalleryPhotoRepository
         return GalleryPhoto::query()->create($attributes);
     }
 
+    public function delete(GalleryPhoto $photo): void
+    {
+        $photo->delete();
+    }
+
     /**
      * @param  array<string, mixed>  $attributes
      */
