@@ -58,6 +58,7 @@ final class MemberResource extends Resource
                     ->getStateUsing(fn (User $record): bool => $record->email_verified_at !== null),
                 IconColumn::make('is_trusted')->label('Trusted')->boolean(),
                 TextColumn::make('submitted_events_count')->label('Events')->counts('submittedEvents')->sortable(),
+                TextColumn::make('gallery_photos_count')->label('Photos')->counts('galleryPhotos')->sortable(),
                 TextColumn::make('created_at')->label('Joined')->date()->sortable(),
             ])
             ->recordActions([

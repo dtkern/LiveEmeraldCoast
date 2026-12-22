@@ -5,8 +5,16 @@
         @if ($introHero)
             {{ $renderer->render([$introHero], $context) }}
         @else
-            <section class="relative isolate flex min-h-[18rem] items-end overflow-hidden bg-gradient-to-b from-foam via-teal to-deeper pt-24 pb-16 text-white md:min-h-[24rem]">
-                <div class="absolute inset-0 -z-10 bg-gradient-to-t from-navy/60 via-navy/10 to-transparent" aria-hidden="true"></div>
+            <section class="relative isolate flex min-h-[18rem] items-end overflow-hidden {{ $beach->mainPhoto ? 'bg-navy' : 'bg-gradient-to-b from-foam via-teal to-deeper' }} pt-24 pb-16 text-white md:min-h-[24rem]">
+                @if ($beach->mainPhoto)
+                    <x-site.picture :media="$beach->mainPhoto" :eager="true" :credit="false" data-main-photo class="absolute inset-0 -z-20 h-full w-full object-cover" />
+                    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-navy/80 via-navy/30 to-navy/10" aria-hidden="true"></div>
+                    @if (filled($beach->mainPhoto->credit))
+                        <p class="absolute right-3 bottom-2 text-xs text-white/90">Photo: {{ $beach->mainPhoto->credit }}</p>
+                    @endif
+                @else
+                    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-navy/60 via-navy/10 to-transparent" aria-hidden="true"></div>
+                @endif
                 <div class="mx-auto w-full max-w-7xl px-4 md:px-6">
                     <h1 class="max-w-3xl text-4xl font-extrabold leading-tight tracking-tight md:text-6xl">{{ $beach->name }}</h1>
                     <p class="mt-3 text-base md:text-lg">

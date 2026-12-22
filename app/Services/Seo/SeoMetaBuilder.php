@@ -71,7 +71,9 @@ final readonly class SeoMetaBuilder
 
     /**
      * A town page: the intro page's SEO fields when it has one (published or
-     * not), generated values otherwise; breadcrumbs Home › first area › town.
+     * not), generated values otherwise; the share image is the published
+     * intro's hero picture, else the town's main photo; breadcrumbs Home ›
+     * first area › town.
      */
     public function forTown(Town $town, ?Page $intro): SeoMeta
     {
@@ -79,7 +81,7 @@ final readonly class SeoMetaBuilder
             $intro ?? new NoSeoFields,
             "Things to do in {$town->name}, Florida",
             "Beaches, events, places to eat and things to do in {$town->name}, on Florida's Emerald Coast.",
-            $intro?->isPublished() ? $this->heroImageOf($intro) : null,
+            ($intro?->isPublished() ? $this->heroImageOf($intro) : null) ?? $town->mainPhoto,
             '/towns/'.$town->slug,
         );
 
@@ -143,7 +145,7 @@ final readonly class SeoMetaBuilder
             $intro ?? new NoSeoFields,
             "{$beach->name} beach conditions and access",
             "Rip current risk, water temperature, tides and every public beach access with parking and restrooms at {$beach->name} in {$beach->town->name}, Florida.",
-            $intro?->isPublished() ? $this->heroImageOf($intro) : null,
+            ($intro?->isPublished() ? $this->heroImageOf($intro) : null) ?? $beach->mainPhoto,
             '/beaches/'.$beach->slug,
         );
 

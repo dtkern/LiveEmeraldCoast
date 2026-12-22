@@ -14,6 +14,11 @@ final class BeachRepository
         return Beach::query()->where('slug', $slug)->where('is_visible', true)->first();
     }
 
+    public function find(int $id): ?Beach
+    {
+        return Beach::query()->find($id);
+    }
+
     public function findBySlug(string $slug): ?Beach
     {
         return Beach::query()->where('slug', $slug)->first();

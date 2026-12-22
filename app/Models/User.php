@@ -34,6 +34,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $email_verified_at
  * @property Carbon|null $created_at
  * @property-read Collection<int, Event> $submittedEvents
+ * @property-read Collection<int, GalleryPhoto> $galleryPhotos
  */
 #[Fillable(['name', 'email', 'password', 'is_owner', 'is_trusted'])]
 #[Hidden(['password', 'remember_token'])]
@@ -62,6 +63,16 @@ final class User extends Authenticatable implements FilamentUser, MustVerifyEmai
     public function submittedEvents(): HasMany
     {
         return $this->hasMany(Event::class, 'submitted_by_id');
+    }
+
+    /**
+     * The photos this member shared.
+     *
+     * @return HasMany<GalleryPhoto, $this>
+     */
+    public function galleryPhotos(): HasMany
+    {
+        return $this->hasMany(GalleryPhoto::class);
     }
 
     protected function casts(): array
