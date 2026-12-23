@@ -62,6 +62,8 @@ final class BeachResource extends Resource
                 TextInput::make('latitude')->numeric()->required()->helperText('Beach center, e.g. 30.3825'),
                 TextInput::make('longitude')->numeric()->required()->helperText('Beach center, e.g. -86.4234'),
                 Toggle::make('is_visible')->label('Shown on the site')->default(true),
+                TextInput::make('wikidata')->label('Wikidata id')->maxLength(20)->placeholder('Q1018553')
+                    ->helperText('Its picture on Wikidata becomes the page picture while there is no photo of its own.'),
             ]),
             Section::make('Access points')->columns(2)->schema([
                 TextInput::make('assign_radius_miles')->label('Radius (miles)')->numeric()->required()->default(1)

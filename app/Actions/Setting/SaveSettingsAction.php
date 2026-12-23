@@ -72,7 +72,7 @@ final class SaveSettingsAction
         foreach ($values as $key => $value) {
             $field = str_replace('.', '__', $key);
             $data[$field] = $value === '' ? null : $value;
-            $rules[$field] = self::RULES[$key] ?? [];
+            $rules[$field] = self::rulesFor($key);
         }
 
         $validator = Validator::make($data, $rules);
@@ -142,9 +142,21 @@ final class SaveSettingsAction
         }
     }
 
+    /**
+     * @return list<string>
+     */
+    private static function rulesFor(string $key): array
+    {
+        if (str_starts_with($key, 'pictures.category.')) {
+            return ['nullable', 'integer', 'exists:media,id'];
+        }
+
+        return self::RULES[$key] ?? [];
+    }
+
     private function cast(string $key, mixed $value): mixed
     {
-        $rules = self::RULES[$key] ?? [];
+        $rules = self::rulesFor($key);
 
         return match (true) {
             $value === null => null,

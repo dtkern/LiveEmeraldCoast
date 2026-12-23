@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\County;
+use Carbon\CarbonImmutable;
 use Database\Factories\TownFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -24,10 +25,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $longitude
  * @property bool $is_visible
  * @property int|null $main_media_id
+ * @property string|null $wikidata
+ * @property CarbonImmutable|null $wikimedia_checked_at
  * @property-read Collection<int, Area> $areas
  * @property-read Media|null $mainPhoto
  */
-#[Fillable(['slug', 'name', 'county', 'latitude', 'longitude', 'is_visible', 'main_media_id'])]
+#[Fillable(['slug', 'name', 'county', 'latitude', 'longitude', 'is_visible', 'main_media_id', 'wikidata', 'wikimedia_checked_at'])]
 final class Town extends Model
 {
     /** @use HasFactory<TownFactory> */
@@ -61,6 +64,7 @@ final class Town extends Model
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'is_visible' => 'boolean',
+            'wikimedia_checked_at' => 'immutable_datetime',
         ];
     }
 }

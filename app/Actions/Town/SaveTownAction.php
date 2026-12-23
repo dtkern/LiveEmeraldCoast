@@ -20,6 +20,8 @@ use Illuminate\Validation\Rule;
  */
 final class SaveTownAction
 {
+    public const string WIKIDATA_MESSAGE = 'Enter a Wikidata id like Q1018553.';
+
     public function __construct(private readonly TownRepository $towns) {}
 
     /**
@@ -37,9 +39,10 @@ final class SaveTownAction
             'latitude' => [$required, 'numeric', 'between:-90,90'],
             'longitude' => [$required, 'numeric', 'between:-180,180'],
             'is_visible' => ['sometimes', 'boolean'],
+            'wikidata' => ['sometimes', 'nullable', 'string', 'max:20', 'regex:/^Q[1-9]\d*$/'],
             'area_ids' => ['sometimes', 'array'],
             'area_ids.*' => ['integer', Rule::exists('areas', 'id')],
-        ], ['slug.regex' => Slug::MESSAGE])->validate();
+        ], ['slug.regex' => Slug::MESSAGE, 'wikidata.regex' => self::WIKIDATA_MESSAGE])->validate();
 
         $saved = DB::transaction(function () use ($town, $validated): Town {
             $attributes = Arr::except($validated, ['area_ids']);

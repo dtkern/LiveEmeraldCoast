@@ -1,13 +1,14 @@
 {{-- A place page: name and "{kind} in {town}"; a place to stay's booking buttons (switched-on programs, with the affiliate note); cuisines, address and directions, phone, website and hours; a map; the description; reporting; the credit. --}}
 <x-site::app :title="$place->name" :seo="$seo">
     <x-slot:hero>
-        @if ($place->mainPhoto)
-            <div class="bg-navy pt-16">
-                <x-site.picture :media="$place->mainPhoto" :eager="true" class="mx-auto max-h-[28rem] w-full max-w-7xl object-cover" />
-            </div>
+        @if ($picture)
+            <figure class="bg-navy pt-16">
+                <x-site.resolved-picture :picture="$picture" :eager="true" class="mx-auto max-h-[28rem] w-full max-w-7xl object-cover" />
+                <figcaption class="mx-auto max-w-7xl px-4 pt-2 text-right text-xs text-white/80 md:px-6"><x-site.credit-line :picture="$picture" class="inline" /></figcaption>
+            </figure>
         @endif
-        <section class="relative isolate overflow-hidden {{ $place->mainPhoto ? 'bg-navy pt-8' : 'bg-gradient-to-b from-foam via-teal to-deeper pt-24' }} pb-20 text-white">
-            @unless ($place->mainPhoto)
+        <section class="relative isolate overflow-hidden {{ $picture ? 'bg-navy pt-8' : 'bg-gradient-to-b from-foam via-teal to-deeper pt-24' }} pb-20 text-white">
+            @unless ($picture)
                 <div class="absolute inset-0 -z-10 bg-gradient-to-t from-navy/60 via-navy/10 to-transparent" aria-hidden="true"></div>
             @endunless
             <div class="mx-auto w-full max-w-7xl px-4 md:px-6">

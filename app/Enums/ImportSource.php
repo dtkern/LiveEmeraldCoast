@@ -29,6 +29,7 @@ enum ImportSource: string
     case EventsUwf = 'events_uwf';
     case OsmPlaces = 'osm_places';
     case Viator = 'viator';
+    case WikimediaPictures = 'wikimedia_pictures';
 
     public function label(): string
     {

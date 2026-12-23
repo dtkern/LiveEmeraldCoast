@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Filament\Admin\Pages;
 
 use App\Actions\Setting\SaveSettingsAction;
+use App\Enums\ActivityCategory;
 use App\Enums\AffiliateProgram;
+use App\Enums\PlaceCategory;
 use App\Filament\Forms\MediaPicker;
 use App\Services\Settings\Settings;
 use App\Support\ValidationErrors;
@@ -69,6 +71,12 @@ final class SiteSettings extends Page
             $affiliates[] = Toggle::make("{$program->settingKey()}.on")->label("Show {$program->label()} links");
         }
 
+        $pictures = [];
+
+        foreach ([...PlaceCategory::cases(), ...ActivityCategory::cases()] as $category) {
+            $pictures[] = MediaPicker::make("pictures.category.{$category->value}")->label($category->label());
+        }
+
         return $schema->statePath('data')->components([
             Section::make('Site')->columns(2)->schema([
                 TextInput::make('site.name')->label('Site name')->required()->maxLength(80),
@@ -88,6 +96,9 @@ final class SiteSettings extends Page
             Section::make('Affiliate programs')->columns(2)
                 ->description('Booking buttons on places to stay (Booking.com, Expedia) and a tours link on things to do (GetYourGuide). Each stays hidden until it is switched on.')
                 ->schema($affiliates),
+            Section::make('Category pictures')->columns(3)
+                ->description('Shown on a place or activity with no picture of its own: one for each kind of place and each kind of activity.')
+                ->schema($pictures),
         ]);
     }
 

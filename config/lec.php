@@ -58,6 +58,14 @@ return [
             'expedia' => ['pattern' => null, 'on' => false],
             'getyourguide' => ['pattern' => null, 'on' => false],
         ],
+        /** The stock picture (media id) per place category and per activity category. */
+        'pictures' => [
+            'category' => [
+                'eat' => null, 'stay' => null, 'do' => null,
+                'fishing' => null, 'dolphins' => null, 'snorkeling' => null, 'paddling' => null, 'water_sports' => null,
+                'cruises' => null, 'food_drink' => null, 'outdoors' => null, 'tours' => null,
+            ],
+        ],
     ],
 
 ];

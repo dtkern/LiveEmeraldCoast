@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Site;
 
 use App\Repositories\ActivityRepository;
+use App\Services\Pictures\PictureResolver;
 use App\Services\Seo\SeoMetaBuilder;
 use App\Support\SafeLink;
 use Illuminate\Contracts\View\View;
@@ -21,6 +22,7 @@ final readonly class ActivityPageController
     public function __construct(
         private ActivityRepository $activities,
         private SeoMetaBuilder $seo,
+        private PictureResolver $pictures,
     ) {}
 
     public function __invoke(string $slug): View
@@ -34,7 +36,7 @@ final readonly class ActivityPageController
 
         return view('site.activities.show', [
             'activity' => $activity,
-            'image' => SafeLink::web($activity->image_url),
+            'picture' => $this->pictures->for($activity),
             'bookingUrl' => SafeLink::web($activity->booking_url),
             'paragraphs' => $summary === '' ? [] : preg_split('/\R[ \t]*\R\s*/u', $summary),
             'more' => $this->activities->moreInTown($activity, self::MORE_LIMIT),

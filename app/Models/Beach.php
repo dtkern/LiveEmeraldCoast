@@ -42,6 +42,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read Town $town
  * @property-read Beach|null $mergedInto
  * @property int|null $main_media_id
+ * @property string|null $wikidata
+ * @property CarbonImmutable|null $wikimedia_checked_at
  * @property-read WaterQualitySite|null $waterQualitySite
  * @property-read Media|null $mainPhoto
  */
@@ -49,7 +51,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'slug', 'name', 'town_id', 'county', 'latitude', 'longitude', 'is_visible', 'merged_into_id',
     'assign_radius_miles', 'assign_keywords',
     'nws_office', 'nws_grid_x', 'nws_grid_y', 'nws_zone', 'nws_station', 'nws_linked_at',
-    'tide_station', 'water_temp_station', 'uv_zip', 'water_quality_site_id', 'main_media_id',
+    'tide_station', 'water_temp_station', 'uv_zip', 'water_quality_site_id', 'main_media_id', 'wikidata', 'wikimedia_checked_at',
 ])]
 final class Beach extends Model
 {
@@ -135,6 +137,7 @@ final class Beach extends Model
             'nws_grid_x' => 'integer',
             'nws_grid_y' => 'integer',
             'nws_linked_at' => 'immutable_datetime',
+            'wikimedia_checked_at' => 'immutable_datetime',
         ];
     }
 }

@@ -22,6 +22,7 @@ use App\Services\Content\LiveSections\ThingsToDoNearbySection;
 use App\Services\Content\LiveSections\TownsInAreaSection;
 use App\Services\Events\EventSync;
 use App\Services\Location\CurrentTown;
+use App\Services\Pictures\PictureResolver;
 use App\Services\Seo\Sitemap\ActivitySitemapSource;
 use App\Services\Seo\Sitemap\AreaSitemapSource;
 use App\Services\Seo\Sitemap\BeachSitemapSource;
@@ -52,6 +53,7 @@ use App\Services\Sources\Nws\NwsWeatherImporter;
 use App\Services\Sources\Nws\SurfZoneImporter;
 use App\Services\Sources\Osm\OverpassPlacesImporter;
 use App\Services\Sources\Viator\ViatorImporter;
+use App\Services\Sources\Wikimedia\WikimediaPicturesImporter;
 use Filament\Actions\Action;
 use Filament\Support\Facades\FilamentTimezone;
 use Filament\Tables\Table;
@@ -66,6 +68,7 @@ final class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(Settings::class);
         $this->app->scoped(CurrentTown::class);
+        $this->app->scoped(PictureResolver::class);
         $this->app->bind(ConditionsProvider::class, BeachConditionsProvider::class);
         $this->app->singleton(LiveSectionRegistry::class);
         $this->app->singleton(AutomaticSections::class);
@@ -97,6 +100,7 @@ final class AppServiceProvider extends ServiceProvider
             TicketmasterImporter::class,
             OverpassPlacesImporter::class,
             ViatorImporter::class,
+            WikimediaPicturesImporter::class,
             ...$this->registerFeedImporters(),
         ], ImporterRegistry::TAG);
         $this->app->singleton(ImporterRegistry::class);

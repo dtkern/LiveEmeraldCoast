@@ -146,6 +146,13 @@ return [
         'stale_after_minutes' => 2880,
         'enabled' => true,
     ],
+    'wikimedia_pictures' => [
+        'label' => 'Pictures (Wikimedia Commons)',
+        'credit' => 'Wikimedia Commons',
+        'schedule' => '0 5 * * *',
+        'stale_after_minutes' => 2880,
+        'enabled' => true,
+    ],
     'viator' => [
         'label' => 'Things to do (Viator)',
         'credit' => 'Viator',

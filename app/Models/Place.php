@@ -52,6 +52,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $og_title
  * @property string|null $og_description
  * @property int|null $og_image_media_id
+ * @property CarbonImmutable|null $wikimedia_checked_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Town $town
@@ -62,7 +63,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'kind', 'category', 'name', 'slug', 'osm_type', 'osm_id',
     'cuisine', 'brand', 'address', 'phone', 'website', 'opening_hours', 'wikidata', 'google_place_id', 'description',
     'town_id', 'latitude', 'longitude', 'main_media_id', 'claimed_by_id',
-    'is_visible', 'missing_since', 'hidden_by_reports_at', 'locked_fields',
+    'is_visible', 'missing_since', 'hidden_by_reports_at', 'locked_fields', 'wikimedia_checked_at',
     'seo_title', 'seo_description', 'canonical_url', 'noindex', 'og_title', 'og_description', 'og_image_media_id',
 ])]
 final class Place extends Model implements HasSeoFields
@@ -130,6 +131,7 @@ final class Place extends Model implements HasSeoFields
             'is_visible' => 'boolean',
             'missing_since' => 'immutable_datetime',
             'hidden_by_reports_at' => 'immutable_datetime',
+            'wikimedia_checked_at' => 'immutable_datetime',
             'locked_fields' => 'array',
             'noindex' => 'boolean',
             'created_at' => 'immutable_datetime',

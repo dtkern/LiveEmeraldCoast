@@ -18,7 +18,7 @@
         @else
             {{ $media->credit }}
         @endif
-        @if ($media->license)
+        @if ($media->license && ! str_contains($media->credit, $media->license))
             · {{ $media->license }}
         @endif
     </small>

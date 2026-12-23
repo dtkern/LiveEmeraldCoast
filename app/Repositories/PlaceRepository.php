@@ -8,6 +8,7 @@ use App\Enums\PlaceCategory;
 use App\Enums\PlaceKind;
 use App\Models\Place;
 use App\Models\Town;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -201,5 +202,25 @@ final class PlaceRepository
         $place->fill($attributes)->save();
 
         return $place;
+    }
+
+    /**
+     * Places on file whose picture the owner has not locked, with a Wikidata id and no picture, never looked up or last
+     * looked up before $checkedBefore, least recently looked up first.
+     *
+     * @return Collection<int, Place>
+     */
+    public function needingWikimediaPicture(CarbonInterface $checkedBefore, int $limit): Collection
+    {
+        return Place::query()
+            ->whereNotNull('wikidata')
+            ->whereNull('main_media_id')
+            ->whereNull('missing_since')
+            ->where(fn (Builder $query) => $query->whereNull('locked_fields')->orWhereJsonDoesntContain('locked_fields', 'main_media_id'))
+            ->where(fn (Builder $query) => $query->whereNull('wikimedia_checked_at')->orWhere('wikimedia_checked_at', '<', $checkedBefore))
+            ->orderBy('wikimedia_checked_at')
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
     }
 }

@@ -6,6 +6,8 @@ namespace App\Repositories;
 
 use App\Models\Area;
 use App\Models\Town;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -109,5 +111,23 @@ final class TownRepository
     {
         $town->areas()->sync($areaIds);
         $town->unsetRelation('areas');
+    }
+
+    /**
+     * Towns with a Wikidata id and no picture, never looked up or last
+     * looked up before $checkedBefore, least recently looked up first.
+     *
+     * @return Collection<int, Town>
+     */
+    public function needingWikimediaPicture(CarbonInterface $checkedBefore, int $limit): Collection
+    {
+        return Town::query()
+            ->whereNotNull('wikidata')
+            ->whereNull('main_media_id')
+            ->where(fn (Builder $query) => $query->whereNull('wikimedia_checked_at')->orWhere('wikimedia_checked_at', '<', $checkedBefore))
+            ->orderBy('wikimedia_checked_at')
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
     }
 }
