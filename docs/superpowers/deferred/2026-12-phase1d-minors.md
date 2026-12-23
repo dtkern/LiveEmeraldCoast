@@ -41,5 +41,5 @@ The review's four Important findings were fixed before merge:
 
 ## For the owner to decide
 
-- **The business's photo replaces yours.** A place has one picture slot. A managing business's upload replaces the main photo, including one you picked, and you can put yours back from the place page. The reviewer would rather keep your picture unless you choose otherwise.
+- **The business's photo replaces yours.** Decided 2026-12-22: it does. A managing business's upload becomes the main photo, and you can put yours back from the place page.
 - **Activities without a key on a local machine.** On a local machine, activities are listed even without a Viator key, so seeded ones show. A staging copy run with `APP_ENV=local` would also list them.
