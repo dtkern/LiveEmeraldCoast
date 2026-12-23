@@ -30,6 +30,7 @@ function drawMap(element) {
     const list = document.getElementById(element.dataset.list);
     const items = list ? Array.from(list.querySelectorAll('[data-marker][data-lat][data-lng]')) : [];
     const points = [];
+    const markers = [];
 
     items.forEach((item) => {
         const point = [Number(item.dataset.lat), Number(item.dataset.lng)];
@@ -39,7 +40,7 @@ function drawMap(element) {
         }
 
         const marker = L.marker(point, {
-            icon: L.divIcon({ className: 'lec-marker', iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -10] }),
+            icon: L.divIcon({ className: 'lec-marker', iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -11] }),
             title: item.dataset.title || '',
             alt: item.dataset.title || '',
             keyboard: true,
@@ -55,11 +56,73 @@ function drawMap(element) {
         }
 
         points.push(point);
+        markers.push(marker);
     });
+
+    map.on('zoomend viewreset', () => spread(map, markers));
 
     if (points.length >= 2) {
         map.fitBounds(L.latLngBounds(points), { padding: [32, 32], maxZoom: 17 });
     } else {
         map.setView(points[0] ?? center, zoom);
     }
+
+    spread(map, markers);
+}
+
+/** Markers are 24 px (WCAG 2.5.8); their centers keep at least this far apart. */
+const MARKER_GAP = 25;
+
+/**
+ * Nudges markers that would overlap at this zoom apart (by their margins,
+ * so each stays one marker, near its point and keyboard reachable): a few
+ * passes push every overlapping pair apart along the axis they are already
+ * furthest apart on; markers on the same point fan out by their order.
+ */
+function spread(map, markers) {
+    const shown = markers.filter((marker) => marker.getElement());
+    const at = shown.map((marker) => map.latLngToLayerPoint(marker.getLatLng()));
+    const offset = shown.map(() => ({ x: 0, y: 0 }));
+
+    for (let pass = 0; pass < 200; pass++) {
+        let moved = false;
+
+        for (let i = 0; i < shown.length; i++) {
+            for (let j = i + 1; j < shown.length; j++) {
+                let dx = at[j].x + offset[j].x - (at[i].x + offset[i].x);
+                let dy = at[j].y + offset[j].y - (at[i].y + offset[i].y);
+
+                if (Math.abs(dx) >= MARKER_GAP || Math.abs(dy) >= MARKER_GAP) {
+                    continue;
+                }
+
+                if (dx === 0 && dy === 0) {
+                    dx = Math.cos(j);
+                    dy = Math.sin(j);
+                }
+
+                if (Math.abs(dx) >= Math.abs(dy)) {
+                    const push = (MARKER_GAP - Math.abs(dx)) / 2 * Math.sign(dx);
+                    offset[i].x -= push;
+                    offset[j].x += push;
+                } else {
+                    const push = (MARKER_GAP - Math.abs(dy)) / 2 * Math.sign(dy);
+                    offset[i].y -= push;
+                    offset[j].y += push;
+                }
+
+                moved = true;
+            }
+        }
+
+        if (!moved) {
+            break;
+        }
+    }
+
+    shown.forEach((marker, index) => {
+        const icon = marker.getElement();
+        icon.style.marginLeft = `${Math.round(offset[index].x) - 12}px`;
+        icon.style.marginTop = `${Math.round(offset[index].y) - 12}px`;
+    });
 }

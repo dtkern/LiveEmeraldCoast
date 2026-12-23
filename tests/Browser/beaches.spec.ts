@@ -50,3 +50,34 @@ test('"Beaches" is in the menu on desktop and in the tabs on mobile', async ({ p
     await Promise.all([page.waitForURL('**/beaches'), nav.getByRole('link', { name: 'Beaches' }).click()]);
     await expect(page.getByRole('heading', { level: 1, name: 'Beaches' })).toBeVisible();
 });
+
+test('map markers are at least 24 px', async ({ page }) => {
+    await page.goto('/beaches/navarre-beach');
+    const markers = page.locator('.lec-marker');
+    await expect(markers.first()).toBeVisible();
+
+    for (const marker of await markers.all()) {
+        const box = await marker.boundingBox();
+        expect(box?.width ?? 0).toBeGreaterThanOrEqual(24);
+        expect(box?.height ?? 0).toBeGreaterThanOrEqual(24);
+    }
+});
+
+test('map markers never overlap, so each keeps its 24 px target', async ({ page }) => {
+    for (const path of ['/', '/beaches', '/beaches/navarre-beach']) {
+        await page.goto(path);
+        const markers = page.locator('.lec-marker');
+        await expect(markers.first()).toBeVisible();
+        await page.waitForTimeout(400);
+
+        const boxes = (await Promise.all((await markers.all()).map((marker) => marker.boundingBox()))).filter((box) => box !== null);
+        for (let i = 0; i < boxes.length; i++) {
+            for (let j = i + 1; j < boxes.length; j++) {
+                const a = boxes[i];
+                const b = boxes[j];
+                const overlap = a.x < b.x + b.width - 0.5 && b.x < a.x + a.width - 0.5 && a.y < b.y + b.height - 0.5 && b.y < a.y + a.height - 0.5;
+                expect(overlap, `${path}: markers ${i} and ${j} overlap`).toBe(false);
+            }
+        }
+    }
+});

@@ -1,5 +1,12 @@
 @props(['media', 'sizes' => '100vw', 'eager' => false, 'credit' => true])
-{{-- A library picture with its srcset, and its credit line when it needs one (Media::requiresCredit()), unless `credit` is false because the caller shows it. --}}
+{{-- A library picture with its srcset, and its credit line when it needs one (Media::requiresCredit()), unless `credit` is false because the caller shows it. The first eager picture of a page (its hero) is also preloaded from the head (the layout's `preload` stack). --}}
+@if ($eager)
+    @once
+        @push('preload')
+            <link rel="preload" as="image" href="{{ $media->url(960) }}" imagesrcset="{{ $media->srcset() }}" imagesizes="{{ $sizes }}" fetchpriority="high">
+        @endpush
+    @endonce
+@endif
 <img
     src="{{ $media->url(960) }}"
     srcset="{{ $media->srcset() }}"
