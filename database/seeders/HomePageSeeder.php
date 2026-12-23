@@ -10,7 +10,8 @@ use App\Repositories\PageRepository;
 use Illuminate\Database\Seeder;
 
 /**
- * A published home page with a hero and the towns of the visitor's area,
+ * A published home page with a hero, this weekend's events, beaches and
+ * things to do nearby, and the towns of the visitor's area,
  * when there is no home page yet (never touches an existing one).
  */
 final class HomePageSeeder extends Seeder
@@ -31,6 +32,7 @@ final class HomePageSeeder extends Seeder
                 ]],
                 ['type' => 'events_in_area', 'variant' => 'cards', 'data' => ['heading' => 'This weekend', 'window' => 'weekend', 'limit' => null]],
                 ['type' => 'beaches_nearby', 'variant' => 'cards', 'data' => ['limit' => null]],
+                ['type' => 'things_to_do_nearby', 'variant' => 'cards', 'data' => ['limit' => null]],
                 ['type' => 'towns_in_area', 'variant' => 'list', 'data' => ['area_id' => null]],
             ],
         ]);

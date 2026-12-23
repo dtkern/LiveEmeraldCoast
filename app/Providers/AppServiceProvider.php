@@ -17,6 +17,8 @@ use App\Services\Content\LiveSections\BeachConditionsSection;
 use App\Services\Content\LiveSections\BeachesNearbySection;
 use App\Services\Content\LiveSections\EventsInAreaSection;
 use App\Services\Content\LiveSections\PhotoGallerySection;
+use App\Services\Content\LiveSections\PlacesToEatNearbySection;
+use App\Services\Content\LiveSections\ThingsToDoNearbySection;
 use App\Services\Content\LiveSections\TownsInAreaSection;
 use App\Services\Events\EventSync;
 use App\Services\Location\CurrentTown;
@@ -156,19 +158,26 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(BeachesNearbySection::class));
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(EventsInAreaSection::class));
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(PhotoGallerySection::class));
+        $this->app->make(LiveSectionRegistry::class)->register($this->app->make(ThingsToDoNearbySection::class));
+        $this->app->make(LiveSectionRegistry::class)->register($this->app->make(PlacesToEatNearbySection::class));
 
         $automatic = $this->app->make(AutomaticSections::class);
         $automatic->appendForTown('beach_conditions', 'compact', [], 20);
         $automatic->appendForTown('events_in_area', 'cards', ['window' => EventsInAreaSection::WEEKEND], 25);
         $automatic->appendForTown('beaches_nearby', 'cards', [], 30);
+        $automatic->appendForTown('things_to_do_nearby', 'cards', [], 35);
+        $automatic->appendForTown('places_to_eat_nearby', 'cards', [], 40);
         $automatic->appendForTown('photo_gallery', 'grid', [], 60);
         $automatic->appendForArea('events_in_area', 'list', ['window' => EventsInAreaSection::UPCOMING], 20);
         $automatic->appendForArea('beaches_nearby', 'list', [], 30);
+        $automatic->appendForArea('things_to_do_nearby', 'cards', [], 30);
         $automatic->appendForBeach('beach_conditions', 'panel', [], 10);
         $automatic->appendForBeach('beach_access_map', 'map', [], 20);
         $automatic->appendForBeach('beaches_nearby', 'cards', [], 40);
         $automatic->appendForBeach('events_in_area', 'list', ['window' => EventsInAreaSection::UPCOMING, 'limit' => 4], 45);
+        $automatic->appendForBeach('things_to_do_nearby', 'cards', [], 50);
         $automatic->appendForBeach('towns_in_area', 'chips', [], 50);
+        $automatic->appendForBeach('places_to_eat_nearby', 'cards', [], 55);
         $automatic->appendForBeach('photo_gallery', 'grid', [], 60);
     }
 }

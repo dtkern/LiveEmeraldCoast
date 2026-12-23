@@ -41,7 +41,8 @@ final class PlaceRepository
     }
 
     /**
-     * Listed places of the category within the distance, nearest first.
+     * Listed places of the category within the distance, nearest first,
+     * with their town and `distance_meters`.
      *
      * @return Collection<int, Place>
      */
@@ -51,8 +52,11 @@ final class PlaceRepository
 
         return $this->listed()
             ->where('category', $category)
+            ->select('places.*')
+            ->selectRaw("{$distance} AS distance_meters", [$longitude, $latitude])
+            ->with('town')
             ->whereRaw("{$distance} <= ?", [$longitude, $latitude, $miles * self::METERS_PER_MILE])
-            ->orderByRaw($distance, [$longitude, $latitude])
+            ->orderBy('distance_meters')
             ->orderBy('id')
             ->limit($limit)
             ->get();
@@ -119,6 +123,17 @@ final class PlaceRepository
         }
 
         return $ordered;
+    }
+
+    /**
+     * Listed places of the category in these towns, by name, with their town.
+     *
+     * @param  list<int>  $townIds
+     * @return Collection<int, Place>
+     */
+    public function listedInTowns(PlaceCategory $category, array $townIds, int $limit): Collection
+    {
+        return $this->listedOf($category, $townIds)->with('town')->orderBy('name')->orderBy('id')->limit($limit)->get();
     }
 
     /**
