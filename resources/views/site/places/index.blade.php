@@ -19,6 +19,8 @@
         </section>
     </x-slot:hero>
 
+    @include('site.partials.status')
+
     <nav class="mx-auto mt-6 max-w-7xl px-4 md:px-6" aria-label="Areas">
         <ul class="flex flex-wrap gap-2">
             <li>

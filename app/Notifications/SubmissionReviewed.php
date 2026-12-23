@@ -10,8 +10,9 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * The owner's decision on something a member shared (an event, a photo),
- * by mail: live with a link to it, or not approved with the editor's note.
+ * The owner's decision on something a member shared (an event, a photo)
+ * or asked for (a claim on a place), by mail: live with a link to it, or
+ * not approved with the editor's note.
  */
 final class SubmissionReviewed extends Notification implements ShouldQueue
 {
@@ -35,6 +36,10 @@ final class SubmissionReviewed extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
+        if ($this->kind === 'claim') {
+            return $this->claimMail();
+        }
+
         if ($this->approved) {
             $mail = (new MailMessage)
                 ->subject("Your {$this->kind} is live: {$this->title}")
@@ -52,5 +57,26 @@ final class SubmissionReviewed extends Notification implements ShouldQueue
         }
 
         return $mail->line('You can change it in your account and send it again.');
+    }
+
+    private function claimMail(): MailMessage
+    {
+        if ($this->approved) {
+            $mail = (new MailMessage)
+                ->subject("You now manage {$this->title}")
+                ->line("You can now change {$this->title}'s hours, phone, website, description and photo on LiveEmeraldCoast.");
+
+            return $this->url === null ? $mail : $mail->action('Open my places', $this->url);
+        }
+
+        $mail = (new MailMessage)
+            ->subject("Your claim wasn't approved: {$this->title}")
+            ->line("Thanks for asking to manage {$this->title}. The editor didn't approve it this time.");
+
+        if ($this->note !== null) {
+            $mail->line("Note from the editor: {$this->note}");
+        }
+
+        return $mail->line('You can ask again from the page with a business phone or email we can check.');
     }
 }

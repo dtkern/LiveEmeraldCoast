@@ -10,9 +10,11 @@ use App\Enums\PlaceKind;
 use Carbon\CarbonImmutable;
 use Database\Factories\PlaceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * A place to eat, to stay or to visit (spec 6.2): imported from
@@ -58,6 +60,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property-read Town $town
  * @property-read Media|null $mainPhoto
  * @property-read User|null $claimedBy
+ * @property-read Collection<int, PlaceReport> $reports
+ * @property-read Collection<int, PlaceClaim> $claims
  */
 #[Fillable([
     'kind', 'category', 'name', 'slug', 'osm_type', 'osm_id',
@@ -88,6 +92,22 @@ final class Place extends Model implements HasSeoFields
     public function osmUrl(): ?string
     {
         return $this->osm_id === null ? null : "https://www.openstreetmap.org/{$this->osm_type}/{$this->osm_id}";
+    }
+
+    /**
+     * @return HasMany<PlaceReport, $this>
+     */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(PlaceReport::class);
+    }
+
+    /**
+     * @return HasMany<PlaceClaim, $this>
+     */
+    public function claims(): HasMany
+    {
+        return $this->hasMany(PlaceClaim::class);
     }
 
     /**

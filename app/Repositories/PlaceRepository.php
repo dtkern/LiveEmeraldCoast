@@ -223,4 +223,14 @@ final class PlaceRepository
             ->limit($limit)
             ->get();
     }
+
+    /**
+     * The places a member manages; null (nobody signed in) matches none.
+     *
+     * @return Builder<Place>
+     */
+    public function claimedByQuery(?int $memberId): Builder
+    {
+        return Place::query()->with('town')->where('claimed_by_id', $memberId ?? 0)->whereNotNull('claimed_by_id');
+    }
 }

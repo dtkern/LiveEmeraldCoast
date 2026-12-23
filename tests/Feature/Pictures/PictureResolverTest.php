@@ -152,3 +152,12 @@ it('lets the owner pick a stock picture per category and refuses a missing one',
         ->and(app(PictureResolver::class)->for(resolverPlace(['name' => 'Harbor Hotel', 'kind' => PlaceKind::Hotel, 'category' => 'stay']))->media->is($stay))->toBeTrue()
         ->and(fn () => app(SaveSettingsAction::class)->execute(['pictures.category.eat' => 999999]))->toThrow(ValidationException::class);
 });
+
+it('takes the claimant\'s photo of a place, credited to them', function (): void {
+    stockPicture('eat');
+    $member = Media::factory()->create(['source' => MediaSource::Member, 'credit' => 'Pat Harbor']);
+
+    $picture = app(PictureResolver::class)->for(resolverPlace(['main_media_id' => $member->id, 'claimed_by_id' => User::factory()->create()->id]));
+
+    expect($picture->media->is($member))->toBeTrue()->and($picture->credit)->toBe('Pat Harbor');
+});
