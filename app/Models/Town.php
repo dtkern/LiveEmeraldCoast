@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
@@ -22,9 +23,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $latitude
  * @property string $longitude
  * @property bool $is_visible
+ * @property int|null $main_media_id
  * @property-read Collection<int, Area> $areas
+ * @property-read Media|null $mainPhoto
  */
-#[Fillable(['slug', 'name', 'county', 'latitude', 'longitude', 'is_visible'])]
+#[Fillable(['slug', 'name', 'county', 'latitude', 'longitude', 'is_visible', 'main_media_id'])]
 final class Town extends Model
 {
     /** @use HasFactory<TownFactory> */
@@ -36,6 +39,16 @@ final class Town extends Model
     public function areas(): BelongsToMany
     {
         return $this->belongsToMany(Area::class)->orderBy('areas.position');
+    }
+
+    /**
+     * The photo at the top of the town's page, picked by the owner from the gallery.
+     *
+     * @return BelongsTo<Media, $this>
+     */
+    public function mainPhoto(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'main_media_id');
     }
 
     /**

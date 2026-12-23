@@ -29,6 +29,7 @@ final class HomePageSeeder extends Seeder
                     'headline' => "What's on near you this weekend",
                     'subheadline' => 'Panama City → Pensacola · updated every hour',
                 ]],
+                ['type' => 'events_in_area', 'variant' => 'cards', 'data' => ['heading' => 'This weekend', 'window' => 'weekend', 'limit' => null]],
                 ['type' => 'beaches_nearby', 'variant' => 'cards', 'data' => ['limit' => null]],
                 ['type' => 'towns_in_area', 'variant' => 'list', 'data' => ['area_id' => null]],
             ],

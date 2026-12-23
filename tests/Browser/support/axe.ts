@@ -34,3 +34,10 @@ export const OWNER = { email: 'owner@e2e.test', password: 'e2e-password-123' };
  * The owner's signed-in session, saved by auth.setup.ts.
  */
 export const OWNER_SESSION = 'tests/Browser/.auth/owner.json';
+
+export const MEMBER = { email: 'member@e2e.test', password: 'e2e-password-123' };
+
+/**
+ * The E2E member's signed-in session, saved by auth.setup.ts.
+ */
+export const MEMBER_SESSION = 'tests/Browser/.auth/member.json';

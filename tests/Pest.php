@@ -9,10 +9,15 @@ use App\Data\ImportResult;
 use App\Data\PageContext;
 use App\Enums\ImportSource;
 use App\Enums\RipCurrentRisk;
+use App\Models\Event;
+use App\Models\Town;
 use App\Services\Content\SectionRenderer;
+use App\Services\Seo\JsonLdValidator;
 use App\Services\Sources\ImporterRegistry;
+use App\Support\EventTimes;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -99,6 +104,21 @@ function fixtureWithout(string $path, string $attribute, string $value): string
 }
 
 /**
+ * A recorded JSON response without the item of the list at the dotted path
+ * (`_embedded.events`) whose `id` is the given one.
+ */
+function fixtureWithoutPath(string $path, string $jsonPath, string $id): string
+{
+    /** @var array<string, mixed> $body */
+    $body = json_decode(fixtureBody($path), true, flags: JSON_THROW_ON_ERROR);
+    /** @var list<array<string, mixed>> $items */
+    $items = data_get($body, $jsonPath, []);
+    data_set($body, $jsonPath, array_values(array_filter($items, fn (array $item): bool => (string) ($item['id'] ?? '') !== $id)));
+
+    return json_encode($body, JSON_THROW_ON_ERROR);
+}
+
+/**
  * The features of a recorded ArcGIS response.
  *
  * @return list<array{attributes: array<string, mixed>, geometry?: array{x: float, y: float}|null}>
@@ -145,4 +165,48 @@ function renderLiveSection(string $type, string $variant, array $data, ?PageCont
         [['type' => $type, 'variant' => $variant, 'data' => $data]],
         $context ?? new PageContext(null, null),
     );
+}
+
+/**
+ * An unsaved event in the town on a coast date at a coast time ("19:00"),
+ * or all day ("all-day"); it ends 2 hours after a timed start.
+ */
+function eventAt(string $title, string $date, string $time, Town $town): Event
+{
+    $zone = (string) config('lec.display_timezone');
+
+    if ($time === 'all-day') {
+        return Event::factory()->make([
+            'title' => $title,
+            'town_id' => $town->id,
+            'latitude' => $town->latitude,
+            'longitude' => $town->longitude,
+            'is_all_day' => true,
+            ...EventTimes::allDay(CarbonImmutable::parse($date)),
+        ]);
+    }
+
+    $startsAt = CarbonImmutable::parse("{$date} {$time}", $zone)->utc();
+
+    return Event::factory()->make([
+        'title' => $title,
+        'town_id' => $town->id,
+        'latitude' => $town->latitude,
+        'longitude' => $town->longitude,
+        'starts_at' => $startsAt,
+        'ends_at' => $startsAt->addHours(2),
+    ]);
+}
+
+/**
+ * The page's structured data blocks, after checking they are valid.
+ *
+ * @return Collection<int, array<string, mixed>>
+ */
+function jsonLdBlocks(string $html): Collection
+{
+    expect(app(JsonLdValidator::class)->validateHtml($html))->toBe([]);
+    preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $matches);
+
+    return collect($matches[1])->map(fn (string $json): array => json_decode($json, true, flags: JSON_THROW_ON_ERROR));
 }

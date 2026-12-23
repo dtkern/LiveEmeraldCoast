@@ -8,9 +8,11 @@ use App\Contracts\HasSeoFields;
 use App\Data\PageContext;
 use App\Data\SeoImage;
 use App\Data\SeoMeta;
+use App\Enums\EventStatus;
 use App\Enums\PageKind;
 use App\Models\Area;
 use App\Models\Beach;
+use App\Models\Event;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\Post;
@@ -18,7 +20,11 @@ use App\Models\PostCategory;
 use App\Models\Town;
 use App\Repositories\MediaRepository;
 use App\Services\Settings\Settings;
+use App\Support\EventTimes;
 use App\Support\NoSeoFields;
+use App\Support\SafeLink;
+use App\Support\Weekend;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
 /**
@@ -65,7 +71,9 @@ final readonly class SeoMetaBuilder
 
     /**
      * A town page: the intro page's SEO fields when it has one (published or
-     * not), generated values otherwise; breadcrumbs Home › first area › town.
+     * not), generated values otherwise; the share image is the published
+     * intro's hero picture, else the town's main photo; breadcrumbs Home ›
+     * first area › town.
      */
     public function forTown(Town $town, ?Page $intro): SeoMeta
     {
@@ -73,7 +81,7 @@ final readonly class SeoMetaBuilder
             $intro ?? new NoSeoFields,
             "Things to do in {$town->name}, Florida",
             "Beaches, events, places to eat and things to do in {$town->name}, on Florida's Emerald Coast.",
-            $intro?->isPublished() ? $this->heroImageOf($intro) : null,
+            ($intro?->isPublished() ? $this->heroImageOf($intro) : null) ?? $town->mainPhoto,
             '/towns/'.$town->slug,
         );
 
@@ -83,6 +91,28 @@ final readonly class SeoMetaBuilder
             ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
             ...($area === null ? [] : [['name' => $area->name, 'url' => self::canonicalFor('/areas/'.$area->slug)]]),
             ['name' => $town->name, 'url' => $seo->canonical],
+        ])]);
+    }
+
+    /**
+     * "This weekend in {town}": breadcrumbs Home › town › This weekend.
+     *
+     * @param  array{0: CarbonImmutable, 1: CarbonImmutable}  $window
+     */
+    public function forTownWeekend(Town $town, array $window): SeoMeta
+    {
+        $seo = $this->build(
+            new NoSeoFields,
+            "This weekend in {$town->name}: events ".Weekend::shortLabel($window),
+            "Concerts, festivals, markets and things to do in {$town->name} and nearby towns this weekend, ".Weekend::label($window).'.',
+            null,
+            '/towns/'.$town->slug.'/this-weekend',
+        );
+
+        return $seo->withJsonLd([$this->jsonLd->breadcrumbs([
+            ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+            ['name' => $town->name, 'url' => self::canonicalFor('/towns/'.$town->slug)],
+            ['name' => 'This weekend', 'url' => $seo->canonical],
         ])]);
     }
 
@@ -115,7 +145,7 @@ final readonly class SeoMetaBuilder
             $intro ?? new NoSeoFields,
             "{$beach->name} beach conditions and access",
             "Rip current risk, water temperature, tides and every public beach access with parking and restrooms at {$beach->name} in {$beach->town->name}, Florida.",
-            $intro?->isPublished() ? $this->heroImageOf($intro) : null,
+            ($intro?->isPublished() ? $this->heroImageOf($intro) : null) ?? $beach->mainPhoto,
             '/beaches/'.$beach->slug,
         );
 
@@ -143,6 +173,76 @@ final readonly class SeoMetaBuilder
             ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
             ['name' => 'Beaches', 'url' => $seo->canonical],
         ])]);
+    }
+
+    /**
+     * An event: "{title} — {date} in {town}"; hidden from search once it has
+     * ended or when it is canceled or postponed. The share image is the
+     * owner's, else the event's picture, else the source's picture address.
+     * Event data and breadcrumbs Home › Events › event.
+     */
+    public function forEvent(Event $event): SeoMeta
+    {
+        $start = $event->starts_at->setTimezone(EventTimes::zone());
+        $town = $event->town->name;
+
+        $seo = $this->build(
+            $event,
+            "{$event->title} — {$start->format('D, M j, Y')} in {$town}",
+            self::filled($event->description) ?? "{$event->title} at ".(self::filled($event->venue_name) ?? $town)." in {$town}, Florida, on {$start->format('l, F j, Y')}.",
+            $event->image,
+            '/events/'.$event->slug,
+        );
+
+        if ($event->ends_at->isPast() || $event->status !== EventStatus::Scheduled) {
+            $seo = $seo->withRobots(self::ROBOTS_HIDDEN);
+        }
+
+        $sourceImage = SafeLink::web($event->image_url);
+
+        if ($sourceImage !== null && $event->image === null && $this->mediaRepository->find($event->og_image_media_id) === null) {
+            $seo = $seo->withOgImage(new SeoImage($sourceImage, null, null, $event->title));
+        }
+
+        return $seo->withJsonLd([
+            $this->jsonLd->event($event, $seo->canonical, $seo->ogImage?->url),
+            $this->jsonLd->breadcrumbs([
+                ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+                ['name' => 'Events', 'url' => self::canonicalFor('/events')],
+                ['name' => $event->title, 'url' => $seo->canonical],
+            ]),
+        ]);
+    }
+
+    /**
+     * The events list of one area, or of every area (null). Its canonical
+     * address is `/events`, plus the area the visitor chose in the address
+     * (`$chosen`) and the page from page 2.
+     */
+    public function forEvents(?Area $area, int $page = 1, bool $chosen = false): SeoMeta
+    {
+        $title = $area === null ? 'Events on the Emerald Coast' : "Events in {$area->name}";
+
+        $seo = $this->build(
+            new NoSeoFields,
+            $page > 1 ? "{$title} — page {$page}" : $title,
+            $area === null
+                ? "Concerts, festivals, markets and things to do on Florida's Emerald Coast, from Panama City to Pensacola, day by day."
+                : "Concerts, festivals, markets and things to do in the {$area->name} area of Florida's Emerald Coast, day by day.",
+            null,
+            '/events',
+        );
+
+        $query = array_filter([
+            'area' => $chosen ? ($area === null ? 'all' : $area->slug) : null,
+            'page' => $page > 1 ? $page : null,
+        ]);
+
+        return $seo->withCanonical($seo->canonical.($query === [] ? '' : '?'.http_build_query($query)))
+            ->withJsonLd([$this->jsonLd->breadcrumbs([
+                ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+                ['name' => 'Events', 'url' => self::canonicalFor('/events')],
+            ])]);
     }
 
     public function forAreas(): SeoMeta

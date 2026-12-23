@@ -41,13 +41,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int|null $water_quality_site_id
  * @property-read Town $town
  * @property-read Beach|null $mergedInto
+ * @property int|null $main_media_id
  * @property-read WaterQualitySite|null $waterQualitySite
+ * @property-read Media|null $mainPhoto
  */
 #[Fillable([
     'slug', 'name', 'town_id', 'county', 'latitude', 'longitude', 'is_visible', 'merged_into_id',
     'assign_radius_miles', 'assign_keywords',
     'nws_office', 'nws_grid_x', 'nws_grid_y', 'nws_zone', 'nws_station', 'nws_linked_at',
-    'tide_station', 'water_temp_station', 'uv_zip', 'water_quality_site_id',
+    'tide_station', 'water_temp_station', 'uv_zip', 'water_quality_site_id', 'main_media_id',
 ])]
 final class Beach extends Model
 {
@@ -106,6 +108,16 @@ final class Beach extends Model
     public function waterQualitySite(): BelongsTo
     {
         return $this->belongsTo(WaterQualitySite::class);
+    }
+
+    /**
+     * The photo at the top of the beach's page, picked by the owner from the gallery.
+     *
+     * @return BelongsTo<Media, $this>
+     */
+    public function mainPhoto(): BelongsTo
+    {
+        return $this->belongsTo(Media::class, 'main_media_id');
     }
 
     /**

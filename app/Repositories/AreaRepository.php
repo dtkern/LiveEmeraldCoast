@@ -27,6 +27,14 @@ final class AreaRepository
             ->get();
     }
 
+    /**
+     * The town's first area in the owner's order, with its visible towns.
+     */
+    public function firstOfTown(int $townId): ?Area
+    {
+        return $this->ordered()->first(fn (Area $area): bool => $area->towns->contains('id', $townId));
+    }
+
     public function findBySlug(string $slug): ?Area
     {
         return Area::query()->where('slug', $slug)->first();

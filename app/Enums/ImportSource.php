@@ -20,6 +20,13 @@ enum ImportSource: string
     case FdohSites = 'fdoh_sites';
     case FdepAccess = 'fdep_access';
     case WaltonAccess = 'walton_access';
+    case Ticketmaster = 'ticketmaster';
+    case EventsVisitPcb = 'events_visit_pcb';
+    case EventsSeaside = 'events_seaside';
+    case EventsMexicoBeach = 'events_mexico_beach';
+    case EventsMattieKelly = 'events_mattie_kelly';
+    case EventsPanamaCity = 'events_panama_city';
+    case EventsUwf = 'events_uwf';
 
     public function label(): string
     {

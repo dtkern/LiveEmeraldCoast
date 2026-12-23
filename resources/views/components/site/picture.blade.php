@@ -1,5 +1,5 @@
-@props(['media', 'sizes' => '100vw', 'eager' => false])
-{{-- A library picture with its srcset, and its credit line when it needs one (Media::requiresCredit()). --}}
+@props(['media', 'sizes' => '100vw', 'eager' => false, 'credit' => true])
+{{-- A library picture with its srcset, and its credit line when it needs one (Media::requiresCredit()), unless `credit` is false because the caller shows it. --}}
 <img
     src="{{ $media->url(960) }}"
     srcset="{{ $media->srcset() }}"
@@ -10,7 +10,7 @@
     @if ($eager) loading="eager" fetchpriority="high" @else loading="lazy" decoding="async" @endif
     {{ $attributes }}
 >
-@if ($media->requiresCredit())
+@if ($credit && $media->requiresCredit())
     <small class="block text-xs text-muted-text">
         Photo:
         @if ($media->credit_url)

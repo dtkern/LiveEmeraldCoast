@@ -5,12 +5,23 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Reads and writes of users.
  */
 final class UserRepository
 {
+    /**
+     * Everyone who signed up as a member: the users who are not the owner.
+     *
+     * @return Builder<User>
+     */
+    public function membersQuery(): Builder
+    {
+        return User::query()->where('is_owner', false);
+    }
+
     public function findByEmail(string $email): ?User
     {
         return User::query()->where('email', $email)->first();
