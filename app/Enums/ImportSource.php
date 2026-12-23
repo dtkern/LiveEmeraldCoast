@@ -27,6 +27,9 @@ enum ImportSource: string
     case EventsMattieKelly = 'events_mattie_kelly';
     case EventsPanamaCity = 'events_panama_city';
     case EventsUwf = 'events_uwf';
+    case OsmPlaces = 'osm_places';
+    case Viator = 'viator';
+    case WikimediaPictures = 'wikimedia_pictures';
 
     public function label(): string
     {

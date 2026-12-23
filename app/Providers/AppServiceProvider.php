@@ -18,15 +18,20 @@ use App\Services\Content\LiveSections\BeachConditionsSection;
 use App\Services\Content\LiveSections\BeachesNearbySection;
 use App\Services\Content\LiveSections\EventsInAreaSection;
 use App\Services\Content\LiveSections\PhotoGallerySection;
+use App\Services\Content\LiveSections\PlacesToEatNearbySection;
 use App\Services\Content\LiveSections\SponsoredCardSection;
+use App\Services\Content\LiveSections\ThingsToDoNearbySection;
 use App\Services\Content\LiveSections\TownsInAreaSection;
 use App\Services\Events\EventSync;
 use App\Services\Location\CurrentTown;
+use App\Services\Pictures\PictureResolver;
+use App\Services\Seo\Sitemap\ActivitySitemapSource;
 use App\Services\Seo\Sitemap\AreaSitemapSource;
 use App\Services\Seo\Sitemap\BeachSitemapSource;
 use App\Services\Seo\Sitemap\CategorySitemapSource;
 use App\Services\Seo\Sitemap\EventSitemapSource;
 use App\Services\Seo\Sitemap\PageSitemapSource;
+use App\Services\Seo\Sitemap\PlaceSitemapSource;
 use App\Services\Seo\Sitemap\PostSitemapSource;
 use App\Services\Seo\Sitemap\TownSitemapSource;
 use App\Services\Seo\SitemapBuilder;
@@ -48,12 +53,19 @@ use App\Services\Sources\Noaa\WaterTemperatureImporter;
 use App\Services\Sources\Nws\NwsAlertsImporter;
 use App\Services\Sources\Nws\NwsWeatherImporter;
 use App\Services\Sources\Nws\SurfZoneImporter;
+use App\Services\Sources\Osm\OverpassPlacesImporter;
+use App\Services\Sources\Viator\ViatorImporter;
+use App\Services\Sources\Wikimedia\WikimediaPicturesImporter;
+use App\Support\VisitorKey;
 use Filament\Actions\Action;
 use Filament\Support\Facades\FilamentTimezone;
 use Filament\Tables\Table;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 final class AppServiceProvider extends ServiceProvider
@@ -62,6 +74,7 @@ final class AppServiceProvider extends ServiceProvider
     {
         $this->app->scoped(Settings::class);
         $this->app->scoped(CurrentTown::class);
+        $this->app->scoped(PictureResolver::class);
         $this->app->bind(ConditionsProvider::class, BeachConditionsProvider::class);
         $this->app->singleton(LiveSectionRegistry::class);
         $this->app->singleton(AutomaticSections::class);
@@ -74,6 +87,8 @@ final class AppServiceProvider extends ServiceProvider
             PostSitemapSource::class,
             CategorySitemapSource::class,
             EventSitemapSource::class,
+            PlaceSitemapSource::class,
+            ActivitySitemapSource::class,
         ], SitemapBuilder::SOURCES_TAG);
         $this->app->when(SitemapBuilder::class)->needs('$sources')->giveTagged(SitemapBuilder::SOURCES_TAG);
 
@@ -89,6 +104,9 @@ final class AppServiceProvider extends ServiceProvider
             RedTideImporter::class,
             WaterQualitySiteImporter::class,
             TicketmasterImporter::class,
+            OverpassPlacesImporter::class,
+            ViatorImporter::class,
+            WikimediaPicturesImporter::class,
             ...$this->registerFeedImporters(),
         ], ImporterRegistry::TAG);
         $this->app->singleton(ImporterRegistry::class);
@@ -138,6 +156,9 @@ final class AppServiceProvider extends ServiceProvider
 
         Blade::anonymousComponentPath(resource_path('views/site/layouts'), 'site');
 
+        // "Report a problem": three posts a minute per visitor (an IPv6 visitor by its /64), in a bucket of its own.
+        RateLimiter::for('place-reports', fn (Request $request): Limit => Limit::perMinute(3)->by('place-reports|'.VisitorKey::of($request->ip())));
+
         Relation::morphMap([
             'town' => Town::class,
             'area' => Area::class,
@@ -150,21 +171,28 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(BeachesNearbySection::class));
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(EventsInAreaSection::class));
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(PhotoGallerySection::class));
+        $this->app->make(LiveSectionRegistry::class)->register($this->app->make(ThingsToDoNearbySection::class));
+        $this->app->make(LiveSectionRegistry::class)->register($this->app->make(PlacesToEatNearbySection::class));
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(SponsoredCardSection::class));
 
         $automatic = $this->app->make(AutomaticSections::class);
         $automatic->appendForTown('beach_conditions', 'compact', [], 20);
         $automatic->appendForTown('events_in_area', 'cards', ['window' => EventsInAreaSection::WEEKEND], 25);
         $automatic->appendForTown('beaches_nearby', 'cards', [], 30);
+        $automatic->appendForTown('things_to_do_nearby', 'cards', [], 35);
+        $automatic->appendForTown('places_to_eat_nearby', 'cards', [], 40);
         $automatic->appendForTown('photo_gallery', 'grid', [], 60);
         $automatic->appendForArea('sponsored_card', 'band', ['slot' => AdSlot::AreaSponsor->value], 15);
         $automatic->appendForArea('events_in_area', 'list', ['window' => EventsInAreaSection::UPCOMING], 20);
         $automatic->appendForArea('beaches_nearby', 'list', [], 30);
+        $automatic->appendForArea('things_to_do_nearby', 'cards', [], 30);
         $automatic->appendForBeach('beach_conditions', 'panel', [], 10);
         $automatic->appendForBeach('beach_access_map', 'map', [], 20);
         $automatic->appendForBeach('beaches_nearby', 'cards', [], 40);
         $automatic->appendForBeach('events_in_area', 'list', ['window' => EventsInAreaSection::UPCOMING, 'limit' => 4], 45);
+        $automatic->appendForBeach('things_to_do_nearby', 'cards', [], 50);
         $automatic->appendForBeach('towns_in_area', 'chips', [], 50);
+        $automatic->appendForBeach('places_to_eat_nearby', 'cards', [], 55);
         $automatic->appendForBeach('photo_gallery', 'grid', [], 60);
     }
 }

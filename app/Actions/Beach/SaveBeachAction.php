@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Actions\Beach;
 
+use App\Actions\Town\SaveTownAction;
 use App\Enums\County;
 use App\Events\SiteContentChanged;
 use App\Models\Beach;
@@ -67,6 +68,7 @@ final readonly class SaveBeachAction
             'latitude' => [$required, 'numeric', 'between:29,31.5'],
             'longitude' => [$required, 'numeric', 'between:-88,-84.5'],
             'is_visible' => ['sometimes', 'boolean'],
+            'wikidata' => ['sometimes', 'nullable', 'string', 'max:20', 'regex:/^Q[1-9]\d*$/'],
             'assign_radius_miles' => ['sometimes', 'numeric', 'between:0.1,10'],
             'assign_keywords' => ['sometimes', 'nullable', 'array'],
             'assign_keywords.*' => ['string', 'max:60'],
@@ -76,6 +78,7 @@ final readonly class SaveBeachAction
             'water_quality_site_id' => ['sometimes', 'nullable', 'integer', Rule::exists('water_quality_sites', 'id')],
         ], [
             'slug.regex' => Slug::MESSAGE,
+            'wikidata.regex' => SaveTownAction::WIKIDATA_MESSAGE,
             'latitude.between' => 'Enter a latitude on the Emerald Coast (between 29 and 31.5).',
             'longitude.between' => 'Enter a longitude on the Emerald Coast (between -88 and -84.5).',
             'assign_radius_miles.between' => 'Enter a radius between 0.1 and 10 miles.',

@@ -1,0 +1,70 @@
+{
+ "destinations": [
+  {
+   "destinationId": 50001,
+   "name": "Destin",
+   "type": "CITY",
+   "parentDestinationId": 276,
+   "lookupId": "8.77.276.50001",
+   "defaultCurrencyCode": "USD",
+   "timeZone": "America/Chicago",
+   "center": {
+    "latitude": 30.393534,
+    "longitude": -86.495783
+   }
+  },
+  {
+   "destinationId": 50002,
+   "name": "Panama City Beach",
+   "type": "CITY",
+   "parentDestinationId": 276,
+   "lookupId": "8.77.276.50002",
+   "defaultCurrencyCode": "USD",
+   "timeZone": "America/Chicago",
+   "center": {
+    "latitude": 30.176591,
+    "longitude": -85.805487
+   }
+  },
+  {
+   "destinationId": 50003,
+   "name": "Pensacola",
+   "type": "CITY",
+   "parentDestinationId": 276,
+   "lookupId": "8.77.276.50003",
+   "defaultCurrencyCode": "USD",
+   "timeZone": "America/Chicago",
+   "center": {
+    "latitude": 30.421309,
+    "longitude": -87.216915
+   }
+  },
+  {
+   "destinationId": 50004,
+   "name": "Destin",
+   "type": "CITY",
+   "parentDestinationId": 999,
+   "lookupId": "8.99.999.50004",
+   "defaultCurrencyCode": "USD",
+   "timeZone": "America/New_York",
+   "center": {
+    "latitude": 41.0,
+    "longitude": -75.0
+   }
+  },
+  {
+   "destinationId": 276,
+   "name": "Florida",
+   "type": "REGION",
+   "parentDestinationId": 77,
+   "lookupId": "8.77.276",
+   "defaultCurrencyCode": "USD",
+   "timeZone": "America/New_York",
+   "center": {
+    "latitude": 27.66,
+    "longitude": -81.51
+   }
+  }
+ ],
+ "totalCount": 5
+}

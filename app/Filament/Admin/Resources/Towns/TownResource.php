@@ -41,6 +41,8 @@ final class TownResource extends Resource
             TextInput::make('slug')->label('Address')->prefix('/towns/')->required()->maxLength(140),
             Select::make('county')->options(County::options())->required(),
             Toggle::make('is_visible')->label('Shown on the site')->default(true),
+            TextInput::make('wikidata')->label('Wikidata id')->maxLength(20)->placeholder('Q1018553')
+                ->helperText('Its picture on Wikidata becomes the page picture while there is no photo of its own.'),
             TextInput::make('latitude')->numeric()->required()->helperText('Town center, e.g. 30.3935'),
             TextInput::make('longitude')->numeric()->required()->helperText('Town center, e.g. -86.4958'),
             Select::make('area_ids')->label('Areas')->multiple()->columnSpanFull()

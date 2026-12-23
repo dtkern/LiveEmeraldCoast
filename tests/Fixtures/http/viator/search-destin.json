@@ -1,0 +1,681 @@
+{
+ "products": [
+  {
+   "productCode": "10001P1",
+   "title": "Sunset Dolphin Cruise in Destin Harbor",
+   "description": "Sunset Dolphin Cruise in Destin Harbor. Meet your guide at the harbor and enjoy the Emerald Coast.",
+   "images": [
+    {
+     "imageSource": "SUPPLIER_PROVIDED",
+     "caption": "On the water",
+     "isCover": true,
+     "variants": [
+      {
+       "height": 100,
+       "width": 100,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-100x100/00/00/10001p1.jpg"
+      },
+      {
+       "height": 446,
+       "width": 674,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/00/00/10001p1.jpg"
+      },
+      {
+       "height": 480,
+       "width": 720,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-720x480/00/00/10001p1.jpg"
+      }
+     ]
+    }
+   ],
+   "reviews": {
+    "sources": [
+     {
+      "provider": "VIATOR",
+      "totalCount": 270,
+      "averageRating": 4.9
+     },
+     {
+      "provider": "TRIPADVISOR",
+      "totalCount": 542,
+      "averageRating": 4.9
+     }
+    ],
+    "totalReviews": 812,
+    "combinedAverageRating": 4.9
+   },
+   "duration": {
+    "fixedDurationInMinutes": 90
+   },
+   "confirmationType": "INSTANT",
+   "itineraryType": "STANDARD",
+   "pricing": {
+    "summary": {
+     "fromPrice": 39.0,
+     "fromPriceBeforeDiscount": 39.0
+    },
+    "currency": "USD"
+   },
+   "productUrl": "https://www.viator.com/tours/Destin/Sunset-Dolphin-Cruise-in-Destin-Harbor/d50001-10001P1?mcid=42383&pid=P00000000&medium=api&api_version=2.0",
+   "destinations": [
+    {
+     "ref": "50001",
+     "primary": true
+    }
+   ],
+   "tags": [
+    21946,
+    11930
+   ],
+   "flags": [
+    "FREE_CANCELLATION"
+   ],
+   "translationInfo": {
+    "containsMachineTranslatedText": false,
+    "translationSource": "ORIGINAL"
+   }
+  },
+  {
+   "productCode": "10002P2",
+   "title": "Half-Day Deep Sea Fishing Charter",
+   "description": "Half-Day Deep Sea Fishing Charter. Meet your guide at the harbor and enjoy the Emerald Coast.",
+   "images": [
+    {
+     "imageSource": "SUPPLIER_PROVIDED",
+     "caption": "On the water",
+     "isCover": true,
+     "variants": [
+      {
+       "height": 100,
+       "width": 100,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-100x100/00/00/10002p2.jpg"
+      },
+      {
+       "height": 446,
+       "width": 674,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/00/00/10002p2.jpg"
+      },
+      {
+       "height": 480,
+       "width": 720,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-720x480/00/00/10002p2.jpg"
+      }
+     ]
+    }
+   ],
+   "reviews": {
+    "sources": [
+     {
+      "provider": "VIATOR",
+      "totalCount": 100,
+      "averageRating": 4.8
+     },
+     {
+      "provider": "TRIPADVISOR",
+      "totalCount": 201,
+      "averageRating": 4.8
+     }
+    ],
+    "totalReviews": 301,
+    "combinedAverageRating": 4.8
+   },
+   "duration": {
+    "fixedDurationInMinutes": 240
+   },
+   "confirmationType": "INSTANT",
+   "itineraryType": "STANDARD",
+   "pricing": {
+    "summary": {
+     "fromPrice": 145.5,
+     "fromPriceBeforeDiscount": 145.5
+    },
+    "currency": "USD"
+   },
+   "productUrl": "https://www.viator.com/tours/Destin/Half-Day-Deep-Sea-Fishing-Charter/d50001-10002P2?mcid=42383&pid=P00000000&medium=api&api_version=2.0",
+   "destinations": [
+    {
+     "ref": "50001",
+     "primary": true
+    }
+   ],
+   "tags": [
+    21946,
+    11930
+   ],
+   "flags": [
+    "FREE_CANCELLATION"
+   ],
+   "translationInfo": {
+    "containsMachineTranslatedText": false,
+    "translationSource": "ORIGINAL"
+   }
+  },
+  {
+   "productCode": "10003P3",
+   "title": "Crab Island Pontoon Adventure",
+   "description": "Crab Island Pontoon Adventure. Meet your guide at the harbor and enjoy the Emerald Coast.",
+   "images": [
+    {
+     "imageSource": "SUPPLIER_PROVIDED",
+     "caption": "On the water",
+     "isCover": true,
+     "variants": [
+      {
+       "height": 100,
+       "width": 100,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-100x100/00/00/10003p3.jpg"
+      },
+      {
+       "height": 446,
+       "width": 674,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/00/00/10003p3.jpg"
+      },
+      {
+       "height": 480,
+       "width": 720,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-720x480/00/00/10003p3.jpg"
+      }
+     ]
+    }
+   ],
+   "reviews": {
+    "sources": [
+     {
+      "provider": "VIATOR",
+      "totalCount": 174,
+      "averageRating": 4.7
+     },
+     {
+      "provider": "TRIPADVISOR",
+      "totalCount": 348,
+      "averageRating": 4.7
+     }
+    ],
+    "totalReviews": 522,
+    "combinedAverageRating": 4.7
+   },
+   "duration": {
+    "variableDurationFromMinutes": 120,
+    "variableDurationToMinutes": 240
+   },
+   "confirmationType": "INSTANT",
+   "itineraryType": "STANDARD",
+   "pricing": {
+    "summary": {
+     "fromPrice": 65.0,
+     "fromPriceBeforeDiscount": 65.0
+    },
+    "currency": "USD"
+   },
+   "productUrl": "https://www.viator.com/tours/Destin/Crab-Island-Pontoon-Adventure/d50001-10003P3?mcid=42383&pid=P00000000&medium=api&api_version=2.0",
+   "destinations": [
+    {
+     "ref": "50001",
+     "primary": true
+    }
+   ],
+   "tags": [
+    21946,
+    11930
+   ],
+   "flags": [
+    "FREE_CANCELLATION"
+   ],
+   "translationInfo": {
+    "containsMachineTranslatedText": false,
+    "translationSource": "ORIGINAL"
+   }
+  },
+  {
+   "productCode": "10004P4",
+   "title": "Guided Snorkel Tour of the Jetties",
+   "description": "Guided Snorkel Tour of the Jetties. Meet your guide at the harbor and enjoy the Emerald Coast.",
+   "images": [
+    {
+     "imageSource": "SUPPLIER_PROVIDED",
+     "caption": "On the water",
+     "isCover": true,
+     "variants": [
+      {
+       "height": 100,
+       "width": 100,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-100x100/00/00/10004p4.jpg"
+      },
+      {
+       "height": 446,
+       "width": 674,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/00/00/10004p4.jpg"
+      },
+      {
+       "height": 480,
+       "width": 720,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-720x480/00/00/10004p4.jpg"
+      }
+     ]
+    }
+   ],
+   "reviews": {
+    "sources": [
+     {
+      "provider": "VIATOR",
+      "totalCount": 46,
+      "averageRating": 4.9
+     },
+     {
+      "provider": "TRIPADVISOR",
+      "totalCount": 94,
+      "averageRating": 4.9
+     }
+    ],
+    "totalReviews": 140,
+    "combinedAverageRating": 4.9
+   },
+   "duration": {
+    "fixedDurationInMinutes": 120
+   },
+   "confirmationType": "INSTANT",
+   "itineraryType": "STANDARD",
+   "pricing": {
+    "summary": {
+     "fromPrice": 55.0,
+     "fromPriceBeforeDiscount": 55.0
+    },
+    "currency": "USD"
+   },
+   "productUrl": "https://www.viator.com/tours/Destin/Guided-Snorkel-Tour-of-the-Jetties/d50001-10004P4?mcid=42383&pid=P00000000&medium=api&api_version=2.0",
+   "destinations": [
+    {
+     "ref": "50001",
+     "primary": true
+    }
+   ],
+   "tags": [
+    21946,
+    11930
+   ],
+   "flags": [
+    "FREE_CANCELLATION"
+   ],
+   "translationInfo": {
+    "containsMachineTranslatedText": false,
+    "translationSource": "ORIGINAL"
+   }
+  },
+  {
+   "productCode": "10005P5",
+   "title": "Clear Kayak Eco Paddle on Choctawhatchee Bay",
+   "description": "Clear Kayak Eco Paddle on Choctawhatchee Bay. Meet your guide at the harbor and enjoy the Emerald Coast.",
+   "images": [
+    {
+     "imageSource": "SUPPLIER_PROVIDED",
+     "caption": "On the water",
+     "isCover": true,
+     "variants": [
+      {
+       "height": 100,
+       "width": 100,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-100x100/00/00/10005p5.jpg"
+      },
+      {
+       "height": 446,
+       "width": 674,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/00/00/10005p5.jpg"
+      },
+      {
+       "height": 480,
+       "width": 720,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-720x480/00/00/10005p5.jpg"
+      }
+     ]
+    }
+   ],
+   "reviews": {
+    "sources": [
+     {
+      "provider": "VIATOR",
+      "totalCount": 32,
+      "averageRating": 4.8
+     },
+     {
+      "provider": "TRIPADVISOR",
+      "totalCount": 64,
+      "averageRating": 4.8
+     }
+    ],
+    "totalReviews": 96,
+    "combinedAverageRating": 4.8
+   },
+   "duration": {
+    "fixedDurationInMinutes": 120
+   },
+   "confirmationType": "INSTANT",
+   "itineraryType": "STANDARD",
+   "pricing": {
+    "summary": {
+     "fromPrice": 79.0,
+     "fromPriceBeforeDiscount": 79.0
+    },
+    "currency": "USD"
+   },
+   "productUrl": "https://www.viator.com/tours/Destin/Clear-Kayak-Eco-Paddle-on-Choctawhatchee-Bay/d50001-10005P5?mcid=42383&pid=P00000000&medium=api&api_version=2.0",
+   "destinations": [
+    {
+     "ref": "50001",
+     "primary": true
+    }
+   ],
+   "tags": [
+    21946,
+    11930
+   ],
+   "flags": [
+    "FREE_CANCELLATION"
+   ],
+   "translationInfo": {
+    "containsMachineTranslatedText": false,
+    "translationSource": "ORIGINAL"
+   }
+  },
+  {
+   "productCode": "10006P6",
+   "title": "Parasailing over the Gulf",
+   "description": "Parasailing over the Gulf. Meet your guide at the harbor and enjoy the Emerald Coast.",
+   "images": [
+    {
+     "imageSource": "SUPPLIER_PROVIDED",
+     "caption": "On the water",
+     "isCover": true,
+     "variants": [
+      {
+       "height": 100,
+       "width": 100,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-100x100/00/00/10006p6.jpg"
+      },
+      {
+       "height": 446,
+       "width": 674,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/00/00/10006p6.jpg"
+      },
+      {
+       "height": 480,
+       "width": 720,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-720x480/00/00/10006p6.jpg"
+      }
+     ]
+    }
+   ],
+   "reviews": {
+    "sources": [
+     {
+      "provider": "VIATOR",
+      "totalCount": 401,
+      "averageRating": 4.6
+     },
+     {
+      "provider": "TRIPADVISOR",
+      "totalCount": 802,
+      "averageRating": 4.6
+     }
+    ],
+    "totalReviews": 1203,
+    "combinedAverageRating": 4.6
+   },
+   "duration": {
+    "fixedDurationInMinutes": 60
+   },
+   "confirmationType": "INSTANT",
+   "itineraryType": "STANDARD",
+   "pricing": {
+    "summary": {
+     "fromPrice": 90.0,
+     "fromPriceBeforeDiscount": 90.0
+    },
+    "currency": "USD"
+   },
+   "productUrl": "https://www.viator.com/tours/Destin/Parasailing-over-the-Gulf/d50001-10006P6?mcid=42383&pid=P00000000&medium=api&api_version=2.0",
+   "destinations": [
+    {
+     "ref": "50001",
+     "primary": true
+    }
+   ],
+   "tags": [
+    21946,
+    11930
+   ],
+   "flags": [
+    "FREE_CANCELLATION"
+   ],
+   "translationInfo": {
+    "containsMachineTranslatedText": false,
+    "translationSource": "ORIGINAL"
+   }
+  },
+  {
+   "productCode": "10007P7",
+   "title": "Destin Craft Brewery Tasting Walk",
+   "description": "Destin Craft Brewery Tasting Walk. Meet your guide at the harbor and enjoy the Emerald Coast.",
+   "images": [
+    {
+     "imageSource": "SUPPLIER_PROVIDED",
+     "caption": "On the water",
+     "isCover": true,
+     "variants": [
+      {
+       "height": 100,
+       "width": 100,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-100x100/00/00/10007p7.jpg"
+      },
+      {
+       "height": 446,
+       "width": 674,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/00/00/10007p7.jpg"
+      },
+      {
+       "height": 480,
+       "width": 720,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-720x480/00/00/10007p7.jpg"
+      }
+     ]
+    }
+   ],
+   "reviews": {
+    "sources": [
+     {
+      "provider": "VIATOR",
+      "totalCount": 14,
+      "averageRating": 4.5
+     },
+     {
+      "provider": "TRIPADVISOR",
+      "totalCount": 30,
+      "averageRating": 4.5
+     }
+    ],
+    "totalReviews": 44,
+    "combinedAverageRating": 4.5
+   },
+   "duration": {
+    "fixedDurationInMinutes": 150
+   },
+   "confirmationType": "INSTANT",
+   "itineraryType": "STANDARD",
+   "pricing": {
+    "summary": {
+     "fromPrice": 69.0,
+     "fromPriceBeforeDiscount": 69.0
+    },
+    "currency": "USD"
+   },
+   "productUrl": "https://www.viator.com/tours/Destin/Destin-Craft-Brewery-Tasting-Walk/d50001-10007P7?mcid=42383&pid=P00000000&medium=api&api_version=2.0",
+   "destinations": [
+    {
+     "ref": "50001",
+     "primary": true
+    }
+   ],
+   "tags": [
+    21946,
+    11930
+   ],
+   "flags": [
+    "FREE_CANCELLATION"
+   ],
+   "translationInfo": {
+    "containsMachineTranslatedText": false,
+    "translationSource": "ORIGINAL"
+   }
+  },
+  {
+   "productCode": "10008P8",
+   "title": "Guided Segway Ride along the Harbor",
+   "description": "Guided Segway Ride along the Harbor. Meet your guide at the harbor and enjoy the Emerald Coast.",
+   "images": [
+    {
+     "imageSource": "SUPPLIER_PROVIDED",
+     "caption": "On the water",
+     "isCover": true,
+     "variants": [
+      {
+       "height": 100,
+       "width": 100,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-100x100/00/00/10008p8.jpg"
+      },
+      {
+       "height": 446,
+       "width": 674,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/00/00/10008p8.jpg"
+      },
+      {
+       "height": 480,
+       "width": 720,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-720x480/00/00/10008p8.jpg"
+      }
+     ]
+    }
+   ],
+   "reviews": {
+    "sources": [
+     {
+      "provider": "VIATOR",
+      "totalCount": 20,
+      "averageRating": 4.4
+     },
+     {
+      "provider": "TRIPADVISOR",
+      "totalCount": 41,
+      "averageRating": 4.4
+     }
+    ],
+    "totalReviews": 61,
+    "combinedAverageRating": 4.4
+   },
+   "duration": {
+    "fixedDurationInMinutes": 75
+   },
+   "confirmationType": "INSTANT",
+   "itineraryType": "STANDARD",
+   "pricing": {
+    "summary": {
+     "fromPrice": 59.0,
+     "fromPriceBeforeDiscount": 59.0
+    },
+    "currency": "USD"
+   },
+   "productUrl": "https://www.viator.com/tours/Destin/Guided-Segway-Ride-along-the-Harbor/d50001-10008P8?mcid=42383&pid=P00000000&medium=api&api_version=2.0",
+   "destinations": [
+    {
+     "ref": "50001",
+     "primary": true
+    }
+   ],
+   "tags": [
+    21946,
+    11930
+   ],
+   "flags": [
+    "FREE_CANCELLATION"
+   ],
+   "translationInfo": {
+    "containsMachineTranslatedText": false,
+    "translationSource": "ORIGINAL"
+   }
+  },
+  {
+   "productCode": "10009P9",
+   "title": "Haunted History Walking Tour",
+   "description": "Haunted History Walking Tour. Meet your guide at the harbor and enjoy the Emerald Coast.",
+   "images": [
+    {
+     "imageSource": "SUPPLIER_PROVIDED",
+     "caption": "On the water",
+     "isCover": true,
+     "variants": [
+      {
+       "height": 100,
+       "width": 100,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-100x100/00/00/10009p9.jpg"
+      },
+      {
+       "height": 446,
+       "width": 674,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-674x446/00/00/10009p9.jpg"
+      },
+      {
+       "height": 480,
+       "width": 720,
+       "url": "https://media-cdn.tripadvisor.com/media/attractions-splice-spp-720x480/00/00/10009p9.jpg"
+      }
+     ]
+    }
+   ],
+   "reviews": {
+    "sources": [
+     {
+      "provider": "VIATOR",
+      "totalCount": 70,
+      "averageRating": 4.3
+     },
+     {
+      "provider": "TRIPADVISOR",
+      "totalCount": 140,
+      "averageRating": 4.3
+     }
+    ],
+    "totalReviews": 210,
+    "combinedAverageRating": 4.3
+   },
+   "duration": {
+    "fixedDurationInMinutes": 90
+   },
+   "confirmationType": "INSTANT",
+   "itineraryType": "STANDARD",
+   "pricing": {
+    "summary": {
+     "fromPrice": 29.0,
+     "fromPriceBeforeDiscount": 29.0
+    },
+    "currency": "USD"
+   },
+   "productUrl": "https://www.viator.com/tours/Destin/Haunted-History-Walking-Tour/d50001-10009P9?mcid=42383&pid=P00000000&medium=api&api_version=2.0",
+   "destinations": [
+    {
+     "ref": "50001",
+     "primary": true
+    }
+   ],
+   "tags": [
+    21946,
+    11930
+   ],
+   "flags": [
+    "FREE_CANCELLATION"
+   ],
+   "translationInfo": {
+    "containsMachineTranslatedText": false,
+    "translationSource": "ORIGINAL"
+   }
+  }
+ ],
+ "totalCount": 9
+}

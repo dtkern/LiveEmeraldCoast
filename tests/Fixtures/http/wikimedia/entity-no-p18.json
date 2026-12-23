@@ -1,0 +1,307 @@
+{
+  "entities": {
+    "Q4905920": {
+      "pageid": 4686769,
+      "ns": 0,
+      "title": "Q4905920",
+      "lastrevid": 2541128856,
+      "modified": "2026-09-06T14:25:11Z",
+      "type": "item",
+      "id": "Q4905920",
+      "labels": {
+        "en": {
+          "language": "en",
+          "value": "Big Kahuna's"
+        }
+      },
+      "descriptions": {
+        "en": {
+          "language": "en",
+          "value": "big Kahuna's Water Park in Destin, Florida"
+        }
+      },
+      "aliases": {},
+      "claims": {
+        "P625": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P625",
+              "hash": "587c904b732e699e24e0c9de4680bca5e7b17df3",
+              "datavalue": {
+                "value": {
+                  "latitude": 30.388961,
+                  "longitude": -86.47164,
+                  "altitude": null,
+                  "precision": 2.77777777778e-06,
+                  "globe": "http://www.wikidata.org/entity/Q2"
+                },
+                "type": "globecoordinate"
+              },
+              "datatype": "globe-coordinate"
+            },
+            "type": "statement",
+            "id": "Q4905920$27D6936A-843E-479B-97A8-FE243356EB4C",
+            "rank": "normal",
+            "references": [
+              {
+                "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+                "snaks": {
+                  "P143": [
+                    {
+                      "snaktype": "value",
+                      "property": "P143",
+                      "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                      "datavalue": {
+                        "value": {
+                          "entity-type": "item",
+                          "numeric-id": 328,
+                          "id": "Q328"
+                        },
+                        "type": "wikibase-entityid"
+                      },
+                      "datatype": "wikibase-item"
+                    }
+                  ]
+                },
+                "snaks-order": [
+                  "P143"
+                ]
+              }
+            ]
+          }
+        ],
+        "P856": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P856",
+              "hash": "29254ecf72c88e6fb45d1359d2fbdc3dd83a5071",
+              "datavalue": {
+                "value": "http://www.bigkahunas.com",
+                "type": "string"
+              },
+              "datatype": "url"
+            },
+            "type": "statement",
+            "qualifiers": {
+              "P407": [
+                {
+                  "snaktype": "value",
+                  "property": "P407",
+                  "hash": "daf1c4fcb58181b02dff9cc89deb084004ddae4b",
+                  "datavalue": {
+                    "value": {
+                      "entity-type": "item",
+                      "numeric-id": 1860,
+                      "id": "Q1860"
+                    },
+                    "type": "wikibase-entityid"
+                  },
+                  "datatype": "wikibase-item"
+                }
+              ]
+            },
+            "qualifiers-order": [
+              "P407"
+            ],
+            "id": "Q4905920$A4AE1F58-E947-4AEA-89FF-0C4424DFA6FE",
+            "rank": "normal",
+            "references": [
+              {
+                "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+                "snaks": {
+                  "P143": [
+                    {
+                      "snaktype": "value",
+                      "property": "P143",
+                      "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                      "datavalue": {
+                        "value": {
+                          "entity-type": "item",
+                          "numeric-id": 328,
+                          "id": "Q328"
+                        },
+                        "type": "wikibase-entityid"
+                      },
+                      "datatype": "wikibase-item"
+                    }
+                  ]
+                },
+                "snaks-order": [
+                  "P143"
+                ]
+              }
+            ]
+          }
+        ],
+        "P17": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P17",
+              "hash": "be4c6eafa2984964f04be85667263f5642ba1a72",
+              "datavalue": {
+                "value": {
+                  "entity-type": "item",
+                  "numeric-id": 30,
+                  "id": "Q30"
+                },
+                "type": "wikibase-entityid"
+              },
+              "datatype": "wikibase-item"
+            },
+            "type": "statement",
+            "id": "Q4905920$73A43AE6-F3A0-484D-B639-E23537A50056",
+            "rank": "normal",
+            "references": [
+              {
+                "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+                "snaks": {
+                  "P143": [
+                    {
+                      "snaktype": "value",
+                      "property": "P143",
+                      "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                      "datavalue": {
+                        "value": {
+                          "entity-type": "item",
+                          "numeric-id": 328,
+                          "id": "Q328"
+                        },
+                        "type": "wikibase-entityid"
+                      },
+                      "datatype": "wikibase-item"
+                    }
+                  ]
+                },
+                "snaks-order": [
+                  "P143"
+                ]
+              }
+            ]
+          }
+        ],
+        "P646": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P646",
+              "hash": "6253d736b1ae2c2ab8b33c94f76eb2ffdfcfeaeb",
+              "datavalue": {
+                "value": "/m/0dz54k",
+                "type": "string"
+              },
+              "datatype": "external-id"
+            },
+            "type": "statement",
+            "id": "Q4905920$6B772582-B6CE-44D0-8D3E-F4C845841C31",
+            "rank": "normal"
+          }
+        ],
+        "P968": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P968",
+              "hash": "bf833bcc8b771f33a307ca36a39566fbb3cdc048",
+              "datavalue": {
+                "value": "mailto:info@bigkahunas.com",
+                "type": "string"
+              },
+              "datatype": "url"
+            },
+            "type": "statement",
+            "id": "Q4905920$F16AA4F5-BCFF-4A6F-A369-40B7D93FE6C8",
+            "rank": "normal",
+            "references": [
+              {
+                "hash": "1ecf02a25ed9e40f14a36d64ac7622d1550300e4",
+                "snaks": {
+                  "P143": [
+                    {
+                      "snaktype": "value",
+                      "property": "P143",
+                      "hash": "342852c6ea3be834528dad2b0808c542dc83626d",
+                      "datavalue": {
+                        "value": {
+                          "entity-type": "item",
+                          "numeric-id": 19826574,
+                          "id": "Q19826574"
+                        },
+                        "type": "wikibase-entityid"
+                      },
+                      "datatype": "wikibase-item"
+                    }
+                  ],
+                  "P4656": [
+                    {
+                      "snaktype": "value",
+                      "property": "P4656",
+                      "hash": "64dd8dfb2b89f9588d723eb6ca5bb4dc688a6de3",
+                      "datavalue": {
+                        "value": "https://en.wikivoyage.org/wiki/Destin?oldid=4225720",
+                        "type": "string"
+                      },
+                      "datatype": "url"
+                    }
+                  ]
+                },
+                "snaks-order": [
+                  "P143",
+                  "P4656"
+                ]
+              }
+            ]
+          }
+        ],
+        "P31": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P31",
+              "hash": "f711e3ed052ab7f444567d5754cf32dd69719e69",
+              "datavalue": {
+                "value": {
+                  "entity-type": "item",
+                  "numeric-id": 740326,
+                  "id": "Q740326"
+                },
+                "type": "wikibase-entityid"
+              },
+              "datatype": "wikibase-item"
+            },
+            "type": "statement",
+            "id": "Q4905920$b5922612-4f3a-2859-5e86-1991ef94b764",
+            "rank": "normal"
+          }
+        ],
+        "P10689": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P10689",
+              "hash": "7e3d4a37f9368ce1a10d8ecad8870fcf4211b878",
+              "datavalue": {
+                "value": "89903955",
+                "type": "string"
+              },
+              "datatype": "external-id"
+            },
+            "type": "statement",
+            "id": "Q4905920$a8144a85-e836-4317-88d8-9118c8f86425",
+            "rank": "normal"
+          }
+        ]
+      },
+      "sitelinks": {
+        "enwiki": {
+          "site": "enwiki",
+          "title": "Big Kahuna's",
+          "badges": [],
+          "url": "https://en.wikipedia.org/wiki/Big_Kahuna%27s"
+        }
+      }
+    }
+  }
+}

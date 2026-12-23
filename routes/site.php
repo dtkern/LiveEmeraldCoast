@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Site\ActivityIndexController;
+use App\Http\Controllers\Site\ActivityPageController;
 use App\Http\Controllers\Site\AreaPageController;
 use App\Http\Controllers\Site\BeachIndexController;
 use App\Http\Controllers\Site\BeachPageController;
@@ -11,6 +13,9 @@ use App\Http\Controllers\Site\EventIndexController;
 use App\Http\Controllers\Site\EventPageController;
 use App\Http\Controllers\Site\NewsletterController;
 use App\Http\Controllers\Site\PageController;
+use App\Http\Controllers\Site\PlaceIndexController;
+use App\Http\Controllers\Site\PlacePageController;
+use App\Http\Controllers\Site\PlaceReportController;
 use App\Http\Controllers\Site\SeoFilesController;
 use App\Http\Controllers\Site\TownPageController;
 use App\Http\Controllers\Site\TownWeekendController;
@@ -40,6 +45,12 @@ Route::get('/beaches', BeachIndexController::class)->name('beaches.index');
 Route::get('/beaches/{slug}', BeachPageController::class)->where('slug', '[a-z0-9-]+')->name('beaches.show');
 Route::get('/events', EventIndexController::class)->name('events.index');
 Route::get('/events/{slug}', EventPageController::class)->where('slug', '[a-z0-9-]+')->name('events.show');
+Route::get('/eat', PlaceIndexController::class)->defaults('category', 'eat')->name('places.eat');
+Route::get('/stay', PlaceIndexController::class)->defaults('category', 'stay')->name('places.stay');
+Route::get('/places/{slug}', PlacePageController::class)->where('slug', '[a-z0-9-]+')->name('places.show');
+Route::post('/places/{slug}/report', PlaceReportController::class)->where('slug', '[a-z0-9-]+')->middleware('throttle:place-reports')->name('places.report');
+Route::get('/things-to-do', ActivityIndexController::class)->name('activities.index');
+Route::get('/things-to-do/{slug}', ActivityPageController::class)->where('slug', '[a-z0-9-]+')->name('activities.show');
 
 Route::get('/newsletter', [NewsletterController::class, 'show'])->name('newsletter.show');
 Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.store');

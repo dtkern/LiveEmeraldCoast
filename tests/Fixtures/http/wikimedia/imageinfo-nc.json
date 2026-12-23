@@ -1,0 +1,67 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "pages": [
+      {
+        "pageid": 20346312,
+        "ns": 6,
+        "title": "File:MOAB glide bomb.jpg",
+        "imagerepository": "local",
+        "imageinfo": [
+          {
+            "size": 518775,
+            "width": 1892,
+            "height": 966,
+            "thumburl": "https://upload.wikimedia.org/wikipedia/commons/2/25/MOAB_glide_bomb.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+            "thumbwidth": 1600,
+            "thumbheight": 817,
+            "thumbattribs": {
+              "src": "https://upload.wikimedia.org/wikipedia/commons/2/25/MOAB_glide_bomb.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+              "decoding": "async",
+              "loading": "lazy",
+              "width": 1600,
+              "height": 817
+            },
+            "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/MOAB_glide_bomb.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:MOAB_glide_bomb.jpg",
+            "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/20346312",
+            "extmetadata": {
+              "Credit": {
+                "value": "<a rel=\"nofollow\" class=\"external free\" href=\"https://www.flickr.com/photos/37467370@N08/7466268008\">https://www.flickr.com/photos/37467370@N08/7466268008</a>",
+                "source": "commons-desc-page"
+              },
+              "Artist": {
+                "value": "<a rel=\"nofollow\" class=\"external text\" href=\"https://www.flickr.com/people/37467370@N08/\">Greg Goebel</a>",
+                "source": "commons-desc-page"
+              },
+              "LicenseShortName": {
+                "value": "CC BY-NC-SA 2.0",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "UsageTerms": {
+                "value": "Creative Commons Attribution-NonCommercial-ShareAlike 2.0",
+                "source": "commons-desc-page"
+              },
+              "AttributionRequired": {
+                "value": "true",
+                "source": "commons-desc-page",
+                "hidden": ""
+              },
+              "LicenseUrl": {
+                "value": "https://creativecommons.org/licenses/by-nc-sa/2.0",
+                "source": "commons-desc-page"
+              },
+              "License": {
+                "value": "cc-by-nc-sa-2.0",
+                "source": "commons-templates",
+                "hidden": ""
+              }
+            },
+            "mime": "image/jpeg"
+          }
+        ]
+      }
+    ]
+  }
+}

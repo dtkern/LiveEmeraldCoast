@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Services\Seo;
 
 use App\Enums\EventStatus;
+use App\Enums\PlaceKind;
+use App\Models\Activity;
 use App\Models\Beach;
 use App\Models\Event;
+use App\Models\Place;
 use App\Models\Post;
 use App\Services\Settings\Settings;
 use App\Support\EventTimes;
+use App\Support\SafeLink;
 use Carbon\CarbonImmutable;
 
 /**
@@ -135,6 +139,98 @@ final readonly class JsonLdBuilder
                 ],
             ],
         ];
+    }
+
+    /**
+     * A place as its schema.org business type, with its address, position,
+     * phone, own website, cuisines and picture.
+     *
+     * @return array<string, mixed>
+     */
+    public function place(Place $place, string $url, ?string $imageUrl): array
+    {
+        $address = is_string($place->address) && trim($place->address) !== '' ? trim($place->address) : null;
+        $phone = is_string($place->phone) && trim($place->phone) !== '' ? trim($place->phone) : null;
+        $website = SafeLink::web($place->website);
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => self::placeType($place->kind),
+            '@id' => $url,
+            'name' => $place->name,
+            ...($imageUrl === null ? [] : ['image' => $imageUrl]),
+            'address' => [
+                '@type' => 'PostalAddress',
+                ...($address === null ? [] : ['streetAddress' => $address]),
+                'addressLocality' => $place->town->name,
+                'addressRegion' => 'FL',
+                'addressCountry' => 'US',
+            ],
+            'geo' => [
+                '@type' => 'GeoCoordinates',
+                'latitude' => (float) $place->latitude,
+                'longitude' => (float) $place->longitude,
+            ],
+            ...($phone === null ? [] : ['telephone' => $phone]),
+            ...($website === null ? [] : ['url' => $website]),
+            ...($place->cuisine === null || $place->cuisine === [] ? [] : ['servesCuisine' => $place->cuisine]),
+        ];
+    }
+
+    /**
+     * An activity as a TouristTrip, with its offer (the partner's booking
+     * page) and its rating when it has reviews.
+     *
+     * @return array<string, mixed>
+     */
+    public function activity(Activity $activity, string $url): array
+    {
+        $summary = is_string($activity->summary) && trim($activity->summary) !== '' ? SeoMetaBuilder::excerpt($activity->summary) : null;
+        $image = SafeLink::web($activity->image_url);
+        $booking = SafeLink::web($activity->booking_url);
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'TouristTrip',
+            '@id' => $url,
+            'name' => $activity->title,
+            ...($summary === null ? [] : ['description' => $summary]),
+            ...($image === null ? [] : ['image' => $image]),
+            ...($activity->price_from === null || $booking === null ? [] : ['offers' => [
+                '@type' => 'Offer',
+                'price' => $activity->price_from,
+                'priceCurrency' => $activity->currency,
+                'url' => $booking,
+            ]]),
+            ...($activity->rating === null || $activity->review_count === 0 ? [] : ['aggregateRating' => [
+                '@type' => 'AggregateRating',
+                'ratingValue' => $activity->rating,
+                'reviewCount' => $activity->review_count,
+                'bestRating' => 5,
+            ]]),
+        ];
+    }
+
+    public static function placeType(PlaceKind $kind): string
+    {
+        return match ($kind) {
+            PlaceKind::Restaurant => 'Restaurant',
+            PlaceKind::FastFood => 'FastFoodRestaurant',
+            PlaceKind::Cafe => 'CafeOrCoffeeShop',
+            PlaceKind::Bar => 'BarOrPub',
+            PlaceKind::IceCream => 'IceCreamShop',
+            PlaceKind::Hotel => 'Hotel',
+            PlaceKind::Motel => 'Motel',
+            PlaceKind::GuestHouse => 'LodgingBusiness',
+            PlaceKind::Campground, PlaceKind::RvPark => 'Campground',
+            PlaceKind::Museum, PlaceKind::Gallery => 'Museum',
+            PlaceKind::ThemePark, PlaceKind::WaterPark => 'AmusementPark',
+            PlaceKind::Aquarium => 'Aquarium',
+            PlaceKind::Zoo => 'Zoo',
+            PlaceKind::GolfCourse, PlaceKind::MiniGolf => 'GolfCourse',
+            PlaceKind::Marina => 'Marina',
+            PlaceKind::Attraction, PlaceKind::Viewpoint, PlaceKind::Arcade => 'TouristAttraction',
+        };
     }
 
     /**

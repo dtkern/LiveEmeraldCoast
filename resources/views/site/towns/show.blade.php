@@ -10,7 +10,13 @@
                     <x-site.picture :media="$town->mainPhoto" :eager="true" :credit="false" data-main-photo class="absolute inset-0 -z-20 h-full w-full object-cover" />
                     <div class="absolute inset-0 -z-10 bg-gradient-to-t from-navy/80 via-navy/30 to-navy/10" aria-hidden="true"></div>
                     @if (filled($town->mainPhoto->credit))
-                        <p class="absolute right-3 bottom-2 text-xs text-white/90">Photo: {{ $town->mainPhoto->credit }}</p>
+                        <p class="absolute right-3 bottom-2 text-xs text-white/90">Photo:
+                            @if ($town->mainPhoto->credit_url)
+                                <a href="{{ $town->mainPhoto->credit_url }}" rel="noopener nofollow" class="underline">{{ $town->mainPhoto->credit }}</a>
+                            @else
+                                {{ $town->mainPhoto->credit }}
+                            @endif
+                        </p>
                     @endif
                 @else
                     <div class="absolute inset-0 -z-10 bg-gradient-to-t from-navy/60 via-navy/10 to-transparent" aria-hidden="true"></div>

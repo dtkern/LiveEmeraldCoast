@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Filament\Admin\Pages;
 
 use App\Actions\Setting\SaveSettingsAction;
+use App\Enums\ActivityCategory;
+use App\Enums\AffiliateProgram;
+use App\Enums\PlaceCategory;
 use App\Filament\Forms\MediaPicker;
 use App\Services\Settings\Settings;
 use App\Support\ValidationErrors;
@@ -59,6 +62,21 @@ final class SiteSettings extends Page
             $social[] = TextInput::make("social.{$key}")->label($label)->url()->maxLength(255)->placeholder('https://');
         }
 
+        $affiliates = [];
+
+        foreach (AffiliateProgram::cases() as $program) {
+            $affiliates[] = TextInput::make("{$program->settingKey()}.pattern")->label("{$program->label()} link")
+                ->maxLength(2000)->placeholder('https://')
+                ->helperText("Paste a link from {$program->label()}'s link tool and put {query} where the search text goes. {lat} and {lng} are also filled in.");
+            $affiliates[] = Toggle::make("{$program->settingKey()}.on")->label("Show {$program->label()} links");
+        }
+
+        $pictures = [];
+
+        foreach ([...PlaceCategory::cases(), ...ActivityCategory::cases()] as $category) {
+            $pictures[] = MediaPicker::make("pictures.category.{$category->value}")->label($category->label());
+        }
+
         return $schema->statePath('data')->components([
             Section::make('Site')->columns(2)->schema([
                 TextInput::make('site.name')->label('Site name')->required()->maxLength(80),
@@ -75,6 +93,20 @@ final class SiteSettings extends Page
                     ->helperText('Use while the site is being prepared.'),
             ]),
             Section::make('Social profiles')->columns(2)->schema($social),
+            Section::make('Affiliate programs')->columns(2)
+                ->description('Booking buttons on places to stay (Booking.com, Expedia) and a tours link on things to do (GetYourGuide). Each stays hidden until it is switched on.')
+                ->schema($affiliates),
+            Section::make('Google Places')->columns(2)
+                ->description('Google\'s "open now" and rating on place pages that have a Google place ID. Each page view is a paid call: it stops for the month at the cap.')
+                ->schema([
+                    Toggle::make('google_places.on')->label('Show Google\'s hours and rating')
+                        ->helperText('Needs LEC_GOOGLE_PLACES_KEY on the server.'),
+                    TextInput::make('google_places.monthly_cap')->label('Calls a month')->integer()->minValue(0)->maxValue(1000000)
+                        ->helperText('0 shows nothing.'),
+                ]),
+            Section::make('Category pictures')->columns(3)
+                ->description('Shown on a place or activity with no picture of its own: one for each kind of place and each kind of activity.')
+                ->schema($pictures),
         ]);
     }
 

@@ -1,0 +1,563 @@
+{
+  "entities": {
+    "Q4697880": {
+      "pageid": 4488863,
+      "ns": 0,
+      "title": "Q4697880",
+      "lastrevid": 2562084532,
+      "modified": "2026-10-29T11:35:19Z",
+      "type": "item",
+      "id": "Q4697880",
+      "labels": {
+        "en": {
+          "language": "en",
+          "value": "Air Force Armament Museum"
+        },
+        "ja": {
+          "language": "ja",
+          "value": "空軍武器博物館"
+        },
+        "zh": {
+          "language": "zh",
+          "value": "空軍裝備博物館"
+        }
+      },
+      "descriptions": {
+        "he": {
+          "language": "he",
+          "value": "מוזיאון בארצות הברית"
+        },
+        "id": {
+          "language": "id",
+          "value": "museum di Amerika Serikat"
+        },
+        "ar": {
+          "language": "ar",
+          "value": "متحف في الولايات المتحدة الأمريكية"
+        },
+        "nl": {
+          "language": "nl",
+          "value": "museum in Florida, Verenigde Staten van Amerika"
+        },
+        "de": {
+          "language": "de",
+          "value": "Museum in den Vereinigten Staaten"
+        },
+        "pt": {
+          "language": "pt",
+          "value": "Museu em Flórida, Estados Unidos"
+        },
+        "eo": {
+          "language": "eo",
+          "value": "muzeo en Usono"
+        },
+        "fi": {
+          "language": "fi",
+          "value": "museo Yhdysvalloissa"
+        },
+        "en": {
+          "language": "en",
+          "value": "museum in Florida, United States"
+        },
+        "uk": {
+          "language": "uk",
+          "value": "музей у США"
+        }
+      },
+      "aliases": {
+        "ja": [
+          {
+            "language": "ja",
+            "value": "空軍兵装博物館"
+          },
+          {
+            "language": "ja",
+            "value": "国立空軍武器博物館"
+          },
+          {
+            "language": "ja",
+            "value": "空軍武装博物館"
+          },
+          {
+            "language": "ja",
+            "value": "空軍兵器博物館"
+          }
+        ]
+      },
+      "claims": {
+        "P373": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P373",
+              "hash": "c8b47096cb5be18fac22563c81bc86ffe1b2cfb7",
+              "datavalue": {
+                "value": "Air Force Armament Museum",
+                "type": "string"
+              },
+              "datatype": "string"
+            },
+            "type": "statement",
+            "id": "q4697880$9F27E784-7A2D-4FA9-AB77-B28CE93B1F2B",
+            "rank": "normal",
+            "references": [
+              {
+                "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+                "snaks": {
+                  "P143": [
+                    {
+                      "snaktype": "value",
+                      "property": "P143",
+                      "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                      "datavalue": {
+                        "value": {
+                          "entity-type": "item",
+                          "numeric-id": 328,
+                          "id": "Q328"
+                        },
+                        "type": "wikibase-entityid"
+                      },
+                      "datatype": "wikibase-item"
+                    }
+                  ]
+                },
+                "snaks-order": [
+                  "P143"
+                ]
+              }
+            ]
+          }
+        ],
+        "P625": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P625",
+              "hash": "b515e9c140c937aff3a6a0b6743046f6b170e3ac",
+              "datavalue": {
+                "value": {
+                  "latitude": 30.4662,
+                  "longitude": -86.5615,
+                  "altitude": null,
+                  "precision": 0.0001,
+                  "globe": "http://www.wikidata.org/entity/Q2"
+                },
+                "type": "globecoordinate"
+              },
+              "datatype": "globe-coordinate"
+            },
+            "type": "statement",
+            "id": "q4697880$6C0E899E-0ADF-47A5-8A5A-D3B6D00D2F89",
+            "rank": "normal",
+            "references": [
+              {
+                "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+                "snaks": {
+                  "P143": [
+                    {
+                      "snaktype": "value",
+                      "property": "P143",
+                      "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                      "datavalue": {
+                        "value": {
+                          "entity-type": "item",
+                          "numeric-id": 328,
+                          "id": "Q328"
+                        },
+                        "type": "wikibase-entityid"
+                      },
+                      "datatype": "wikibase-item"
+                    }
+                  ]
+                },
+                "snaks-order": [
+                  "P143"
+                ]
+              }
+            ]
+          }
+        ],
+        "P17": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P17",
+              "hash": "be4c6eafa2984964f04be85667263f5642ba1a72",
+              "datavalue": {
+                "value": {
+                  "entity-type": "item",
+                  "numeric-id": 30,
+                  "id": "Q30"
+                },
+                "type": "wikibase-entityid"
+              },
+              "datatype": "wikibase-item"
+            },
+            "type": "statement",
+            "id": "q4697880$92C6B5D1-1946-4DB3-80B1-FCF008CD699B",
+            "rank": "normal",
+            "references": [
+              {
+                "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+                "snaks": {
+                  "P143": [
+                    {
+                      "snaktype": "value",
+                      "property": "P143",
+                      "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                      "datavalue": {
+                        "value": {
+                          "entity-type": "item",
+                          "numeric-id": 328,
+                          "id": "Q328"
+                        },
+                        "type": "wikibase-entityid"
+                      },
+                      "datatype": "wikibase-item"
+                    }
+                  ]
+                },
+                "snaks-order": [
+                  "P143"
+                ]
+              }
+            ]
+          }
+        ],
+        "P131": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P131",
+              "hash": "3e4d7340342fb85f3ad7554db33a88603d7ffbce",
+              "datavalue": {
+                "value": {
+                  "entity-type": "item",
+                  "numeric-id": 812,
+                  "id": "Q812"
+                },
+                "type": "wikibase-entityid"
+              },
+              "datatype": "wikibase-item"
+            },
+            "type": "statement",
+            "id": "q4697880$5040442E-4FA8-44E4-B071-8CCA82583821",
+            "rank": "normal",
+            "references": [
+              {
+                "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+                "snaks": {
+                  "P143": [
+                    {
+                      "snaktype": "value",
+                      "property": "P143",
+                      "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                      "datavalue": {
+                        "value": {
+                          "entity-type": "item",
+                          "numeric-id": 328,
+                          "id": "Q328"
+                        },
+                        "type": "wikibase-entityid"
+                      },
+                      "datatype": "wikibase-item"
+                    }
+                  ]
+                },
+                "snaks-order": [
+                  "P143"
+                ]
+              }
+            ]
+          }
+        ],
+        "P856": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P856",
+              "hash": "1f8cacabeb7151765568aa2e6fa3f1f5b348db45",
+              "datavalue": {
+                "value": "http://www.afarmamentmuseum.com/",
+                "type": "string"
+              },
+              "datatype": "url"
+            },
+            "type": "statement",
+            "qualifiers": {
+              "P407": [
+                {
+                  "snaktype": "value",
+                  "property": "P407",
+                  "hash": "daf1c4fcb58181b02dff9cc89deb084004ddae4b",
+                  "datavalue": {
+                    "value": {
+                      "entity-type": "item",
+                      "numeric-id": 1860,
+                      "id": "Q1860"
+                    },
+                    "type": "wikibase-entityid"
+                  },
+                  "datatype": "wikibase-item"
+                }
+              ]
+            },
+            "qualifiers-order": [
+              "P407"
+            ],
+            "id": "Q4697880$09F4C83D-304C-4510-93F3-83F0BF7DB554",
+            "rank": "normal",
+            "references": [
+              {
+                "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+                "snaks": {
+                  "P143": [
+                    {
+                      "snaktype": "value",
+                      "property": "P143",
+                      "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                      "datavalue": {
+                        "value": {
+                          "entity-type": "item",
+                          "numeric-id": 328,
+                          "id": "Q328"
+                        },
+                        "type": "wikibase-entityid"
+                      },
+                      "datatype": "wikibase-item"
+                    }
+                  ]
+                },
+                "snaks-order": [
+                  "P143"
+                ]
+              }
+            ]
+          }
+        ],
+        "P571": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P571",
+              "hash": "6cb2b2f1035a9ec3ced6bb92bfcba34b662b1225",
+              "datavalue": {
+                "value": {
+                  "time": "+1975-01-01T00:00:00Z",
+                  "timezone": 0,
+                  "before": 0,
+                  "after": 0,
+                  "precision": 9,
+                  "calendarmodel": "http://www.wikidata.org/entity/Q1985727"
+                },
+                "type": "time"
+              },
+              "datatype": "time"
+            },
+            "type": "statement",
+            "id": "Q4697880$F7BBF50B-D1D9-4F78-90A3-C02B8ED501FC",
+            "rank": "normal",
+            "references": [
+              {
+                "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+                "snaks": {
+                  "P143": [
+                    {
+                      "snaktype": "value",
+                      "property": "P143",
+                      "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                      "datavalue": {
+                        "value": {
+                          "entity-type": "item",
+                          "numeric-id": 328,
+                          "id": "Q328"
+                        },
+                        "type": "wikibase-entityid"
+                      },
+                      "datatype": "wikibase-item"
+                    }
+                  ]
+                },
+                "snaks-order": [
+                  "P143"
+                ]
+              }
+            ]
+          }
+        ],
+        "P18": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P18",
+              "hash": "280eac318e298d1229dcc8f2b4e59cba703214f2",
+              "datavalue": {
+                "value": "MOAB glide bomb.jpg",
+                "type": "string"
+              },
+              "datatype": "commonsMedia"
+            },
+            "type": "statement",
+            "id": "Q4697880$2DED02A4-4CE4-443C-A946-BB429741B05B",
+            "rank": "normal",
+            "references": [
+              {
+                "hash": "fa278ebfc458360e5aed63d5058cca83c46134f1",
+                "snaks": {
+                  "P143": [
+                    {
+                      "snaktype": "value",
+                      "property": "P143",
+                      "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                      "datavalue": {
+                        "value": {
+                          "entity-type": "item",
+                          "numeric-id": 328,
+                          "id": "Q328"
+                        },
+                        "type": "wikibase-entityid"
+                      },
+                      "datatype": "wikibase-item"
+                    }
+                  ]
+                },
+                "snaks-order": [
+                  "P143"
+                ]
+              }
+            ]
+          }
+        ],
+        "P31": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P31",
+              "hash": "4cb858cccdb4e3c1fbe0aac4e40c2715bed4b17c",
+              "datavalue": {
+                "value": {
+                  "entity-type": "item",
+                  "numeric-id": 33506,
+                  "id": "Q33506"
+                },
+                "type": "wikibase-entityid"
+              },
+              "datatype": "wikibase-item"
+            },
+            "type": "statement",
+            "id": "Q4697880$DEA8CC07-4A28-485B-8B4C-63663320C00F",
+            "rank": "normal"
+          }
+        ],
+        "P276": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P276",
+              "hash": "5ce8975bd3865c2dcf0cc8e5ce83ae84bf9d964f",
+              "datavalue": {
+                "value": {
+                  "entity-type": "item",
+                  "numeric-id": 1298115,
+                  "id": "Q1298115"
+                },
+                "type": "wikibase-entityid"
+              },
+              "datatype": "wikibase-item"
+            },
+            "type": "statement",
+            "id": "Q4697880$F5D6BA57-1CEF-4626-BD9E-5A95BDDCC6AD",
+            "rank": "normal",
+            "references": [
+              {
+                "hash": "1065487d1270fc1ff7999b5df26dba64842c6c53",
+                "snaks": {
+                  "P143": [
+                    {
+                      "snaktype": "value",
+                      "property": "P143",
+                      "hash": "e4f6d9441d0600513c4533c672b5ab472dc73694",
+                      "datavalue": {
+                        "value": {
+                          "entity-type": "item",
+                          "numeric-id": 328,
+                          "id": "Q328"
+                        },
+                        "type": "wikibase-entityid"
+                      },
+                      "datatype": "wikibase-item"
+                    }
+                  ],
+                  "P4656": [
+                    {
+                      "snaktype": "value",
+                      "property": "P4656",
+                      "hash": "bfe5d7ba51b0ebda2d40879b15ccf1040bb6207b",
+                      "datavalue": {
+                        "value": "https://en.wikipedia.org/w/index.php?title=Air_Force_Armament_Museum&oldid=922505026",
+                        "type": "string"
+                      },
+                      "datatype": "url"
+                    }
+                  ]
+                },
+                "snaks-order": [
+                  "P143",
+                  "P4656"
+                ]
+              }
+            ]
+          }
+        ],
+        "P646": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P646",
+              "hash": "83bdf4113059f22c3da8a185371a37254603cd82",
+              "datavalue": {
+                "value": "/m/0bhc1w",
+                "type": "string"
+              },
+              "datatype": "external-id"
+            },
+            "type": "statement",
+            "id": "Q4697880$AE439F24-3A50-4C0D-AB1F-D12B8115D789",
+            "rank": "normal"
+          }
+        ],
+        "P10689": [
+          {
+            "mainsnak": {
+              "snaktype": "value",
+              "property": "P10689",
+              "hash": "2e62af5a8cf1e8c9a3693c30a9c6fb89aa81a318",
+              "datavalue": {
+                "value": "178776039",
+                "type": "string"
+              },
+              "datatype": "external-id"
+            },
+            "type": "statement",
+            "id": "Q4697880$33039EEF-559D-46FE-812C-E274BEFD938E",
+            "rank": "normal"
+          }
+        ]
+      },
+      "sitelinks": {
+        "enwiki": {
+          "site": "enwiki",
+          "title": "Air Force Armament Museum",
+          "badges": [],
+          "url": "https://en.wikipedia.org/wiki/Air_Force_Armament_Museum"
+        },
+        "commonswiki": {
+          "site": "commonswiki",
+          "title": "Category:Air Force Armament Museum",
+          "badges": [],
+          "url": "https://commons.wikimedia.org/wiki/Category:Air_Force_Armament_Museum"
+        }
+      }
+    }
+  }
+}

@@ -94,6 +94,29 @@ test.describe('signed in as the owner', () => {
         await expect(page.getByRole('heading', { level: 1, name: 'E2E Pending Cleanup' })).toBeVisible();
     });
 
+    test('the owner approves the member\'s claim on the Gulf Hotel', async ({ page }, testInfo) => {
+        // One project approves the seeded claim; two at once would race.
+        test.skip(testInfo.project.name !== 'desktop', 'desktop only');
+
+        await page.goto('/admin/place-claims');
+        const row = page.getByRole('row', { name: /E2E Gulf Hotel/ });
+        await expect(row).toBeVisible();
+        await expectNoSeriousA11yViolations(page);
+        await row.getByRole('button', { name: 'Approve', exact: true }).click();
+        await page.getByRole('alertdialog', { name: 'Approve' }).getByRole('button', { name: 'Confirm' }).click();
+        await expect(page.getByText('Approved. The member has been told.')).toBeVisible();
+    });
+
+    test('the owner opens Places and Reports', async ({ page }) => {
+        await page.goto('/admin/places');
+        await expect(page.getByRole('heading', { name: 'Places', exact: true })).toBeVisible();
+        await expectNoSeriousA11yViolations(page);
+
+        await page.goto('/admin/place-reports');
+        await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toBeVisible();
+        await expectNoSeriousA11yViolations(page);
+    });
+
     test('the owner sees the approved Navarre Beach photo', async ({ page }) => {
         await page.goto('/admin/gallery-photos?tab=approved');
         await expect(page.getByRole('link', { name: 'Navarre Beach' }).first()).toBeVisible();

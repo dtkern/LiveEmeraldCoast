@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Models\Beach;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 final class BeachRepository
@@ -116,5 +118,23 @@ final class BeachRepository
         $beach->fill($attributes)->save();
 
         return $beach;
+    }
+
+    /**
+     * Beaches with a Wikidata id and no picture, never looked up or last
+     * looked up before $checkedBefore, least recently looked up first.
+     *
+     * @return Collection<int, Beach>
+     */
+    public function needingWikimediaPicture(CarbonInterface $checkedBefore, int $limit): Collection
+    {
+        return Beach::query()
+            ->whereNotNull('wikidata')
+            ->whereNull('main_media_id')
+            ->where(fn (Builder $query) => $query->whereNull('wikimedia_checked_at')->orWhere('wikimedia_checked_at', '<', $checkedBefore))
+            ->orderBy('wikimedia_checked_at')
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
     }
 }

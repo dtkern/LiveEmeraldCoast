@@ -3,12 +3,16 @@
 declare(strict_types=1);
 
 use App\Actions\Event\ApproveEventAction;
+use App\Actions\PlaceClaim\ClaimPlaceAction;
 use App\Console\Commands\BrowserSeedCommand;
+use App\Enums\ActivityCategory;
 use App\Enums\AdSlot;
 use App\Enums\ConditionsKind;
 use App\Enums\PageKind;
+use App\Enums\PlaceKind;
 use App\Enums\ReviewStatus;
 use App\Enums\RipCurrentRisk;
+use App\Models\Activity;
 use App\Models\Beach;
 use App\Models\ConditionsReading;
 use App\Models\Event;
@@ -16,12 +20,16 @@ use App\Models\GalleryPhoto;
 use App\Models\HouseAd;
 use App\Models\Media;
 use App\Models\Page;
+use App\Models\Place;
+use App\Models\PlaceClaim;
+use App\Models\PlaceReport;
 use App\Models\Post;
 use App\Models\Town;
 use App\Models\User;
 use App\Repositories\EventRepository;
 use App\Services\Conditions\BeachConditionsService;
 use App\Services\Content\SectionRegistry;
+use App\Services\Settings\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -122,6 +130,41 @@ it('seeds the member, the events and the gallery photo, the same way every time'
     'a Wednesday' => ['2026-12-23 18:00'],
     'a Sunday night' => ['2026-12-28 04:30'],
 ]);
+
+it('seeds the places, the activities and the Booking.com link, the same way every time', function (): void {
+    $this->artisan('lec:browser:seed')->assertSuccessful();
+    $museum = Place::where('name', 'E2E Fishing Museum')->sole();
+    $grill = Place::where('name', 'E2E Harbor Grill')->sole();
+    $member = User::where('email', BrowserSeedCommand::MEMBER_EMAIL)->sole();
+    app(ClaimPlaceAction::class)->execute($member, $museum, 'Owner', '(850) 555-0100');
+    $museum->update(['claimed_by_id' => $member->id, 'opening_hours' => 'Changed by a test', 'locked_fields' => ['opening_hours']]);
+    PlaceReport::factory()->count(3)->create(['place_id' => $grill->id]);
+    $grill->update(['hidden_by_reports_at' => now()]);
+    $this->artisan('lec:browser:seed')->assertSuccessful();
+
+    $places = Place::where('name', 'like', 'E2E %')->with('town')->orderBy('name')->get();
+    $activities = Activity::where('title', 'like', 'E2E %')->orderBy('title')->get();
+
+    expect($places->pluck('name')->all())->toBe(['E2E Fishing Museum', 'E2E Gulf Hotel', 'E2E Harbor Grill'])
+        ->and($places->pluck('kind')->all())->toBe([PlaceKind::Museum, PlaceKind::Hotel, PlaceKind::Restaurant])
+        ->and($places->pluck('town.slug')->unique()->all())->toBe(['destin'])
+        ->and($places->whereNotNull('claimed_by_id'))->toHaveCount(0)
+        ->and($places->whereNotNull('hidden_by_reports_at'))->toHaveCount(0)
+        ->and($places->firstWhere('name', 'E2E Fishing Museum')->opening_hours)->toBe('Tu-Sa 09:00-16:30')
+        ->and($places->firstWhere('name', 'E2E Fishing Museum')->locked_fields)->toBeNull()
+        ->and(PlaceClaim::pluck('place_id')->all())->toBe([$places->firstWhere('name', 'E2E Gulf Hotel')->id])
+        ->and(PlaceClaim::first()->status)->toBe(ReviewStatus::Pending)
+        ->and(PlaceReport::count())->toBe(0)
+        ->and($activities->pluck('title')->all())->toBe(['E2E Deep Sea Fishing', 'E2E Sunset Dolphin Cruise'])
+        ->and($activities->pluck('category')->all())->toBe([ActivityCategory::Fishing, ActivityCategory::Dolphins])
+        ->and(app(Settings::class)->get('affiliates.booking.pattern'))->toBe('https://www.booking.com/searchresults.html?ss={query}&aid=e2e')
+        ->and(app(Settings::class)->get('affiliates.booking.on'))->toBeTrue();
+
+    $hotel = $places->firstWhere('name', 'E2E Gulf Hotel');
+    $this->get('/stay?area=destin')->assertOk()->assertSee('E2E Gulf Hotel');
+    $this->get("/places/{$hotel->slug}")->assertOk()->assertSee('Check rates on Booking.com');
+    $this->get('/things-to-do?area=destin')->assertOk()->assertSee('E2E Sunset Dolphin Cruise')->assertSee('E2E Fishing Museum');
+});
 
 it('seeds one running own ad per placed slot and the legal pages, the same way every time', function (): void {
     $this->artisan('lec:browser:seed')->assertSuccessful();

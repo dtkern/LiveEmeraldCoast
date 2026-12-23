@@ -10,11 +10,14 @@ use App\Data\SeoImage;
 use App\Data\SeoMeta;
 use App\Enums\EventStatus;
 use App\Enums\PageKind;
+use App\Enums\PlaceCategory;
+use App\Models\Activity;
 use App\Models\Area;
 use App\Models\Beach;
 use App\Models\Event;
 use App\Models\Media;
 use App\Models\Page;
+use App\Models\Place;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Town;
@@ -243,6 +246,140 @@ final readonly class SeoMetaBuilder
                 ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
                 ['name' => 'Events', 'url' => self::canonicalFor('/events')],
             ])]);
+    }
+
+    /**
+     * "{name}, {town}"; "{kind} in {town}, Florida: {cuisines}. Address,
+     * hours, phone and map."; the main picture to share.
+     */
+    public function forPlace(Place $place): SeoMeta
+    {
+        $town = $place->town->name;
+        $cuisine = $place->cuisine === null || $place->cuisine === [] ? '' : ': '.implode(', ', $place->cuisine);
+
+        $seo = $this->build(
+            $place,
+            "{$place->name}, {$town}",
+            "{$place->kind->label()} in {$town}, Florida{$cuisine}. Address, hours, phone and map.",
+            $place->mainPhoto,
+            '/places/'.$place->slug,
+        );
+
+        return $seo->withJsonLd([
+            $this->jsonLd->place($place, $seo->canonical, $seo->ogImage?->url),
+            $this->jsonLd->breadcrumbs([
+                ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+                ['name' => $place->category->label(), 'url' => self::canonicalFor(self::placesPath($place->category))],
+                ['name' => $place->name, 'url' => $seo->canonical],
+            ]),
+        ]);
+    }
+
+    /**
+     * `/eat` or `/stay`, of one area or every area; the canonical keeps a
+     * chosen area and the page, as forEvents.
+     */
+    public function forPlaces(PlaceCategory $category, ?Area $area, int $page = 1, bool $chosen = false): SeoMeta
+    {
+        $what = $category === PlaceCategory::Stay ? 'Places to stay' : 'Places to eat';
+        $title = $area === null ? "{$what} on the Emerald Coast" : "{$what} in {$area->name}";
+        $where = $area === null ? "Florida's Emerald Coast, from Panama City to Pensacola" : "the {$area->name} area of Florida's Emerald Coast";
+        $path = self::placesPath($category);
+
+        $seo = $this->build(
+            new NoSeoFields,
+            $page > 1 ? "{$title} — page {$page}" : $title,
+            $category === PlaceCategory::Stay
+                ? "Hotels, motels, guest houses, campgrounds and RV parks in {$where}, with maps and contacts."
+                : "Restaurants, cafés, bars and ice cream in {$where}, with hours, maps and contacts.",
+            null,
+            $path,
+        );
+
+        $query = array_filter([
+            'area' => $chosen ? ($area === null ? 'all' : $area->slug) : null,
+            'page' => $page > 1 ? $page : null,
+        ]);
+
+        return $seo->withCanonical($seo->canonical.($query === [] ? '' : '?'.http_build_query($query)))
+            ->withJsonLd([$this->jsonLd->breadcrumbs([
+                ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+                ['name' => $category->label(), 'url' => self::canonicalFor($path)],
+            ])]);
+    }
+
+    /**
+     * "{title} in {town}" (the title alone when it names the town); the
+     * summary; the partner's picture to share.
+     */
+    public function forActivity(Activity $activity): SeoMeta
+    {
+        $town = $activity->town->name;
+
+        $seo = $this->build(
+            $activity,
+            Str::contains($activity->title, $town, ignoreCase: true) ? $activity->title : "{$activity->title} in {$town}",
+            self::filled($activity->summary) ?? "{$activity->category->label()} in {$town}, Florida: {$activity->title}.",
+            null,
+            '/things-to-do/'.$activity->slug,
+        );
+
+        $image = SafeLink::web($activity->image_url);
+
+        if ($image !== null && $this->mediaRepository->find($activity->og_image_media_id) === null) {
+            $seo = $seo->withOgImage(new SeoImage($image, null, null, $activity->title));
+        }
+
+        return $seo->withJsonLd([
+            $this->jsonLd->activity($activity, $seo->canonical),
+            $this->jsonLd->breadcrumbs([
+                ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+                ['name' => 'Things to do', 'url' => self::canonicalFor('/things-to-do')],
+                ['name' => $activity->title, 'url' => $seo->canonical],
+            ]),
+        ]);
+    }
+
+    /**
+     * `/things-to-do` of one area or every area; the canonical keeps a
+     * chosen area and the page, as forEvents.
+     */
+    public function forActivities(?Area $area, int $page = 1, bool $chosen = false): SeoMeta
+    {
+        $title = $area === null ? 'Things to do on the Emerald Coast' : "Things to do in {$area->name}";
+
+        $seo = $this->build(
+            new NoSeoFields,
+            $page > 1 ? "{$title} — page {$page}" : $title,
+            $area === null
+                ? "Dolphin cruises, fishing trips, snorkeling, attractions and museums on Florida's Emerald Coast, from Panama City to Pensacola."
+                : "Dolphin cruises, fishing trips, snorkeling, attractions and museums in the {$area->name} area of Florida's Emerald Coast.",
+            null,
+            '/things-to-do',
+        );
+
+        $query = array_filter([
+            'area' => $chosen ? ($area === null ? 'all' : $area->slug) : null,
+            'page' => $page > 1 ? $page : null,
+        ]);
+
+        return $seo->withCanonical($seo->canonical.($query === [] ? '' : '?'.http_build_query($query)))
+            ->withJsonLd([$this->jsonLd->breadcrumbs([
+                ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+                ['name' => 'Things to do', 'url' => self::canonicalFor('/things-to-do')],
+            ])]);
+    }
+
+    /**
+     * The list a place category lives in.
+     */
+    public static function placesPath(PlaceCategory $category): string
+    {
+        return match ($category) {
+            PlaceCategory::Eat => '/eat',
+            PlaceCategory::Stay => '/stay',
+            PlaceCategory::Do => '/things-to-do',
+        };
     }
 
     public function forAreas(): SeoMeta

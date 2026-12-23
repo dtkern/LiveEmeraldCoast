@@ -55,6 +55,24 @@ test.describe('signed in as a member', () => {
 
         await expect(page.getByText('Thanks! Your photos will appear once they\'re reviewed.')).toBeVisible();
     });
+
+    test('the member claims the fishing museum and sees the request waiting', async ({ page }, testInfo) => {
+        // One project claims the seeded museum; a second claim by the same member is refused.
+        test.skip(testInfo.project.name !== 'desktop', 'desktop only');
+
+        await page.goto('/places/e2e-fishing-museum-destin');
+        await Promise.all([page.waitForURL('**/account/places/claim/e2e-fishing-museum-destin'), page.getByRole('link', { name: 'Claim this page' }).click()]);
+
+        await expect(page.getByRole('heading', { name: 'Manage E2E Fishing Museum' })).toBeVisible();
+        await expectNoSeriousA11yViolations(page);
+        await page.getByRole('textbox', { name: 'Your role at the business' }).fill('Curator');
+        await page.getByRole('textbox', { name: 'A business phone or email we can check' }).fill('(850) 555-0103');
+        await Promise.all([page.waitForURL('**/account/places'), page.getByRole('button', { name: 'Send my request' }).click()]);
+
+        const requests = page.getByRole('region', { name: 'Your requests' });
+        await expect(requests.getByRole('listitem').filter({ hasText: 'E2E Fishing Museum' })).toContainText('Waiting for review');
+        await expectNoSeriousA11yViolations(page);
+    });
 });
 
 test('signing up asks for a display name', async ({ page }) => {

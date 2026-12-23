@@ -23,7 +23,7 @@ return [
     */
     'reserved_slugs' => [
         'admin', 'api', 'areas', 'account', 'advertise', 'beaches', 'blog', 'build', 'css', 'eat', 'events', 'filament', 'fonts', 'js',
-        'livewire', 'login', 'members', 'newsletter', 'preview', 'register', 'robots.txt', 'saved',
+        'livewire', 'login', 'members', 'newsletter', 'places', 'preview', 'register', 'robots.txt', 'saved',
         'sitemap.xml', 'stay', 'storage', 'things-to-do', 'town', 'towns', 'up',
     ],
 
@@ -51,6 +51,25 @@ return [
             'youtube' => null,
             'pinterest' => null,
             'linkedin' => null,
+        ],
+        /** Booking links: a pattern from each program's link tool, and its switch. */
+        'affiliates' => [
+            'booking' => ['pattern' => null, 'on' => false],
+            'expedia' => ['pattern' => null, 'on' => false],
+            'getyourguide' => ['pattern' => null, 'on' => false],
+        ],
+        /** Google's live hours and rating on place pages: off until the owner switches it on, with a monthly call cap. */
+        'google_places' => [
+            'on' => false,
+            'monthly_cap' => 0,
+        ],
+        /** The stock picture (media id) per place category and per activity category. */
+        'pictures' => [
+            'category' => [
+                'eat' => null, 'stay' => null, 'do' => null,
+                'fishing' => null, 'dolphins' => null, 'snorkeling' => null, 'paddling' => null, 'water_sports' => null,
+                'cruises' => null, 'food_drink' => null, 'outdoors' => null, 'tours' => null,
+            ],
         ],
     ],
 
