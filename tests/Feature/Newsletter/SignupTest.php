@@ -219,3 +219,11 @@ it('shows the full form with the extra areas on the newsletter page', function (
         ->assertSee('name="extra_area_ids[]"', false)
         ->assertSee('Your area');
 });
+
+it('keeps the first unsubscribe time when unsubscribed twice', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2027-03-10 15:00', 'UTC'));
+    $s = app(UnsubscribeAction::class)->execute(Subscriber::factory()->confirmed()->create());
+    $this->travel(1)->days();
+
+    expect(app(UnsubscribeAction::class)->execute($s)->unsubscribed_at?->toDateTimeString())->toBe('2027-03-10 15:00:00');
+});

@@ -3,6 +3,7 @@
     link `rel="nofollow sponsored noopener"` (whatever its host).
     `band`: a full-width band with the photo, the headline, the text and a button.
     `inline`: one line under a heading, with a 48 px thumbnail.
+    `imageUrl` (the dashboard preview of a photo still being uploaded) replaces the library picture.
 --}}
 @php($rel = 'nofollow sponsored noopener')
 @if (($variant ?? 'band') === 'inline')
@@ -18,7 +19,11 @@
     <section class="mt-12 bg-band text-navy" data-sponsored-card="band" aria-label="Sponsored">
         <div class="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-8 md:flex-row md:items-center md:gap-8 md:px-6">
             <div class="md:w-2/5 md:shrink-0">
-                <x-site.picture :media="$ad->media" sizes="(min-width: 768px) 40vw, 100vw" class="aspect-video w-full rounded-xl object-cover" />
+                @if (! empty($imageUrl))
+                    <img src="{{ $imageUrl }}" alt="" class="aspect-video w-full rounded-xl object-cover">
+                @else
+                    <x-site.picture :media="$ad->media" sizes="(min-width: 768px) 40vw, 100vw" class="aspect-video w-full rounded-xl object-cover" />
+                @endif
             </div>
             <div>
                 <p class="text-xs font-bold uppercase tracking-wider text-muted-text">Sponsored</p>

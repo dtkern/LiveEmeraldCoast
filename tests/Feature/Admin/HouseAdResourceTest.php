@@ -13,6 +13,7 @@ use App\Models\HouseAd;
 use App\Models\Media;
 use App\Models\User;
 use Database\Seeders\AreaSeeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Livewire\Livewire;
 
@@ -112,4 +113,44 @@ it('previews the card from the form as visitors see it', function (): void {
         ->assertSee('data-sponsored-card=&quot;band&quot;', false)
         ->assertSee('Find your beach home')
         ->assertSee($media->url(960), false);
+});
+
+it('names the photo of each ad in the list, so its row link has a text', function (): void {
+    $this->actingAs(User::factory()->owner()->create());
+    HouseAd::factory()->create(['name' => 'Spring promo']);
+
+    $this->get(HouseAdResource::getUrl('index'))->assertOk()->assertSee('alt="Photo of Spring promo"', false);
+});
+
+it("shows the Action's errors on the new ad form", function (): void {
+    $this->actingAs(User::factory()->owner()->create());
+
+    Livewire::test(CreateHouseAd::class)
+        ->fillForm([
+            'name' => 'Spring promo',
+            'headline' => 'Find your beach home',
+            'body' => 'Local help from a coast native.',
+            'button_label' => 'Learn more',
+            'url' => 'javascript:alert(1)',
+            'media_id' => [(string) Media::factory()->create()->id],
+            'slots' => [AdSlot::HomeFeature->value],
+        ])
+        ->call('create')
+        ->assertHasFormErrors(['url']);
+
+    expect(HouseAd::count())->toBe(0);
+});
+
+it('previews the card with a photo still being uploaded', function (): void {
+    $this->actingAs(User::factory()->owner()->create());
+
+    Livewire::test(CreateHouseAd::class)
+        ->fillForm([
+            'headline' => 'Find your beach home',
+            'button_label' => 'Learn more',
+            'media_id' => [UploadedFile::fake()->image('photo.png', 1200, 800)],
+        ])
+        ->assertSee('data-sponsored-card=&quot;band&quot;', false)
+        ->assertSee('/preview-file/', false)
+        ->assertDontSee('Add a photo, a headline and a button label to see the card.');
 });

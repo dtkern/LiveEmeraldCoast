@@ -42,11 +42,6 @@ final class SubscriberResource extends Resource
         return app(SubscriberRepository::class)->query()->with(['homeArea', 'extraAreas']);
     }
 
-    public static function canCreate(): bool
-    {
-        return false;
-    }
-
     public static function table(Table $table): Table
     {
         $timezone = (string) config('lec.display_timezone');

@@ -34,6 +34,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
  * The owner's own ads: sponsored cards rotated in every slot no one has
@@ -79,7 +80,7 @@ final class HouseAdResource extends Resource
                     ->view('filament.forms.house-ad-preview')
                     ->dehydrated(false)
                     ->columnSpanFull()
-                    ->viewData(fn (Get $get): array => ['ad' => self::previewAd($get)]),
+                    ->viewData(fn (Get $get): array => ['preview' => self::preview($get)]),
             ]),
             Section::make('Where and when')->columnSpan(1)->schema([
                 CheckboxList::make('slots')->label('Slots')->required()->options(AdSlot::options()),
@@ -99,7 +100,8 @@ final class HouseAdResource extends Resource
             ->defaultSort('id', 'desc')
             ->columns([
                 ImageColumn::make('thumbnail')->label('Photo')
-                    ->getStateUsing(fn (HouseAd $record): string => $record->media->url(480))->imageHeight(40),
+                    ->getStateUsing(fn (HouseAd $record): string => $record->media->url(480))->imageHeight(40)
+                    ->extraImgAttributes(fn (HouseAd $record): array => ['alt' => "Photo of {$record->name}"]),
                 TextColumn::make('name')->label('Name')->searchable()->sortable(),
                 TextColumn::make('headline')->label('Headline')->searchable()->limit(50),
                 TextColumn::make('slots')->label('Slots')->badge()
@@ -119,16 +121,21 @@ final class HouseAdResource extends Resource
     }
 
     /**
-     * The card the form's state makes (unsaved), or null until it has a
-     * photo, a headline and a button label.
+     * The card the form's state makes (unsaved) and, for a photo still being
+     * uploaded, its temporary address; null until the form has a photo, a
+     * headline and a button label.
+     *
+     * @return array{ad: HouseAd, image_url: string|null}|null
      */
-    public static function previewAd(Get $get): ?HouseAd
+    public static function preview(Get $get): ?array
     {
-        $media = app(MediaRepository::class)->find(MediaPicker::idOf($get('media_id')));
+        $state = $get('media_id');
+        $upload = collect(is_array($state) ? $state : [$state])->first(fn (mixed $file): bool => $file instanceof TemporaryUploadedFile);
+        $media = app(MediaRepository::class)->find(MediaPicker::idOf($state));
         $headline = trim((string) $get('headline'));
         $button = trim((string) $get('button_label'));
 
-        if ($media === null || $headline === '' || $button === '') {
+        if (($media === null && $upload === null) || $headline === '' || $button === '') {
             return null;
         }
 
@@ -139,7 +146,12 @@ final class HouseAdResource extends Resource
             'url' => SafeLink::web($get('url')) ?? '#',
         ]);
 
-        return $ad->setRelation('media', $media);
+        if ($media !== null) {
+            return ['ad' => $ad->setRelation('media', $media), 'image_url' => null];
+        }
+
+        /** @var TemporaryUploadedFile $upload */
+        return ['ad' => $ad, 'image_url' => $upload->temporaryUrl()];
     }
 
     /**
