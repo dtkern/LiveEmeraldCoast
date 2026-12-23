@@ -40,6 +40,17 @@ final class SubscriberRepository
     }
 
     /**
+     * Creates the address, or returns the row another request created first
+     * (the unique email key decides; `wasRecentlyCreated` tells which).
+     *
+     * @param  array<string, mixed>  $values
+     */
+    public function createOrFirst(string $email, array $values): Subscriber
+    {
+        return Subscriber::query()->createOrFirst(['email' => $email], $values);
+    }
+
+    /**
      * @param  array<string, mixed>  $attributes
      */
     public function update(Subscriber $subscriber, array $attributes): Subscriber

@@ -13,7 +13,9 @@ use Carbon\CarbonImmutable;
 use Database\Seeders\AreaSeeder;
 use Database\Seeders\BeachSeeder;
 use Database\Seeders\HomePageSeeder;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 
@@ -137,8 +139,42 @@ it('makes an unsubscribed address confirm again when it signs up again', functio
 
     $this->post('/newsletter', ['email' => 'sandy@example.test', 'home_area_id' => $area->id])->assertSessionHas('status', THANKS);
 
-    expect($s->fresh())->status->toBe(SubscriberStatus::Pending)->unsubscribed_at->toBeNull();
+    expect($s->fresh())->status->toBe(SubscriberStatus::Pending)->unsubscribed_at->not->toBeNull();
     Notification::assertSentOnDemandTimes(ConfirmSubscription::class, 1);
+});
+
+it('keeps the opt-out time of a re-signed address until it confirms', function (): void {
+    Notification::fake();
+    $this->travelTo(CarbonImmutable::parse('2027-03-10 15:00', 'UTC'));
+    $s = app(UnsubscribeAction::class)->execute(Subscriber::factory()->confirmed()->create(['email' => 'sandy@example.test']));
+    $this->travel(1)->days();
+
+    app(SubscribeAction::class)->execute('sandy@example.test', Area::first()->id, [], null);
+    expect($s->fresh()->unsubscribed_at?->toDateTimeString())->toBe('2027-03-10 15:00:00');
+
+    app(ConfirmSubscriptionAction::class)->execute($s->fresh());
+    expect($s->fresh())->status->toBe(SubscriberStatus::Confirmed)->unsubscribed_at->toBeNull();
+});
+
+it('answers a double-click on a new address with one subscriber, not an error', function (): void {
+    Notification::fake();
+    $area = Area::first();
+    $raced = false;
+    DB::listen(function (QueryExecuted $query) use (&$raced, $area): void {
+        if (! $raced && str_starts_with($query->sql, 'select * from `subscribers` where `email`')) {
+            $raced = true;
+            DB::table('subscribers')->insert([
+                'email' => 'sandy@example.test', 'home_area_id' => $area->id, 'status' => 'pending',
+                'confirmation_sent_at' => now(), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+    });
+
+    $this->post('/newsletter', ['email' => 'sandy@example.test', 'home_area_id' => $area->id])
+        ->assertRedirect()->assertSessionHas('status', THANKS);
+
+    expect($raced)->toBeTrue()
+        ->and(Subscriber::where('email', 'sandy@example.test')->count())->toBe(1);
 });
 
 it('stores nothing when the hidden field is filled', function (): void {
