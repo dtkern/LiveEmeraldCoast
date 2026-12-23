@@ -6,6 +6,7 @@ use App\Actions\Event\ApproveEventAction;
 use App\Actions\PlaceClaim\ClaimPlaceAction;
 use App\Console\Commands\BrowserSeedCommand;
 use App\Enums\ActivityCategory;
+use App\Enums\AdSlot;
 use App\Enums\ConditionsKind;
 use App\Enums\PageKind;
 use App\Enums\PlaceKind;
@@ -16,6 +17,7 @@ use App\Models\Beach;
 use App\Models\ConditionsReading;
 use App\Models\Event;
 use App\Models\GalleryPhoto;
+use App\Models\HouseAd;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\Place;
@@ -62,7 +64,7 @@ it('seeds the browser suite content, the same way every time', function (): void
         ->and(Post::query()->where('slug', 'e2e-post')->sole()->isLive())->toBeTrue()
         ->and(Post::query()->where('slug', 'e2e-post')->sole()->cover_media_id)->not->toBeNull()
         ->and(User::count())->toBe(2)   // the owner and the E2E member (1C)
-        ->and(Page::count())->toBe(5)
+        ->and(Page::count())->toBe(8)   // + privacy, terms and affiliate disclosure (1E-a)
         ->and(Post::count())->toBe(1)
         ->and(Media::count())->toBe(3);   // two pictures and the Navarre Beach member photo (1C)
 
@@ -162,6 +164,29 @@ it('seeds the places, the activities and the Booking.com link, the same way ever
     $this->get('/stay?area=destin')->assertOk()->assertSee('E2E Gulf Hotel');
     $this->get("/places/{$hotel->slug}")->assertOk()->assertSee('Check rates on Booking.com');
     $this->get('/things-to-do?area=destin')->assertOk()->assertSee('E2E Sunset Dolphin Cruise')->assertSee('E2E Fishing Museum');
+});
+
+it('seeds one running own ad per placed slot and the legal pages, the same way every time', function (): void {
+    $this->artisan('lec:browser:seed')->assertSuccessful();
+    HouseAd::where('headline', 'E2E home feature')->update(['is_active' => false, 'ends_on' => '2020-01-01']);
+    $other = HouseAd::factory()->create(['slots' => [AdSlot::HomeFeature], 'headline' => 'Made by hand', 'media_id' => Media::query()->value('id')]);
+    $this->artisan('lec:browser:seed')->assertSuccessful();
+
+    $ads = HouseAd::where('headline', 'like', 'E2E %')->orderBy('headline')->get();
+
+    expect($ads->pluck('headline')->all())->toBe(['E2E area sponsor', 'E2E conditions sponsor', 'E2E home feature'])
+        ->and($ads->map(fn (HouseAd $ad): array => $ad->slots->map(fn (AdSlot $slot): string => $slot->value)->all())->all())
+        ->toBe([['area_sponsor'], ['conditions_sponsor'], ['home_feature']])
+        ->and($ads->every(fn (HouseAd $ad): bool => $ad->is_active && $ad->starts_on === null && $ad->ends_on === null && ($ad->area_ids ?? []) === []))->toBeTrue()
+        ->and($ads->pluck('media_id')->unique())->toHaveCount(1)
+        ->and($other->fresh()->is_active)->toBeFalse()
+        ->and(Media::count())->toBe(3)
+        ->and(Page::whereIn('slug', ['privacy', 'terms', 'affiliate-disclosure'])->where('status', 'published')->count())->toBe(3);
+
+    $this->get('/')->assertOk()->assertSee('E2E home feature');
+    $this->get('/areas/destin')->assertOk()->assertSee('E2E area sponsor');
+    $this->get('/beaches/navarre-beach')->assertOk()->assertSee('E2E conditions sponsor');
+    $this->get('/privacy')->assertOk();
 });
 
 it('refuses to run outside local and testing', function (string $environment): void {

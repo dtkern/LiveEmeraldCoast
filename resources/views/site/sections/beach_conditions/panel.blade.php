@@ -9,6 +9,10 @@
             @endif
         </div>
 
+        @if ($sponsor)
+            @include('site.partials.sponsored-card', ['ad' => $sponsor, 'variant' => 'inline'])
+        @endif
+
         @if ($conditions === null || $conditions->isEmpty())
             <p class="mt-4">Conditions are not available right now.</p>
         @else

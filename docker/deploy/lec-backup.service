@@ -1,0 +1,21 @@
+# Daily backup of production: database dump and media archive, plus an
+# optional encrypted off-site copy. Started by lec-backup.timer; installed in
+# /etc/systemd/system by docs/runbook.md, 6.
+[Unit]
+Description=LiveEmeraldCoast backup (database dump and media archive)
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/liveemeraldcoast/backup.env
+ExecStart=/usr/local/sbin/lec-backup
+CacheDirectory=restic
+Environment=RESTIC_CACHE_DIR=/var/cache/restic
+# A hung dump or upload must not block every later run.
+TimeoutStartSec=2h
+# Dumps hold personal data: readable by their owner only.
+UMask=0077
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

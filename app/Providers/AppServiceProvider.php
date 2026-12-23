@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Contracts\ConditionsProvider;
+use App\Enums\AdSlot;
 use App\Enums\ImportSource;
 use App\Models\Area;
 use App\Models\Beach;
@@ -18,6 +19,7 @@ use App\Services\Content\LiveSections\BeachesNearbySection;
 use App\Services\Content\LiveSections\EventsInAreaSection;
 use App\Services\Content\LiveSections\PhotoGallerySection;
 use App\Services\Content\LiveSections\PlacesToEatNearbySection;
+use App\Services\Content\LiveSections\SponsoredCardSection;
 use App\Services\Content\LiveSections\ThingsToDoNearbySection;
 use App\Services\Content\LiveSections\TownsInAreaSection;
 use App\Services\Events\EventSync;
@@ -171,6 +173,7 @@ final class AppServiceProvider extends ServiceProvider
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(PhotoGallerySection::class));
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(ThingsToDoNearbySection::class));
         $this->app->make(LiveSectionRegistry::class)->register($this->app->make(PlacesToEatNearbySection::class));
+        $this->app->make(LiveSectionRegistry::class)->register($this->app->make(SponsoredCardSection::class));
 
         $automatic = $this->app->make(AutomaticSections::class);
         $automatic->appendForTown('beach_conditions', 'compact', [], 20);
@@ -179,6 +182,7 @@ final class AppServiceProvider extends ServiceProvider
         $automatic->appendForTown('things_to_do_nearby', 'cards', [], 35);
         $automatic->appendForTown('places_to_eat_nearby', 'cards', [], 40);
         $automatic->appendForTown('photo_gallery', 'grid', [], 60);
+        $automatic->appendForArea('sponsored_card', 'band', ['slot' => AdSlot::AreaSponsor->value], 15);
         $automatic->appendForArea('events_in_area', 'list', ['window' => EventsInAreaSection::UPCOMING], 20);
         $automatic->appendForArea('beaches_nearby', 'list', [], 30);
         $automatic->appendForArea('things_to_do_nearby', 'cards', [], 30);

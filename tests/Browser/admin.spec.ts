@@ -36,6 +36,19 @@ test('the owner renames a page, publishes it and sees it on the site', async ({ 
 test.describe('signed in as the owner', () => {
     test.use({ storageState: OWNER_SESSION });
 
+    test('the owner finds the own ads under Ads', async ({ page }) => {
+        await page.goto('/admin');
+        const expand = page.getByRole('button', { name: 'Expand sidebar' });
+        if (await expand.isVisible()) {
+            await expand.click();
+        }
+        await page.getByRole('navigation').getByRole('link', { name: 'Own ads' }).click();
+
+        await expect(page.getByRole('heading', { level: 1, name: 'Own ads' })).toBeVisible();
+        await expect(page.getByRole('cell', { name: 'E2E home feature' }).first()).toBeVisible();
+        await expectNoSeriousA11yViolations(page);
+    });
+
     test('the owner sees the data feeds', async ({ page }) => {
         await page.goto('/admin/data-feeds');
         await expect(page.getByText('Beach accesses (Florida DEP)')).toBeVisible();

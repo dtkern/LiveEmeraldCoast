@@ -11,6 +11,7 @@ use App\Http\Controllers\Site\BlogController;
 use App\Http\Controllers\Site\ChooseTownController;
 use App\Http\Controllers\Site\EventIndexController;
 use App\Http\Controllers\Site\EventPageController;
+use App\Http\Controllers\Site\NewsletterController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\PlaceIndexController;
 use App\Http\Controllers\Site\PlacePageController;
@@ -50,6 +51,13 @@ Route::get('/places/{slug}', PlacePageController::class)->where('slug', '[a-z0-9
 Route::post('/places/{slug}/report', PlaceReportController::class)->where('slug', '[a-z0-9-]+')->middleware('throttle:place-reports')->name('places.report');
 Route::get('/things-to-do', ActivityIndexController::class)->name('activities.index');
 Route::get('/things-to-do/{slug}', ActivityPageController::class)->where('slug', '[a-z0-9-]+')->name('activities.show');
+
+Route::get('/newsletter', [NewsletterController::class, 'show'])->name('newsletter.show');
+Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.store');
+Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])->middleware('signed')->name('newsletter.confirm');
+Route::post('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirmStore'])->middleware('signed')->name('newsletter.confirm.store');
+Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
+Route::post('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribeStore'])->middleware('signed')->name('newsletter.unsubscribe.store');
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/category/{slug}', [BlogController::class, 'category'])->where('slug', '[a-z0-9-]+')->name('blog.category');

@@ -16,9 +16,9 @@ COPY resources ./resources
 RUN npm run build
 
 # ---------------------------------------------------------------------------
-# Stage 2 — PHP 8.4 FPM (app, scheduler and worker share this image).
+# Stage 2 — PHP 8.4 FPM base (app, scheduler and worker share this image).
 # ---------------------------------------------------------------------------
-FROM php:8.4.27-fpm
+FROM php:8.4.27-fpm AS base
 
 # System tools. The MySQL client provides `mysqldump` for the backup command.
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -68,6 +68,47 @@ RUN groupmod -o -g ${WWWGROUP} www-data && usermod -o -u ${WWWUSER} -g ${WWWGROU
 # change does not rebuild this layer.
 RUN mkdir -p /home/www-data && chown www-data:www-data /home/www-data
 ENV HOME=/home/www-data
+
+# ---------------------------------------------------------------------------
+# Production (compose.prod.yml, target `production`): the code, Composer's
+# production dependencies and the built assets baked in; no bind mount.
+# Coverage off, and OPcache never re-reads files (a deploy builds a new image).
+# ---------------------------------------------------------------------------
+FROM base AS production
+
+RUN printf 'pcov.enabled = 0\nopcache.validate_timestamps = 0\n' > /usr/local/etc/php/conf.d/zz-production.ini \
+    && chown www-data:www-data /var/www
+
+USER www-data
+
+COPY --chown=www-data:www-data composer.json composer.lock /var/www/
+RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader --no-progress
+
+COPY --chown=www-data:www-data . /var/www
+COPY --from=assets --chown=www-data:www-data /app/public/build /var/www/public/build
+
+# Autoloader, package discovery and Filament's published assets (public/css, public/js).
+RUN composer dump-autoload --no-dev --optimize --no-interaction \
+    && ln -sfn /var/www/storage/app/public /var/www/public/storage
+
+EXPOSE 9000
+CMD ["php-fpm"]
+
+# ---------------------------------------------------------------------------
+# Production web server (compose.prod.yml, target `webserver`): nginx with
+# the public folder of the production image and the site's config. Uploaded
+# media come from the shared `storage` volume through public/storage.
+# ---------------------------------------------------------------------------
+FROM nginx:1.31.5-alpine3.24 AS webserver
+
+COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf
+COPY --from=production /var/www/public /var/www/public
+
+# ---------------------------------------------------------------------------
+# Development (the default target, compose.yml): the project is bind-mounted
+# over /var/www; Composer runs in the container.
+# ---------------------------------------------------------------------------
+FROM base AS development
 
 COPY --chown=www-data:www-data . /var/www
 COPY --from=assets --chown=www-data:www-data /app/public/build /var/www/public/build

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Actions\Page\InstallLegalPagesAction;
 use App\Enums\PublishStatus;
 use App\Filament\Admin\Resources\Pages\PageResource;
 use App\Filament\Admin\Resources\Pages\Pages\CreatePage;
@@ -172,4 +173,22 @@ it('shows save errors on the page editor and loads its pictures', function (): v
     expect(array_values($files))->toBe([['name' => 'Pier at dawn', 'size' => 0, 'type' => 'image/webp', 'url' => $media->url(480)]]);
 
     $component->fillForm(['slug' => 'admin'])->call('save')->assertHasFormErrors(['slug']);
+});
+
+it('lets the owner change a word inside a list on a legal page and save it', function (): void {
+    app(InstallLegalPagesAction::class)->execute();
+    $privacy = Page::where('slug', 'privacy')->firstOrFail();
+    $component = Livewire::test(EditPage::class, ['record' => $privacy->getRouteKey()]);
+    $key = array_key_first($component->get('data.sections'));
+    $lists = array_keys(array_filter(
+        $component->get("data.sections.{$key}.data.html.content"),
+        fn (array $node): bool => $node['type'] === 'bulletList',
+    ));
+    $path = "data.sections.{$key}.data.html.content.{$lists[0]}.content.0.content.1.text";
+
+    $component->set($path, ' your chosen display name.')
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($privacy->refresh()->sections[0]['data']['html'])->toContain('your chosen display name.');
 });

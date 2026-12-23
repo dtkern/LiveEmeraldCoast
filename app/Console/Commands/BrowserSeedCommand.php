@@ -9,6 +9,8 @@ use App\Actions\Beach\SeedBrowserConditionsAction;
 use App\Actions\BeachAccessPoint\SaveAccessPointAction;
 use App\Actions\Event\SeedBrowserEventsAction;
 use App\Actions\GalleryPhoto\SeedBrowserPhotoAction;
+use App\Actions\HouseAd\SeedBrowserHouseAdsAction;
+use App\Actions\Page\InstallLegalPagesAction;
 use App\Actions\Page\OpenIntroPageAction;
 use App\Actions\Page\PublishPageAction;
 use App\Actions\Page\SavePageAction;
@@ -98,6 +100,8 @@ final class BrowserSeedCommand extends Command
         SeedBrowserPhotoAction $seedPhoto,
         SeedBrowserPlacesAction $seedPlaces,
         SeedBrowserActivitiesAction $seedActivities,
+        SeedBrowserHouseAdsAction $seedHouseAds,
+        InstallLegalPagesAction $installLegalPages,
     ): int {
         if (! app()->environment(['local', 'testing'])) {
             $this->error('lec:browser:seed writes test content: only in local or testing, never in production.');
@@ -150,6 +154,9 @@ final class BrowserSeedCommand extends Command
             $this->beach($navarre, $saveAccessPoint, $seedConditions, $openIntro, $savePage, $publishPage);
             $seedPhoto->execute($member, $navarre);
         }
+
+        $seedHouseAds->execute($landscape);
+        $installLegalPages->execute();
 
         $category = $categories->findBySlug('e2e-guides') ?? $saveCategory->execute(null, ['name' => 'E2E guides', 'slug' => 'e2e-guides']);
         $post = Post::query()->where('slug', 'e2e-post')->first();

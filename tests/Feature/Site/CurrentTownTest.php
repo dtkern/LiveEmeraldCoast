@@ -67,7 +67,9 @@ it('changes town only when the visitor asks, not on every keystroke', function (
     $this->seed(AreaSeeder::class);
 
     $html = (string) $this->get('/towns/destin')->getContent();
+    preg_match('#<select id="town-picker".*?</select>#s', $html, $picker);
 
     expect($html)->toContain('Show this town')->not->toContain('x-on:change="$el.form.submit()"')
-        ->and(substr_count($html, ' selected'))->toBeLessThanOrEqual(1);
+        ->and($picker)->not->toBeEmpty()
+        ->and(substr_count($picker[0] ?? '', ' selected'))->toBeLessThanOrEqual(1);
 });

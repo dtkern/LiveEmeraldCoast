@@ -403,6 +403,23 @@ final readonly class SeoMetaBuilder
      * category › post. The excerpt, else the body, is the fallback text and
      * the cover the fallback image.
      */
+    /**
+     * The newsletter page; `hidden` for its confirm and unsubscribe pages,
+     * which search engines never list.
+     */
+    public function forNewsletter(bool $hidden = false): SeoMeta
+    {
+        $seo = $this->build(
+            new NoSeoFields,
+            'Newsletter',
+            "Get the Emerald Coast's weekend events, beach conditions and new places in your inbox every Thursday.",
+            null,
+            '/newsletter',
+        );
+
+        return $hidden ? $seo->withRobots(self::ROBOTS_HIDDEN) : $seo;
+    }
+
     public function forPost(Post $post, bool $isPreview = false): SeoMeta
     {
         $seo = $this->build(
