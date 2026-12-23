@@ -46,6 +46,7 @@ use App\Services\Sources\Noaa\WaterTemperatureImporter;
 use App\Services\Sources\Nws\NwsAlertsImporter;
 use App\Services\Sources\Nws\NwsWeatherImporter;
 use App\Services\Sources\Nws\SurfZoneImporter;
+use App\Services\Sources\Osm\OverpassPlacesImporter;
 use Filament\Actions\Action;
 use Filament\Support\Facades\FilamentTimezone;
 use Filament\Tables\Table;
@@ -87,6 +88,7 @@ final class AppServiceProvider extends ServiceProvider
             RedTideImporter::class,
             WaterQualitySiteImporter::class,
             TicketmasterImporter::class,
+            OverpassPlacesImporter::class,
             ...$this->registerFeedImporters(),
         ], ImporterRegistry::TAG);
         $this->app->singleton(ImporterRegistry::class);

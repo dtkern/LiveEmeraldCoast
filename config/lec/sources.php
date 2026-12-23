@@ -139,5 +139,12 @@ return [
         'stale_after_minutes' => 2880,
         'enabled' => true,
     ],
+    'osm_places' => [
+        'label' => 'Places (OpenStreetMap)',
+        'credit' => '© OpenStreetMap contributors',
+        'schedule' => '20 4 * * *',
+        'stale_after_minutes' => 2880,
+        'enabled' => true,
+    ],
 
 ];
