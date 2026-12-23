@@ -19,6 +19,9 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Pest\Expectation;
+use PHPUnit\Framework\ExpectationFailedException;
 use Tests\TestCase;
 
 /*
@@ -34,6 +37,28 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->in('Feature');
+
+/*
+|--------------------------------------------------------------------------
+| Expectations
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * The closure throws a ValidationException with an error for the field.
+ */
+expect()->extend('toThrowValidationErrorFor', function (string $field): Expectation {
+    /** @var Expectation<Closure(): mixed> $this */
+    try {
+        ($this->value)();
+    } catch (ValidationException $exception) {
+        expect(array_keys($exception->errors()))->toContain($field);
+
+        return $this;
+    }
+
+    throw new ExpectationFailedException("No validation error for [{$field}].");
+});
 
 /*
 |--------------------------------------------------------------------------
