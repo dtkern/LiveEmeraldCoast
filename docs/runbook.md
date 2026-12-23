@@ -15,7 +15,9 @@ The code, the PHP packages and the built CSS/JS are baked into the images when t
 ## 1. The server (VPS)
 
 1. Create a VPS with Ubuntu LTS (24.04 or newer), at least 2 CPUs, 4 GB of memory and 40 GB of disk. It can be the same VPS as another project if ports 80 and 443 are free there.
-2. Install Docker Engine and the Compose plugin from Docker's own apt repository (docs.docker.com → Install Docker Engine on Ubuntu). Check: `docker compose version` shows 2.24 or newer.
+2. Install Docker Engine and the Compose plugin from Docker's own apt repository (docs.docker.com → Install Docker Engine on Ubuntu). Check: `docker compose version` shows 2.24 or newer, and `docker version --format '{{.Server.Version}}'` shows 27 or newer.
+
+   The stack's network has an IPv6 side, so IPv6 visitors reach the site with their own address. Docker 27 and newer manage the IPv6 firewall rules (`ip6tables`) by default. If `/etc/docker/daemon.json` exists, make sure it does not set `"ip6tables": false`. Without these rules every IPv6 visitor would look like one address to the site, and they would share one sign-up limit.
 3. Create the `deploy` user and let it run Docker:
 
    ```bash
@@ -45,6 +47,19 @@ At your domain registrar, point the domain at the server:
 | AAAA | `www` | the server's IPv6 address (if it has one) |
 
 Wait until `dig +short liveemeraldcoast.com` and `dig +short www.liveemeraldcoast.com` show the server's address before the first deploy: Caddy asks Let's Encrypt for the certificates as soon as it starts.
+
+After the first deploy, check that the site sees each visitor's real address (step 3 has the deploy):
+
+1. From your own computer, open the site once over IPv4 and once over IPv6 (skip the second if the server or your connection has no IPv6):
+
+   ```bash
+   curl -4 -sI https://liveemeraldcoast.com/ >/dev/null; curl -4 -s https://ifconfig.co
+   curl -6 -sI https://liveemeraldcoast.com/ >/dev/null; curl -6 -s https://ifconfig.co
+   ```
+
+   Each `ifconfig.co` line is your own public address.
+2. On the server, in `/srv/liveemeraldcoast`, run `docker compose logs --tail=5 webserver`. The last field of each line is the visitor's address as Caddy passed it on.
+   ✅ The two addresses from step 1 appear there. If you see `172.…` or `fd4c:…` instead, Docker is hiding the visitors: check the Docker version and the `ip6tables` setting from section 1, then `docker compose down && docker compose up -d`.
 
 ## 3. The first deploy (by hand)
 

@@ -131,9 +131,18 @@ services:
                 limits:
                     memory: 512m
 
+# IPv6 on the network (a private ULA subnet): with the AAAA records of the
+# runbook, Docker then forwards IPv6 visitors with their own address. On an
+# IPv4-only network docker-proxy would hand every IPv6 visitor to Caddy as
+# the bridge gateway (172.x.0.1), one address and one sign-up limit for all.
+# Needs Docker Engine 27+ (ip6tables on by default), see docs/runbook.md.
 networks:
     lec_network:
         driver: bridge
+        enable_ipv6: true
+        ipam:
+            config:
+                - subnet: "fd4c:6563:0:1::/64"
 
 volumes:
     storage:

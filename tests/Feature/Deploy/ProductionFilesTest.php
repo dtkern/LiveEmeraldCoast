@@ -80,3 +80,9 @@ it('never prints the env or the compose config while deploying', function (): vo
 
     expect(productionFile('docker/deploy/entry.sh'))->toContain('deploy)');
 });
+
+it('gives the Docker network an IPv6 side so IPv6 visitors keep their own address', function (): void {
+    expect(productionFile('compose.prod.yml'))->toMatch('/^networks:\n    lec_network:\n(?:        .*\n)*?        enable_ipv6: true\n/m')
+        ->toMatch('/subnet: "?fd[0-9a-f]{2}:[0-9a-f:]+\/64"?/');
+    expect(productionFile('docs/runbook.md'))->toContain('ip6tables')->toContain('docker compose logs --tail=5 webserver');
+});

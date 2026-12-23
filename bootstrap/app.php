@@ -18,9 +18,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // In production Caddy ends TLS and proxies from the Docker network
-        // (compose.prod.yml): only a private address may say the visit was
-        // https, from where, and for which host.
-        $middleware->trustProxies(at: ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']);
+        // (compose.prod.yml, IPv4 and a ULA IPv6 subnet): only a private
+        // address may say the visit was https, from where, and for which host. Caddy passes a client's own
+        // X-Forwarded-Port and X-Forwarded-Prefix through, so those are never trusted.
+        $middleware->trustProxies(
+            at: ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', 'fc00::/7'],
+            headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PROTO,
+        );
         $middleware->web(prepend: [CanonicalHost::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
