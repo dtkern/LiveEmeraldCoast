@@ -146,5 +146,12 @@ return [
         'stale_after_minutes' => 2880,
         'enabled' => true,
     ],
+    'viator' => [
+        'label' => 'Things to do (Viator)',
+        'credit' => 'Viator',
+        'schedule' => '40 4 * * *',
+        'stale_after_minutes' => 2880,
+        'enabled' => filled(env('LEC_VIATOR_KEY')),
+    ],
 
 ];

@@ -28,6 +28,7 @@ enum ImportSource: string
     case EventsPanamaCity = 'events_panama_city';
     case EventsUwf = 'events_uwf';
     case OsmPlaces = 'osm_places';
+    case Viator = 'viator';
 
     public function label(): string
     {
