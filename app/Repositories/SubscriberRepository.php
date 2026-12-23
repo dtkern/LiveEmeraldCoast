@@ -32,14 +32,6 @@ final class SubscriberRepository
     }
 
     /**
-     * @param  array<string, mixed>  $attributes
-     */
-    public function create(array $attributes): Subscriber
-    {
-        return Subscriber::query()->create($attributes);
-    }
-
-    /**
      * Creates the address, or returns the row another request created first
      * (the unique email key decides; `wasRecentlyCreated` tells which).
      *
