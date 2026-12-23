@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Contracts\HasSeoFields;
 use App\Enums\PlaceCategory;
 use App\Enums\PlaceKind;
 use Carbon\CarbonImmutable;
@@ -44,6 +45,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $missing_since
  * @property CarbonImmutable|null $hidden_by_reports_at
  * @property list<string>|null $locked_fields
+ * @property string|null $seo_title
+ * @property string|null $seo_description
+ * @property string|null $canonical_url
+ * @property bool $noindex
+ * @property string|null $og_title
+ * @property string|null $og_description
+ * @property int|null $og_image_media_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  * @property-read Town $town
@@ -55,8 +63,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'cuisine', 'brand', 'address', 'phone', 'website', 'opening_hours', 'wikidata', 'google_place_id', 'description',
     'town_id', 'latitude', 'longitude', 'main_media_id', 'claimed_by_id',
     'is_visible', 'missing_since', 'hidden_by_reports_at', 'locked_fields',
+    'seo_title', 'seo_description', 'canonical_url', 'noindex', 'og_title', 'og_description', 'og_image_media_id',
 ])]
-final class Place extends Model
+final class Place extends Model implements HasSeoFields
 {
     /** @use HasFactory<PlaceFactory> */
     use HasFactory;
@@ -66,6 +75,19 @@ final class Place extends Model
         'name', 'kind', 'cuisine', 'address', 'phone', 'website', 'opening_hours', 'description',
         'town_id', 'latitude', 'longitude', 'is_visible', 'main_media_id',
     ];
+
+    public function seoField(string $name): mixed
+    {
+        return $this->getAttribute($name);
+    }
+
+    /**
+     * Its OpenStreetMap page, or null for the owner's own place.
+     */
+    public function osmUrl(): ?string
+    {
+        return $this->osm_id === null ? null : "https://www.openstreetmap.org/{$this->osm_type}/{$this->osm_id}";
+    }
 
     /**
      * @return BelongsTo<Town, $this>
@@ -109,6 +131,7 @@ final class Place extends Model
             'missing_since' => 'immutable_datetime',
             'hidden_by_reports_at' => 'immutable_datetime',
             'locked_fields' => 'array',
+            'noindex' => 'boolean',
             'created_at' => 'immutable_datetime',
             'updated_at' => 'immutable_datetime',
         ];

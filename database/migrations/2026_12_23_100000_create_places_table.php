@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Support\SeoColumns;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -41,6 +42,8 @@ return new class extends Migration
             $table->timestamp('missing_since')->nullable();
             $table->timestamp('hidden_by_reports_at')->nullable();
             $table->json('locked_fields')->nullable();
+
+            SeoColumns::add($table);
             $table->timestamps();
 
             $table->unique(['osm_type', 'osm_id']);

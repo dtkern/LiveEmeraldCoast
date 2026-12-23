@@ -23,7 +23,7 @@ return [
     */
     'reserved_slugs' => [
         'admin', 'api', 'areas', 'account', 'advertise', 'beaches', 'blog', 'build', 'css', 'eat', 'events', 'filament', 'fonts', 'js',
-        'livewire', 'login', 'members', 'newsletter', 'preview', 'register', 'robots.txt', 'saved',
+        'livewire', 'login', 'members', 'newsletter', 'places', 'preview', 'register', 'robots.txt', 'saved',
         'sitemap.xml', 'stay', 'storage', 'things-to-do', 'town', 'towns', 'up',
     ],
 

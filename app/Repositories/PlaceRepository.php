@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Enums\PlaceCategory;
+use App\Enums\PlaceKind;
 use App\Models\Place;
+use App\Models\Town;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -53,6 +56,78 @@ final class PlaceRepository
             ->orderBy('id')
             ->limit($limit)
             ->get();
+    }
+
+    /**
+     * Listed places of the category, in these towns (null: every town) and
+     * of this kind (null: every kind), with their town: nearest the given
+     * town first, carrying `distance_meters`, else by name.
+     *
+     * @param  list<int>|null  $townIds
+     * @return LengthAwarePaginator<int, Place>
+     */
+    public function paginateListed(PlaceCategory $category, ?array $townIds, ?PlaceKind $kind, ?Town $from, int $perPage): LengthAwarePaginator
+    {
+        $query = $this->listedOf($category, $townIds)
+            ->when($kind !== null, fn (Builder $query) => $query->where('kind', $kind))
+            ->with('town');
+
+        if ($from !== null) {
+            $query->select('places.*')
+                ->selectRaw('ST_Distance_Sphere(POINT(longitude, latitude), POINT(?, ?)) AS distance_meters', [(float) $from->longitude, (float) $from->latitude])
+                ->orderBy('distance_meters');
+        }
+
+        return $query->orderBy('name')->orderBy('id')->paginate($perPage);
+    }
+
+    /**
+     * How many listed places of each kind the category has in these towns,
+     * in the kinds' order, leaving out kinds with none.
+     *
+     * @param  list<int>|null  $townIds
+     * @return array<string, int> kind value => count
+     */
+    public function listedKindCounts(PlaceCategory $category, ?array $townIds): array
+    {
+        /** @var array<string, int> $counts */
+        $counts = $this->listedOf($category, $townIds)
+            ->selectRaw('kind, COUNT(*) AS aggregate')
+            ->groupBy('kind')
+            ->pluck('aggregate', 'kind')
+            ->map(fn (mixed $count): int => (int) $count)
+            ->all();
+
+        $ordered = [];
+
+        foreach (PlaceKind::of($category) as $kind) {
+            if (($counts[$kind->value] ?? 0) > 0) {
+                $ordered[$kind->value] = $counts[$kind->value];
+            }
+        }
+
+        return $ordered;
+    }
+
+    /**
+     * Every listed place with what the sitemap needs, by id.
+     *
+     * @return Collection<int, Place>
+     */
+    public function listedForSitemap(): Collection
+    {
+        return $this->listed()->orderBy('id')->get(['id', 'slug', 'town_id', 'updated_at', 'noindex', 'canonical_url']);
+    }
+
+    /**
+     * @param  list<int>|null  $townIds
+     * @return Builder<Place>
+     */
+    private function listedOf(PlaceCategory $category, ?array $townIds): Builder
+    {
+        return $this->listed()
+            ->where('category', $category)
+            ->when($townIds !== null, fn (Builder $query) => $query->whereIn('town_id', $townIds));
     }
 
     public function slugIsTaken(string $slug): bool
