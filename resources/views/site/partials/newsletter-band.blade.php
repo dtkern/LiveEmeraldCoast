@@ -1,10 +1,9 @@
-{{-- The newsletter signup above the footer of every public page: email, the visitor's area and a hidden field only bots fill. The visitor's area (their town's first, or the one they just sent) is preselected by being listed first: the page's town picker is the only list with a `selected` option. A page rendered without a session (an unrouted 404) has no CSRF token, so it links to the newsletter page instead of posting. --}}
+{{-- The newsletter signup above the footer of every public page: email, the visitor's area and a hidden field only bots fill. The areas keep their usual order, with the visitor's area (their town's first, or the one they just sent) selected. A page rendered without a session (an unrouted 404) has no CSRF token, so it links to the newsletter page instead of posting. --}}
 @inject('currentTown', 'App\Services\Location\CurrentTown')
 @inject('areaRepository', 'App\Repositories\AreaRepository')
 @php($areas = $areaRepository->ordered())
 @php($town = $currentTown->town())
 @php($chosen = old('home_area_id', $town ? $areas->first(fn ($area) => $area->towns->contains('id', $town->id))?->id : null))
-@php($areas = $areas->sortBy(fn ($area): int => (string) $area->id === (string) $chosen ? 0 : 1)->values())
 @php($errors ??= new Illuminate\Support\ViewErrorBag)
 @php($thanks = session('status') === App\Http\Controllers\Site\NewsletterController::THANKS)
 <section id="newsletter" class="mt-16 bg-deeper text-white" aria-labelledby="newsletter-heading">
@@ -32,7 +31,7 @@
                         <label for="newsletter-area" class="block text-sm font-bold">Your area</label>
                         <select id="newsletter-area" name="home_area_id" class="mt-1 w-full rounded-lg border-0 bg-white px-3 py-2 text-navy">
                             @foreach ($areas as $area)
-                                <option value="{{ $area->id }}">{{ $area->name }}</option>
+                                <option value="{{ $area->id }}" @selected((string) $chosen === (string) $area->id)>{{ $area->name }}</option>
                             @endforeach
                         </select>
                     </div>

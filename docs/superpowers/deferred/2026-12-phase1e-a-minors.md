@@ -78,11 +78,6 @@ Waiting for the owner:
     fail until it is undone.
 12. **Pint in a second checkout.** `pint --dirty` does not work in the container of a git worktree
     (git cannot read the worktree's `.git` file there). Run Pint on the changed files by path.
-13. **A flaky conditions test (from 1B).** `BeachConditionsSectionTest` › "takes the page's beach,
-    else the beach nearest the page's town" gives its first beach random coordinates (latitude
-    30.0–30.6, longitude −87.4 to −85.4). Now and then that beach lands nearer the test town than
-    "Perdido Test Beach" and the test fails. It failed once in about eight full runs here. Fixing it
-    means pinning that beach's coordinates in the test, which needs the owner's approval.
 
 ## Before launch (owner, not code)
 

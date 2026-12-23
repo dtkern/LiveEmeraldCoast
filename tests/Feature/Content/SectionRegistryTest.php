@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Data\PageContext;
+use App\Models\HouseAd;
 use App\Models\Media;
 use App\Models\Town;
 use App\Services\Content\LiveSectionRegistry;
@@ -25,6 +26,7 @@ it('lists the static types first, then the live ones', function (): void {
 });
 
 it('renders every variant of every section type with sample data', function (): void {
+    HouseAd::factory()->create();
     $registry = app(SectionRegistry::class);
     foreach ($registry->all() as $definition) {
         foreach ($definition->variants as $variant) {

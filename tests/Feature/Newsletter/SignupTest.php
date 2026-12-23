@@ -264,9 +264,12 @@ it("preselects the visitor's area in the band", function (): void {
     $destin = Area::where('slug', 'destin')->firstOrFail();
 
     $html = (string) $this->withCookie('lec_town', 'destin')->get('/beaches')->assertOk()->getContent();
-    preg_match('#<select id="newsletter-area"[^>]*>\s*<option value="(\d+)"#', $html, $first);
+    preg_match('#<select id="newsletter-area".*?</select>#s', $html, $band);
+    preg_match_all('#<option value="(\d+)"#', $band[0] ?? '', $values);
+    preg_match_all('#<option value="(\d+)" selected#', $band[0] ?? '', $selected);
 
-    expect((int) ($first[1] ?? 0))->toBe($destin->id);
+    expect(array_map('intval', $values[1]))->toBe(Area::orderBy('position')->pluck('id')->all())
+        ->and(array_map('intval', $selected[1]))->toBe([$destin->id]);
 });
 
 it('shows the thank-you in the band after a signup', function (): void {
