@@ -253,6 +253,13 @@ it('shows the signup band on every public page', function (string $path): void {
         ->assertDontSee('name="extra_area_ids[]"', false);
 })->with(['/', '/events', '/beaches']);
 
+it('links to the newsletter page instead of a form on a page without a session', function (): void {
+    $this->get('/a/b')->assertNotFound()
+        ->assertSee('The weekend, in your inbox')
+        ->assertSee('<a href="'.route('newsletter.show').'" class="inline-block rounded-full', false)
+        ->assertDontSee('action="'.route('newsletter.store').'"', false);
+});
+
 it("preselects the visitor's area in the band", function (): void {
     $destin = Area::where('slug', 'destin')->firstOrFail();
 

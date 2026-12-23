@@ -1,4 +1,4 @@
-{{-- The newsletter signup above the footer of every public page: email, the visitor's area and a hidden field only bots fill. The visitor's area (their town's first, or the one they just sent) is preselected by being listed first: the page's town picker is the only list with a `selected` option. --}}
+{{-- The newsletter signup above the footer of every public page: email, the visitor's area and a hidden field only bots fill. The visitor's area (their town's first, or the one they just sent) is preselected by being listed first: the page's town picker is the only list with a `selected` option. A page rendered without a session (an unrouted 404) has no CSRF token, so it links to the newsletter page instead of posting. --}}
 @inject('currentTown', 'App\Services\Location\CurrentTown')
 @inject('areaRepository', 'App\Repositories\AreaRepository')
 @php($areas = $areaRepository->ordered())
@@ -15,7 +15,9 @@
         </div>
 
         <div class="md:w-[34rem]">
-            @if ($thanks)
+            @if (! request()->hasSession())
+                <a href="{{ route('newsletter.show') }}" class="inline-block rounded-full bg-teal px-5 py-2.5 font-bold text-navy hover:bg-seafoam">Sign up for the newsletter</a>
+            @elseif ($thanks)
                 <p role="status" class="rounded-lg bg-white px-4 py-3 font-semibold text-navy">{{ session('status') }}</p>
             @else
                 <form method="POST" action="{{ route('newsletter.store') }}" class="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end" novalidate>
