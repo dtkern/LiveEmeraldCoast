@@ -18,6 +18,7 @@ final class DatabaseSeeder extends Seeder
             AreaSeeder::class,
             BeachSeeder::class,
             HomePageSeeder::class,
+            LegalPagesSeeder::class,
         ]);
     }
 }

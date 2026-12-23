@@ -1,5 +1,6 @@
 @inject('areaRepository', 'App\Repositories\AreaRepository')
 @inject('settings', 'App\Services\Settings\Settings')
+@inject('pageRepository', 'App\Repositories\PageRepository')
 @php($social = array_filter([
     'Facebook' => $settings->get('social.facebook'),
     'Instagram' => $settings->get('social.instagram'),
@@ -10,6 +11,7 @@
     'LinkedIn' => $settings->get('social.linkedin'),
 ]))
 @php($townLinks = Route::has('towns.show'))
+@php($legal = array_filter(['privacy' => 'Privacy', 'terms' => 'Terms', 'affiliate-disclosure' => 'Affiliate disclosure'], fn (string $label, string $slug): bool => $pageRepository->findPublishedBySlug($slug) !== null, ARRAY_FILTER_USE_BOTH))
 <footer class="mt-16 bg-navy text-white">
     <div class="mx-auto max-w-7xl px-4 py-12 md:px-6">
         <p class="text-xl font-extrabold tracking-tight">{{ $settings->get('site.name') }}</p>
@@ -40,7 +42,16 @@
             @endforeach
         </div>
 
-        <div class="mt-10 flex flex-col gap-4 border-t border-white/15 pt-6 text-sm text-white/85 md:flex-row md:items-center md:justify-between">
+        <nav class="mt-10" aria-label="About this site">
+            <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/85">
+                @foreach ($legal as $slug => $label)
+                    <li><a href="{{ route('pages.show', $slug) }}" class="hover:underline">{{ $label }}</a></li>
+                @endforeach
+                <li><a href="{{ route('newsletter.show') }}" class="hover:underline">Newsletter</a></li>
+            </ul>
+        </nav>
+
+        <div class="mt-6 flex flex-col gap-4 border-t border-white/15 pt-6 text-sm text-white/85 md:flex-row md:items-center md:justify-between">
             <p>© {{ now()->year }} {{ $settings->get('site.name') }}</p>
             <p class="flex gap-4">
                 <a href="{{ route('filament.account.resources.events.create') }}" class="hover:underline">Share an event</a>
