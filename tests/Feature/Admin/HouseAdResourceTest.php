@@ -95,3 +95,21 @@ it('edits an ad, shows its errors and deletes it', function (): void {
 it('keeps members out of the own ads', function (): void {
     $this->actingAs(User::factory()->create())->get('/admin/house-ads')->assertForbidden();
 });
+
+it('previews the card from the form as visitors see it', function (): void {
+    $this->actingAs(User::factory()->owner()->create());
+    $media = Media::factory()->create();
+
+    Livewire::test(CreateHouseAd::class)
+        ->assertSee('Add a photo, a headline and a button label to see the card.')
+        ->fillForm([
+            'headline' => 'Find your beach home',
+            'body' => 'Local help from a coast native.',
+            'button_label' => 'Learn more',
+            'url' => 'https://example.test/spring',
+            'media_id' => [(string) $media->id],
+        ])
+        ->assertSee('data-sponsored-card=&quot;band&quot;', false)
+        ->assertSee('Find your beach home')
+        ->assertSee($media->url(960), false);
+});

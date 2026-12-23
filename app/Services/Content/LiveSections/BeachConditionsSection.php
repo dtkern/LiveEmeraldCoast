@@ -7,9 +7,11 @@ namespace App\Services\Content\LiveSections;
 use App\Contracts\LiveSection;
 use App\Data\Conditions\BeachConditions;
 use App\Data\PageContext;
+use App\Enums\AdSlot;
 use App\Enums\ImportSource;
 use App\Models\Beach;
 use App\Repositories\BeachRepository;
+use App\Services\Ads\SponsoredCards;
 use App\Services\Conditions\BeachConditionsProvider;
 use App\Services\Conditions\BeachConditionsService;
 use Filament\Forms\Components\Select;
@@ -18,13 +20,15 @@ use Illuminate\Contracts\View\View;
 /**
  * A beach's conditions on a page: the chosen beach, else the page's beach,
  * else the beach nearest the page's town. Always tells visitors to check
- * the posted flag: the site never says what it is.
+ * the posted flag: the site never says what it is. Under its heading, the
+ * conditions sponsor (an own ad for the beach's town's areas) when one runs.
  */
 final readonly class BeachConditionsSection implements LiveSection
 {
     public function __construct(
         private BeachRepository $beaches,
         private BeachConditionsService $service,
+        private SponsoredCards $cards,
     ) {}
 
     public function type(): string
@@ -70,6 +74,7 @@ final readonly class BeachConditionsSection implements LiveSection
             'credits' => $conditions === null ? [] : self::credits($conditions),
             'timezone' => (string) config('lec.display_timezone'),
             'context' => $context,
+            'sponsor' => $this->cards->forTown(AdSlot::ConditionsSponsor, $beach?->town),
         ]);
     }
 

@@ -14,6 +14,8 @@ use App\Models\Area;
 use App\Models\HouseAd;
 use App\Repositories\AreaRepository;
 use App\Repositories\HouseAdRepository;
+use App\Repositories\MediaRepository;
+use App\Support\SafeLink;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
@@ -77,13 +79,7 @@ final class HouseAdResource extends Resource
                     ->view('filament.forms.house-ad-preview')
                     ->dehydrated(false)
                     ->columnSpanFull()
-                    ->viewData(fn (Get $get): array => ['state' => [
-                        'headline' => $get('headline'),
-                        'body' => $get('body'),
-                        'button_label' => $get('button_label'),
-                        'url' => $get('url'),
-                        'media_id' => MediaPicker::idOf($get('media_id')),
-                    ]]),
+                    ->viewData(fn (Get $get): array => ['ad' => self::previewAd($get)]),
             ]),
             Section::make('Where and when')->columnSpan(1)->schema([
                 CheckboxList::make('slots')->label('Slots')->required()->options(AdSlot::options()),
@@ -120,6 +116,30 @@ final class HouseAdResource extends Resource
                     }),
             ])
             ->recordActions([EditAction::make()]);
+    }
+
+    /**
+     * The card the form's state makes (unsaved), or null until it has a
+     * photo, a headline and a button label.
+     */
+    public static function previewAd(Get $get): ?HouseAd
+    {
+        $media = app(MediaRepository::class)->find(MediaPicker::idOf($get('media_id')));
+        $headline = trim((string) $get('headline'));
+        $button = trim((string) $get('button_label'));
+
+        if ($media === null || $headline === '' || $button === '') {
+            return null;
+        }
+
+        $ad = new HouseAd([
+            'headline' => $headline,
+            'body' => trim((string) $get('body')),
+            'button_label' => $button,
+            'url' => SafeLink::web($get('url')) ?? '#',
+        ]);
+
+        return $ad->setRelation('media', $media);
     }
 
     /**
