@@ -6,6 +6,7 @@ namespace App\Filament\Admin\Resources\Places\Pages;
 
 use App\Actions\Place\SavePlaceAction;
 use App\Actions\Place\UnlockPlaceAction;
+use App\Actions\PlaceClaim\StopManagingPlaceAction;
 use App\Filament\Admin\Resources\Places\PlaceResource;
 use App\Models\Place;
 use App\Support\ValidationErrors;
@@ -44,6 +45,18 @@ final class EditPlace extends EditRecord
                     $this->fillForm();
 
                     Notification::make()->title('OpenStreetMap updates this place again.')->success()->send();
+                }),
+            Action::make('stopManaging')
+                ->label(fn (): string => "Stop {$this->record->claimedBy?->name} managing this page")
+                ->icon(Heroicon::OutlinedUserMinus)
+                ->color('danger')
+                ->visible(fn (): bool => $this->record->claimed_by_id !== null)
+                ->requiresConfirmation()
+                ->modalDescription('They can no longer change this place. Their changes stay on the page, and they are told by email.')
+                ->action(function (): void {
+                    $this->record = app(StopManagingPlaceAction::class)->execute($this->record);
+
+                    Notification::make()->title('Nobody manages this place now.')->success()->send();
                 }),
         ];
     }

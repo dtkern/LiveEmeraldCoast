@@ -8,6 +8,7 @@ use App\Actions\PlaceReport\ReportPlaceAction;
 use App\Enums\PlaceReportReason;
 use App\Repositories\PlaceRepository;
 use App\Services\Seo\SeoMetaBuilder;
+use App\Support\VisitorKey;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -48,7 +49,7 @@ final readonly class PlaceReportController
             $place,
             PlaceReportReason::from((string) $validated['reason']),
             isset($validated['note']) ? (string) $validated['note'] : null,
-            hash_hmac('sha256', (string) $request->ip(), (string) config('app.key')),
+            hash_hmac('sha256', VisitorKey::of($request->ip()), (string) config('app.key')),
         );
 
         if ($place->refresh()->hidden_by_reports_at !== null) {

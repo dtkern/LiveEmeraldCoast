@@ -18,6 +18,7 @@ use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -86,6 +87,10 @@ final class PlaceReportResource extends Resource
                 TextColumn::make('last_reported_at')->label('Last report')->since()->sortable(),
             ])
             ->recordActions([
+                Action::make('reports')->label('Read reports')->icon(Heroicon::OutlinedChatBubbleLeftEllipsis)->color('gray')
+                    ->modalHeading(fn (Place $record): string => "Reports on {$record->name}")
+                    ->modalContent(fn (Place $record): View => view('filament.admin.place-reports', ['reports' => app(PlaceReportRepository::class)->openFor($record)]))
+                    ->modalSubmitAction(false)->modalCancelActionLabel('Close'),
                 Action::make('keep')->label('Keep showing')->icon(Heroicon::OutlinedEye)->color('success')
                     ->action(function (Place $record): void {
                         app(DismissPlaceReportsAction::class)->execute($record);

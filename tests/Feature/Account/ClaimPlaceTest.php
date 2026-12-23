@@ -6,6 +6,7 @@ use App\Actions\Place\UpdateClaimedPlaceAction;
 use App\Actions\PlaceClaim\ApprovePlaceClaimAction;
 use App\Actions\PlaceClaim\ClaimPlaceAction;
 use App\Actions\PlaceClaim\RejectPlaceClaimAction;
+use App\Actions\PlaceClaim\StopManagingPlaceAction;
 use App\Data\PlaceData;
 use App\Enums\MediaSource;
 use App\Enums\PlaceKind;
@@ -14,9 +15,11 @@ use App\Filament\Account\Resources\MyPlaces\Pages\ClaimPlace;
 use App\Filament\Account\Resources\MyPlaces\Pages\EditMyPlace;
 use App\Filament\Admin\Resources\PlaceClaims\Pages\ListPlaceClaims;
 use App\Filament\Admin\Resources\PlaceClaims\PlaceClaimResource;
+use App\Filament\Admin\Resources\Places\Pages\EditPlace;
 use App\Models\Place;
 use App\Models\PlaceClaim;
 use App\Models\User;
+use App\Notifications\PlaceManagementEnded;
 use App\Notifications\SubmissionReviewed;
 use App\Services\Places\PlaceSync;
 use Filament\Facades\Filament;
@@ -186,4 +189,28 @@ it('edits a claimed place from the account form', function (): void {
 
     expect($place->fresh())->phone->toBe('(850) 555-0123')->main_media_id->not->toBeNull()
         ->and($place->fresh()->locked_fields)->toContain('phone')->not->toContain('opening_hours');
+});
+
+it('lets the owner stop a member managing a place, keeping their changes and telling them', function (): void {
+    $member = User::factory()->create(['name' => 'Pat Harbor']);
+    $place = claimedPlace($member, ['phone' => '(850) 555-0123', 'locked_fields' => ['phone']]);
+    $other = Place::factory()->create();
+
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    $this->actingAs(User::factory()->owner()->create());
+    Livewire::test(EditPlace::class, ['record' => $other->getRouteKey()])->assertActionHidden('stopManaging');
+    Livewire::test(EditPlace::class, ['record' => $place->getRouteKey()])
+        ->assertActionVisible('stopManaging')
+        ->assertActionHasLabel('stopManaging', 'Stop Pat Harbor managing this page')
+        ->callAction('stopManaging');
+
+    expect($place->fresh())->claimed_by_id->toBeNull()->phone->toBe('(850) 555-0123')
+        ->and($place->fresh()->locked_fields)->toBe(['phone']);
+    Notification::assertSentTo($member, PlaceManagementEnded::class, fn (PlaceManagementEnded $mail): bool => $mail->toMail($member)->subject === 'You no longer manage Harbor Grill');
+
+    Filament::setCurrentPanel(Filament::getPanel('account'));
+    $this->actingAs($member);
+    $this->get("/account/places/{$place->getRouteKey()}/edit")->assertNotFound();
+    expect(app(StopManagingPlaceAction::class)->execute($other)->claimed_by_id)->toBeNull();
+    Notification::assertSentTimes(PlaceManagementEnded::class, 1);
 });

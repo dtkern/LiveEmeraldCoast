@@ -54,12 +54,16 @@ use App\Services\Sources\Nws\SurfZoneImporter;
 use App\Services\Sources\Osm\OverpassPlacesImporter;
 use App\Services\Sources\Viator\ViatorImporter;
 use App\Services\Sources\Wikimedia\WikimediaPicturesImporter;
+use App\Support\VisitorKey;
 use Filament\Actions\Action;
 use Filament\Support\Facades\FilamentTimezone;
 use Filament\Tables\Table;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 final class AppServiceProvider extends ServiceProvider
@@ -149,6 +153,9 @@ final class AppServiceProvider extends ServiceProvider
         Table::configureUsing(fn (Table $table): Table => $table->filtersTriggerAction(fn (Action $action): Action => $action->button()));
 
         Blade::anonymousComponentPath(resource_path('views/site/layouts'), 'site');
+
+        // "Report a problem": three posts a minute per visitor (an IPv6 visitor by its /64), in a bucket of its own.
+        RateLimiter::for('place-reports', fn (Request $request): Limit => Limit::perMinute(3)->by('place-reports|'.VisitorKey::of($request->ip())));
 
         Relation::morphMap([
             'town' => Town::class,

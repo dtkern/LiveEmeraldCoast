@@ -47,7 +47,7 @@ Route::get('/events/{slug}', EventPageController::class)->where('slug', '[a-z0-9
 Route::get('/eat', PlaceIndexController::class)->defaults('category', 'eat')->name('places.eat');
 Route::get('/stay', PlaceIndexController::class)->defaults('category', 'stay')->name('places.stay');
 Route::get('/places/{slug}', PlacePageController::class)->where('slug', '[a-z0-9-]+')->name('places.show');
-Route::post('/places/{slug}/report', PlaceReportController::class)->where('slug', '[a-z0-9-]+')->middleware('throttle:3,1')->name('places.report');
+Route::post('/places/{slug}/report', PlaceReportController::class)->where('slug', '[a-z0-9-]+')->middleware('throttle:place-reports')->name('places.report');
 Route::get('/things-to-do', ActivityIndexController::class)->name('activities.index');
 Route::get('/things-to-do/{slug}', ActivityPageController::class)->where('slug', '[a-z0-9-]+')->name('activities.show');
 

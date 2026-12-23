@@ -13,6 +13,7 @@ use App\Filament\Admin\Resources\PlaceReports\PlaceReportResource;
 use App\Models\Place;
 use App\Models\PlaceReport;
 use App\Models\User;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 
@@ -73,6 +74,54 @@ it('limits reports to three a minute', function (): void {
     reportFrom('10.0.0.9', $place, ['reason' => 'other'])->assertStatus(429);
 });
 
+it('counts the addresses of one IPv6 network as one visitor', function (): void {
+    $place = Place::factory()->create();
+    foreach (['2001:db8:1:2::1', '2001:db8:1:2::ffff', '2001:db8:1:2:abcd::5', '10.0.0.1'] as $ip) {
+        reportFrom($ip, $place)->assertRedirect("/places/{$place->slug}#report");
+    }
+
+    expect($place->fresh()->hidden_by_reports_at)->toBeNull()
+        ->and(PlaceReport::count())->toBe(2);
+});
+
+it('limits reports to three a minute per IPv6 network', function (): void {
+    $place = Place::factory()->create();
+    foreach (['closed' => '2001:db8:1:2::1', 'wrong_hours' => '2001:db8:1:2::2', 'wrong_location' => '2001:db8:1:2::3'] as $reason => $ip) {
+        reportFrom($ip, $place, ['reason' => $reason])->assertRedirect();
+    }
+
+    reportFrom('2001:db8:1:2::4', $place, ['reason' => 'other'])->assertStatus(429);
+    reportFrom('2001:db8:1:3::1', $place, ['reason' => 'other'])->assertRedirect();
+});
+
+it('keeps its own limit apart from other limited forms', function (): void {
+    Route::post('/_test/limited', fn (): string => 'ok')->middleware('throttle:3,1');
+    $place = Place::factory()->create();
+    foreach (range(1, 3) as $ignored) {
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.9'])->post('/_test/limited')->assertOk();
+    }
+
+    reportFrom('10.0.0.9', $place)->assertRedirect("/places/{$place->slug}#report");
+});
+
+it('does not let the visitors whose reports the owner dismissed hide the place again', function (): void {
+    $place = Place::factory()->create();
+    foreach (['10.0.0.1', '10.0.0.2', '10.0.0.3'] as $ip) {
+        reportFrom($ip, $place);
+    }
+    app(DismissPlaceReportsAction::class)->execute($place->fresh());
+
+    foreach (['10.0.0.1', '10.0.0.2', '10.0.0.3'] as $ip) {
+        reportFrom($ip, $place);
+    }
+    expect($place->fresh()->hidden_by_reports_at)->toBeNull();
+
+    foreach (['10.0.0.4', '10.0.0.5', '10.0.0.6'] as $ip) {
+        reportFrom($ip, $place);
+    }
+    expect($place->fresh()->hidden_by_reports_at)->not->toBeNull();
+});
+
 it('thanks a bot that fills the hidden field without storing anything', function (): void {
     $place = Place::factory()->create();
     reportFrom('10.0.0.1', $place, ['reason' => 'closed', 'website' => 'https://spam.example'])
@@ -120,6 +169,21 @@ it('shows the report form and the claim link on the place page', function (): vo
         ->assertSee('Send report')
         ->assertSee('Is this your business?')
         ->assertSee('href="'.url("/account/places/claim/{$place->slug}").'"', false);
+});
+
+it('shows the owner each open report with its note', function (): void {
+    $place = Place::factory()->create();
+    PlaceReport::factory()->create(['place_id' => $place->id, 'reason' => PlaceReportReason::Other, 'note' => 'Old news', 'status' => PlaceReportStatus::Dismissed]);
+    reportFrom('10.0.0.1', $place, ['reason' => 'wrong_location', 'note' => 'It moved to Main St.']);
+    reportFrom('10.0.0.2', $place, ['reason' => 'other', 'note' => '<b>New owners</b>']);
+    reportFrom('10.0.0.3', $place, ['reason' => 'wrong_hours']);
+
+    $this->actingAs(User::factory()->owner()->create());
+    Livewire::test(ListPlaceReports::class)
+        ->mountTableAction('reports', $place)
+        ->assertMountedActionModalSee(["It's in the wrong place on the map", 'It moved to Main St.', '<b>New owners</b>', 'The hours are wrong', 'No note'])
+        ->assertMountedActionModalDontSee('<b>New owners</b>', false)
+        ->assertMountedActionModalDontSee('Old news');
 });
 
 it('lists the reported places for the owner with their reasons and actions', function (): void {

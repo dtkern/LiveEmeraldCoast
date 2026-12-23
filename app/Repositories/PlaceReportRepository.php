@@ -9,6 +9,7 @@ use App\Enums\PlaceReportStatus;
 use App\Models\Place;
 use App\Models\PlaceReport;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reads and writes of visitors' reports on places.
@@ -25,6 +26,21 @@ final class PlaceReportRepository
             ->first();
     }
 
+    /**
+     * The place's open reports, newest first, for the owner to read.
+     *
+     * @return Collection<int, PlaceReport>
+     */
+    public function openFor(Place $place): Collection
+    {
+        return PlaceReport::query()
+            ->where('place_id', $place->id)
+            ->where('status', PlaceReportStatus::Open)
+            ->latest()
+            ->latest('id')
+            ->get();
+    }
+
     /** How many different visitors have an open report of this reason on the place. */
     public function openReporterCount(Place $place, PlaceReportReason $reason): int
     {
@@ -32,6 +48,10 @@ final class PlaceReportRepository
             ->where('place_id', $place->id)
             ->where('reason', $reason)
             ->where('status', PlaceReportStatus::Open)
+            ->whereNotIn('reporter_hash', PlaceReport::query()
+                ->select('reporter_hash')
+                ->where('place_id', $place->id)
+                ->where('status', PlaceReportStatus::Dismissed))
             ->distinct()
             ->count('reporter_hash');
     }

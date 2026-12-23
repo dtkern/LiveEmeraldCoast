@@ -41,6 +41,23 @@ it('fills the pattern with an encoded query so a name cannot add parameters', fu
         ->toBe('https://www.booking.com/searchresults.html?ss=Bob%20%26%20Sons%20Inn%2C%20Destin%2C%20FL&aid=123');
 });
 
+it('encodes the query once more inside a network deep link, so a name cannot change the inner link', function (): void {
+    $pattern = 'https://www.anrdoezrs.net/click-1234-5678?url=https%3A%2F%2Fwww.booking.com%2Fsearchresults.html%3Faid%3D111%26ss%3D{query}';
+    $link = LinkPattern::fill($pattern, 'Inn & Suites&aid=999, Destin, FL', 30.39, -86.49);
+
+    parse_str((string) parse_url($link, PHP_URL_QUERY), $outer);
+    parse_str((string) parse_url($outer['url'], PHP_URL_QUERY), $inner);
+
+    expect(LinkPattern::problem(AffiliateProgram::Booking, $pattern))->toBeNull()
+        ->and($inner)->toBe(['aid' => '111', 'ss' => 'Inn & Suites&aid=999, Destin, FL']);
+});
+
+it('encodes the query to the depth it sits at, in a link nested twice', function (): void {
+    $link = LinkPattern::fill('https://prf.hn/click/destination:https%3A%2F%2Fa.example%2F%3Fu%3Dhttps%253A%252F%252Fb.example%252F%253Fq%253D{query}', 'A&B', 0.0, 0.0);
+
+    expect($link)->toEndWith('q%253D'.rawurlencode(rawurlencode(rawurlencode('A&B'))));
+});
+
 it('fills the coordinates too', function (): void {
     expect(LinkPattern::fill('https://www.expedia.com/Hotel-Search?destination={query}&latLong={lat},{lng}', 'Destin, FL', 30.3935, -86.4958))
         ->toBe('https://www.expedia.com/Hotel-Search?destination=Destin%2C%20FL&latLong=30.3935,-86.4958');
