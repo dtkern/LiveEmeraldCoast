@@ -1,0 +1,142 @@
+# Production (docs/runbook.md): `COMPOSE_FILE=compose.prod.yml` in the
+# server's .env, so a plain `docker compose …` uses this file. Standalone:
+# the images hold the code (target `production`) and the public folder
+# (target `webserver`); nothing of the checkout is mounted but the Caddyfile.
+# Only `caddy` publishes ports (80/443, and 443/udp for HTTP/3); `webserver`
+# and `mysql` are reachable only inside `lec_network`. Docker keeps each
+# container's output in json-file, 5 × 10 MB per service at most.
+x-logging: &logging
+    driver: json-file
+    options:
+        max-size: "10m"
+        max-file: "5"
+
+x-php-build: &php-build
+    context: .
+    dockerfile: docker/php/Dockerfile
+    target: production
+
+# `app`, `scheduler` and `worker` run the same image; only `command:` differs.
+x-php-service: &php-service
+    build: *php-build
+    image: lec-app:production
+    restart: unless-stopped
+    logging: *logging
+    env_file: .env
+    working_dir: /var/www
+    volumes:
+        - storage:/var/www/storage
+    networks:
+        - lec_network
+    depends_on:
+        mysql:
+            condition: service_healthy
+
+services:
+    app:
+        <<: *php-service
+        container_name: lec_app
+        deploy:
+            resources:
+                limits:
+                    memory: 768m
+
+    webserver:
+        build:
+            context: .
+            dockerfile: docker/php/Dockerfile
+            target: webserver
+        image: lec-webserver:production
+        container_name: lec_webserver
+        restart: unless-stopped
+        logging: *logging
+        volumes:
+            - storage:/var/www/storage:ro
+        networks:
+            - lec_network
+        depends_on:
+            - app
+        deploy:
+            resources:
+                limits:
+                    memory: 128m
+
+    # TLS for the site and its www redirect (docker/caddy/Caddyfile).
+    # Certificates live in `caddy_data`: never delete it (Let's Encrypt rate limits).
+    caddy:
+        image: caddy:2.10.2-alpine
+        container_name: lec_caddy
+        restart: unless-stopped
+        logging: *logging
+        ports:
+            - "80:80"
+            - "443:443"
+            - "443:443/udp"
+        environment:
+            LEC_DOMAIN: ${LEC_DOMAIN:-liveemeraldcoast.com}
+        volumes:
+            - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+            - caddy_data:/data
+            - caddy_config:/config
+        networks:
+            - lec_network
+        depends_on:
+            - webserver
+        deploy:
+            resources:
+                limits:
+                    memory: 128m
+
+    mysql:
+        image: mysql:8.4
+        container_name: lec_mysql
+        restart: unless-stopped
+        logging: *logging
+        # No dev default (secret/root) in production: a missing value stops `up`.
+        environment:
+            MYSQL_DATABASE: ${DB_DATABASE:-liveemeraldcoast}
+            MYSQL_USER: ${DB_USERNAME:-liveemeraldcoast}
+            MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+            MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD is required}
+        volumes:
+            - mysql_data:/var/lib/mysql
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+            interval: 5s
+            timeout: 5s
+            retries: 30
+        networks:
+            - lec_network
+        deploy:
+            resources:
+                limits:
+                    memory: 1g
+
+    scheduler:
+        <<: *php-service
+        container_name: lec_scheduler
+        command: php artisan schedule:work
+        deploy:
+            resources:
+                limits:
+                    memory: 512m
+
+    # `--max-time=3600` recycles the worker hourly; Docker restarts it.
+    worker:
+        <<: *php-service
+        container_name: lec_worker
+        command: php artisan queue:work database --queue=default --sleep=3 --tries=1 --timeout=620 --max-time=3600
+        deploy:
+            resources:
+                limits:
+                    memory: 512m
+
+networks:
+    lec_network:
+        driver: bridge
+
+volumes:
+    storage:
+    mysql_data:
+    caddy_data:
+    caddy_config:

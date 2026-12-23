@@ -17,6 +17,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // In production Caddy ends TLS and proxies from the Docker network
+        // (compose.prod.yml): only a private address may say the visit was
+        // https, from where, and for which host.
+        $middleware->trustProxies(at: ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']);
         $middleware->web(prepend: [CanonicalHost::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

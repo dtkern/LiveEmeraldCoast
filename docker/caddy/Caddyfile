@@ -1,0 +1,29 @@
+# LiveEmeraldCoast in production (compose.prod.yml, docs/runbook.md).
+#
+# - {$LEC_DOMAIN} (liveemeraldcoast.com by default): the site, proxied to
+#   nginx (`webserver`), with the security headers below.
+# - www.{$LEC_DOMAIN}: only a permanent redirect to the apex.
+# - Plain http goes to https (Caddy's automatic redirect).
+# - X-Forwarded-For/-Proto are set by reverse_proxy from the real client;
+#   the app trusts them only from the Docker network (bootstrap/app.php).
+{
+	email {$LEC_ACME_EMAIL:hello@liveemeraldcoast.com}
+}
+
+{$LEC_DOMAIN:liveemeraldcoast.com} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options SAMEORIGIN
+		-Server
+	}
+
+	reverse_proxy webserver:80
+}
+
+www.{$LEC_DOMAIN:liveemeraldcoast.com} {
+	redir https://{$LEC_DOMAIN:liveemeraldcoast.com}{uri} permanent
+}
