@@ -18,7 +18,8 @@ final class ActivityRepository
     /**
      * The one rule of a listed activity, used by every list, section,
      * sitemap and count: visible, still in its partner's answer, in a
-     * visible town, from a partner that is switched on.
+     * visible town, from a partner that is switched on (on a local
+     * machine any partner, so seeded activities show without a key).
      *
      * @return Builder<Activity>
      */
@@ -26,7 +27,7 @@ final class ActivityRepository
     {
         $connected = array_filter(
             ActivitySource::cases(),
-            fn (ActivitySource $source): bool => $source->importSource()->isEnabled(),
+            fn (ActivitySource $source): bool => $source->importSource()->isEnabled() || app()->environment('local'),
         );
 
         return Activity::query()

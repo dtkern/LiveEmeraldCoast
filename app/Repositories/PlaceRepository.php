@@ -233,4 +233,10 @@ final class PlaceRepository
     {
         return Place::query()->with('town')->where('claimed_by_id', $memberId ?? 0)->whereNotNull('claimed_by_id');
     }
+
+    /** A place by its slug, listed or not. */
+    public function findBySlug(string $slug): ?Place
+    {
+        return Place::query()->where('slug', $slug)->first();
+    }
 }

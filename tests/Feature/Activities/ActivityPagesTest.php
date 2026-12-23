@@ -7,6 +7,7 @@ use App\Enums\PlaceKind;
 use App\Models\Activity;
 use App\Models\Place;
 use App\Models\Town;
+use App\Repositories\ActivityRepository;
 use App\Services\Seo\SeoMetaBuilder;
 use Database\Seeders\AreaSeeder;
 
@@ -106,3 +107,15 @@ it('pages the attractions with a canonical and lists the activities in the sitem
 it('turns on Things to do in the menu', function (): void {
     $this->get('/')->assertSee('href="'.route('activities.index').'"', false);
 });
+
+it('lists activities without a partner key on a local machine only, so seeded ones show in development', function (string $environment, int $listed): void {
+    activityIn('destin', ['title' => 'Seeded Dolphin Cruise']);
+    config(['lec.sources.viator.enabled' => false]);
+    app()->detectEnvironment(fn (): string => $environment);
+
+    expect(app(ActivityRepository::class)->listed()->count())->toBe($listed);
+})->with([
+    'local' => ['local', 1],
+    'testing' => ['testing', 0],
+    'production' => ['production', 0],
+]);

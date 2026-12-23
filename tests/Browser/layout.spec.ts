@@ -41,3 +41,12 @@ test('mobile shows the bottom tabs and folds the menu; desktop the reverse', asy
     }
     await expectNoSeriousA11yViolations(page);
 });
+
+for (const path of ['/', '/beaches/navarre-beach', '/towns/destin', '/eat', '/things-to-do', '/places/e2e-gulf-hotel-destin']) {
+    test(`${path} does not scroll sideways`, async ({ page }) => {
+        await page.goto(path);
+
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(overflow).toBeLessThanOrEqual(0);
+    });
+}

@@ -85,4 +85,9 @@ final class PlaceClaimRepository
 
         return $claim;
     }
+
+    public function deleteForPlace(Place $place): void
+    {
+        PlaceClaim::query()->where('place_id', $place->id)->delete();
+    }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Actions\Activity\SeedBrowserActivitiesAction;
 use App\Actions\Beach\SeedBrowserConditionsAction;
 use App\Actions\BeachAccessPoint\SaveAccessPointAction;
 use App\Actions\Event\SeedBrowserEventsAction;
@@ -12,6 +13,7 @@ use App\Actions\Page\OpenIntroPageAction;
 use App\Actions\Page\PublishPageAction;
 use App\Actions\Page\SavePageAction;
 use App\Actions\Page\UnpublishPageAction;
+use App\Actions\Place\SeedBrowserPlacesAction;
 use App\Actions\Post\PublishPostAction;
 use App\Actions\Post\SavePostAction;
 use App\Actions\PostCategory\SavePostCategoryAction;
@@ -94,6 +96,8 @@ final class BrowserSeedCommand extends Command
         SeedBrowserMemberAction $seedMember,
         SeedBrowserEventsAction $seedEvents,
         SeedBrowserPhotoAction $seedPhoto,
+        SeedBrowserPlacesAction $seedPlaces,
+        SeedBrowserActivitiesAction $seedActivities,
     ): int {
         if (! app()->environment(['local', 'testing'])) {
             $this->error('lec:browser:seed writes test content: only in local or testing, never in production.');
@@ -138,6 +142,8 @@ final class BrowserSeedCommand extends Command
 
         $member = $seedMember->execute(self::MEMBER_EMAIL, self::MEMBER_NAME, self::MEMBER_PASSWORD);
         $seedEvents->execute($member);
+        $seedPlaces->execute($member);
+        $seedActivities->execute();
 
         $navarre = $beaches->findBySlug(self::BEACH);
         if ($navarre instanceof Beach) {

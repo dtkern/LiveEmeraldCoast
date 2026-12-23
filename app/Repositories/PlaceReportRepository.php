@@ -94,4 +94,9 @@ final class PlaceReportRepository
             ->where('status', PlaceReportStatus::Open)
             ->update(['status' => $status, 'resolved_at' => now()]);
     }
+
+    public function deleteForPlace(Place $place): void
+    {
+        PlaceReport::query()->where('place_id', $place->id)->delete();
+    }
 }
