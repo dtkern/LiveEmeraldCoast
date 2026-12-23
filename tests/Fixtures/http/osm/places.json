@@ -1,0 +1,278 @@
+{
+ "version": 0.6,
+ "generator": "Overpass API",
+ "osm3s": {
+  "timestamp_osm_base": "2026-12-23T01:50:00Z",
+  "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+ },
+ "elements": [
+  {
+   "type": "node",
+   "id": 4312487721,
+   "lat": 30.3340404,
+   "lon": -87.1399678,
+   "tags": {
+    "addr:city": "Pensacola Beach",
+    "addr:housenumber": "800",
+    "addr:postcode": "32561",
+    "addr:state": "FL",
+    "addr:street": "Quietwater Beach Road",
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "email": "info@flounderschowderhouse.com",
+    "name": "Flounder's Chowder House",
+    "opening_hours": "Fr,Sa 11:00-23:59; Mo-Th 11:00-22:00; Su 10:00-22:00",
+    "phone": "+1-850-932-2003",
+    "website": "https://flounderschowderhouse.com/"
+   }
+  },
+  {
+   "type": "way",
+   "id": 133584316,
+   "center": {
+    "lat": 30.1835973,
+    "lon": -85.8168587
+   },
+   "tags": {
+    "amenity": "restaurant",
+    "brand": "Waffle House",
+    "brand:wikidata": "Q1701206",
+    "building": "yes",
+    "check_date": "2024-09-24",
+    "check_date:opening_hours": "2024-09-24",
+    "cuisine": "american",
+    "name": "Waffle House",
+    "opening_hours": "24/7",
+    "phone": "+1 850-230-6750;+1 850-230-9260",
+    "website": "https://locations.wafflehouse.com/panamacitybeach-fl-1045/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 475277211,
+   "lat": 30.4562275,
+   "lon": -86.6375456,
+   "tags": {
+    "addr:city": "Wright",
+    "addr:housenumber": "1083",
+    "addr:postcode": "32547",
+    "addr:state": "FL",
+    "addr:street": "Beal Parkway Northwest",
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "check_date:opening_hours": "2023-05-06",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "McDonald's",
+    "opening_hours": "Mo-Su 05:00-11:00",
+    "phone": "+1 850-314-9887",
+    "takeaway": "yes",
+    "website": "https://www.mcdonalds.com/us/en-us/location/24729.html"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1107881958,
+   "lat": 30.3204131,
+   "lon": -86.1383084,
+   "tags": {
+    "addr:city": "Santa Rosa Beach",
+    "addr:housenumber": "25",
+    "addr:postcode": "32459",
+    "addr:state": "FL",
+    "addr:street": "Central Square",
+    "amenity": "cafe",
+    "check_date:opening_hours": "2023-03-17",
+    "cuisine": "coffee_shop",
+    "internet_access": "yes",
+    "internet_access:fee": "no",
+    "name": "Amavida Coffee",
+    "opening_hours": "Mo-Su 06:30-19:00",
+    "outdoor_seating": "yes"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1108085777,
+   "lat": 30.3473837,
+   "lon": -86.2304504,
+   "tags": {
+    "amenity": "bar",
+    "name": "Miss Lucille's Beach Bar"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1109972411,
+   "lat": 30.3207426,
+   "lon": -86.1375333,
+   "tags": {
+    "amenity": "ice_cream",
+    "name": "Heavenly"
+   }
+  },
+  {
+   "type": "node",
+   "id": 857453827,
+   "lat": 30.5155388,
+   "lon": -86.4842488,
+   "tags": {
+    "amenity": "restaurant"
+   }
+  },
+  {
+   "type": "way",
+   "id": 133584277,
+   "center": {
+    "lat": 30.1827308,
+    "lon": -85.8175901
+   },
+   "tags": {
+    "addr:city": "Panama City Beach",
+    "addr:housenumber": "11127",
+    "addr:postcode": "32407",
+    "addr:state": "FL",
+    "addr:street": "Front Beach Road",
+    "brand": "Holiday Inn",
+    "brand:wikidata": "Q2717882",
+    "building": "yes",
+    "building:levels": "15",
+    "name": "Holiday Inn Resort Panama City Beach",
+    "tourism": "hotel",
+    "website": "https://www.hipcbeach.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 9906492721,
+   "lat": 30.7803658,
+   "lon": -85.533084,
+   "tags": {
+    "amenity": "inn",
+    "name": "Budget Inn Motel",
+    "tourism": "motel"
+   }
+  },
+  {
+   "type": "node",
+   "id": 4971693383,
+   "lat": 30.4016932,
+   "lon": -87.3115604,
+   "tags": {
+    "addr:city": "Pensacola",
+    "addr:housenumber": "7680",
+    "addr:postcode": "32506",
+    "addr:state": "FL",
+    "addr:street": "West Highway 98",
+    "email": "crystallake@ram-mgt.com",
+    "name": "Crystal Lake Apartments in Pensacola, FL",
+    "phone": "+1-850-455-0585",
+    "tourism": "apartment",
+    "website": "https://www.crystallakeliving.com/"
+   }
+  },
+  {
+   "type": "node",
+   "id": 6350948289,
+   "lat": 30.2648871,
+   "lon": -85.9597583,
+   "tags": {
+    "tourism": "apartment"
+   }
+  },
+  {
+   "type": "node",
+   "id": 938494626,
+   "lat": 30.4298666,
+   "lon": -85.880838,
+   "tags": {
+    "landuse": "recreation_ground",
+    "name": "Sand Pond Recreation Area",
+    "tourism": "camp_site"
+   }
+  },
+  {
+   "type": "way",
+   "id": 178776030,
+   "center": {
+    "lat": 30.4665868,
+    "lon": -86.5611804
+   },
+   "tags": {
+    "addr:city": "Eglin Air Force Base",
+    "addr:housenumber": "100",
+    "addr:postcode": "32542",
+    "addr:state": "FL",
+    "addr:street": "Museum Dive",
+    "museum": "military",
+    "name": "Air Force Armament Museum",
+    "opening_hours": "Mo-Sa 09:30-16:30",
+    "operator": "Air Force Armament Museum Foundation",
+    "operator:type": "private_non_profit",
+    "phone": "+1-850-882-4062",
+    "subject:wikipedia": "en:Air Force Armament Museum",
+    "tourism": "museum",
+    "website": "https://afarmamentmuseum.com/",
+    "wikidata": "Q4697880",
+    "wikipedia": "en:Air Force Armament Museum"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1643364356,
+   "lat": 30.149806,
+   "lon": -85.6646368,
+   "tags": {
+    "leisure": "marina",
+    "name": "Panama City Marina"
+   }
+  },
+  {
+   "type": "way",
+   "id": 133234576,
+   "center": {
+    "lat": 30.4420499,
+    "lon": -87.2896808
+   },
+   "tags": {
+    "leisure": "golf_course",
+    "name": "Osceola Municipal Golf Course"
+   }
+  },
+  {
+   "type": "node",
+   "id": 671081599,
+   "lat": 30.7199529,
+   "lon": -86.1134267,
+   "tags": {
+    "description": "L&N Train Car",
+    "historic": "railway_car",
+    "name": "DeFuniak Springs (freight)",
+    "railway_car": "freight",
+    "tourism": "attraction"
+   }
+  },
+  {
+   "type": "node",
+   "id": 11949298673,
+   "lat": 30.205013,
+   "lon": -85.8550067,
+   "tags": {
+    "leisure": "miniature_golf",
+    "name": "Hidden Lagoon Super Golf"
+   }
+  },
+  {
+   "type": "node",
+   "id": 1910774510,
+   "lat": 30.2925677,
+   "lon": -87.6282965,
+   "tags": {
+    "attraction": "big_wheel",
+    "tourism": "attraction"
+   }
+  }
+ ]
+}
