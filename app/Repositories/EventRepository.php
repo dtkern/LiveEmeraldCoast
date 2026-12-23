@@ -120,6 +120,17 @@ final class EventRepository
     }
 
     /**
+     * How many listed events of the towns start before the given moment
+     * (and have not ended).
+     *
+     * @param  list<int>  $townIds
+     */
+    public function listedUpcomingCountInTowns(array $townIds, CarbonImmutable $until): int
+    {
+        return $this->listed()->whereIn('town_id', $townIds)->where('starts_at', '<', $until)->count();
+    }
+
+    /**
      * Listed events of the towns (null: every town), by start.
      *
      * @param  list<int>|null  $townIds
