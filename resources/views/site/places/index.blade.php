@@ -53,6 +53,12 @@
         </nav>
     @endif
 
+    @if ($sponsor)
+        <div class="mx-auto mt-4 max-w-7xl px-4 md:px-6">
+            @include('site.partials.sponsored-card', ['ad' => $sponsor, 'variant' => 'inline'])
+        </div>
+    @endif
+
     @if ($places->isEmpty())
         <p class="mx-auto mt-10 max-w-7xl px-4 text-muted-text md:px-6">Nothing is listed here yet.</p>
     @else

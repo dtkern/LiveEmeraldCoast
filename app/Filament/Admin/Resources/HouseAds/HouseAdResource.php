@@ -15,6 +15,7 @@ use App\Models\HouseAd;
 use App\Repositories\AreaRepository;
 use App\Repositories\HouseAdRepository;
 use App\Repositories\MediaRepository;
+use App\Support\AdCategories;
 use App\Support\SafeLink;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -83,10 +84,14 @@ final class HouseAdResource extends Resource
                     ->viewData(fn (Get $get): array => ['preview' => self::preview($get)]),
             ]),
             Section::make('Where and when')->columnSpan(1)->schema([
-                CheckboxList::make('slots')->label('Slots')->required()->options(AdSlot::options()),
+                CheckboxList::make('slots')->label('Slots')->required()->options(AdSlot::options())->live(),
                 Select::make('area_ids')->label('Areas')->multiple()
                     ->options(fn (): array => app(AreaRepository::class)->ordered()->pluck('name', 'id')->all())
                     ->helperText('Leave empty to show it in every area.'),
+                Select::make('categories')->label('Category pages')->multiple()
+                    ->options(AdCategories::options())
+                    ->visible(fn (Get $get): bool => in_array(AdSlot::CategorySponsor->value, (array) $get('slots'), true))
+                    ->helperText('Leave empty to show it on every category page.'),
                 DatePicker::make('starts_on')->label('First day'),
                 DatePicker::make('ends_on')->label('Last day')->afterOrEqual('starts_on'),
                 Toggle::make('is_active')->label('Active')->default(true),

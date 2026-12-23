@@ -41,3 +41,16 @@ test('Things to do is in the menu on desktop and Do in the tabs on mobile', asyn
     }
     await expect(page.getByRole('heading', { level: 2, name: 'Tours and activities' })).toBeVisible();
 });
+
+test('the fishing chip shows its sponsor, labeled', async ({ page }) => {
+    const errors = collectConsoleErrors(page);
+    await page.goto('/things-to-do?area=destin&category=fishing');
+
+    await expect(page.getByText('Sponsored', { exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: /E2E fishing sponsor/ })).toHaveAttribute('rel', /sponsored/);
+    await expectNoSeriousA11yViolations(page);
+
+    await page.goto('/things-to-do?area=destin');
+    await expect(page.getByText('E2E fishing sponsor')).toHaveCount(0);
+    expect(errors).toEqual([]);
+});

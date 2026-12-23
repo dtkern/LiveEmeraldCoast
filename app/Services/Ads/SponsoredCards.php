@@ -36,6 +36,24 @@ final readonly class SponsoredCards
     }
 
     /**
+     * The category sponsor of a category page (AdCategories keys): for the
+     * page's area when one is shown, else the visitor's town's areas.
+     *
+     * @param  list<string>  $categories
+     */
+    public function forCategory(array $categories, ?Area $area): ?HouseAd
+    {
+        if ($area !== null) {
+            $areaIds = [$area->id];
+        } else {
+            $town = app(CurrentTown::class)->town();
+            $areaIds = $town === null ? [] : self::townAreaIds($town);
+        }
+
+        return $this->ads->pick(AdSlot::CategorySponsor, $areaIds, self::today(), $categories);
+    }
+
+    /**
      * @return list<int>
      */
     private function areaIds(PageContext $context): array

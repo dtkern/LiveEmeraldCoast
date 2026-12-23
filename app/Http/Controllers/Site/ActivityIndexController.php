@@ -11,6 +11,7 @@ use App\Models\Area;
 use App\Repositories\ActivityRepository;
 use App\Repositories\AreaRepository;
 use App\Repositories\PlaceRepository;
+use App\Services\Ads\SponsoredCards;
 use App\Services\Affiliates\AffiliateLinks;
 use App\Services\Location\CurrentTown;
 use App\Services\Seo\SeoMetaBuilder;
@@ -24,7 +25,8 @@ use Illuminate\Http\Request;
  * page. `?category=` narrows to one activity category or one group of
  * attractions, and shows only that part. With GetYourGuide switched on,
  * its tours link sits under the activities: for the visitor's town when it
- * is in the area, else for the area's namesake town.
+ * is in the area, else for the area's namesake town. The category sponsor
+ * of the chip (an activity category, else every chip: "do") sits under the chips.
  */
 final readonly class ActivityIndexController
 {
@@ -48,6 +50,7 @@ final readonly class ActivityIndexController
         private CurrentTown $currentTown,
         private SeoMetaBuilder $seo,
         private AffiliateLinks $affiliateLinks,
+        private SponsoredCards $sponsoredCards,
     ) {}
 
     public function __invoke(Request $request): View
@@ -91,6 +94,7 @@ final readonly class ActivityIndexController
             'activities' => $activities,
             'moreActivities' => $activities !== null && array_sum($activityCounts) > $activities->count() && $activityCategory === null,
             'places' => $places,
+            'sponsor' => $this->sponsoredCards->forCategory($activityCategory === null ? ['do'] : [$activityCategory->value, 'do'], $area),
             'toursLink' => $activities !== null && $linkTown !== null ? $this->affiliateLinks->forTown($linkTown) : null,
             'seo' => $this->seo->forActivities($area, $places?->currentPage() ?? 1, $chosen),
         ]);

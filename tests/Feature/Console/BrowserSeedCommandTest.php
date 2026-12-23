@@ -174,9 +174,10 @@ it('seeds one running own ad per placed slot and the legal pages, the same way e
 
     $ads = HouseAd::where('headline', 'like', 'E2E %')->orderBy('headline')->get();
 
-    expect($ads->pluck('headline')->all())->toBe(['E2E area sponsor', 'E2E conditions sponsor', 'E2E home feature'])
+    expect($ads->pluck('headline')->all())->toBe(['E2E area sponsor', 'E2E conditions sponsor', 'E2E fishing sponsor', 'E2E home feature'])
         ->and($ads->map(fn (HouseAd $ad): array => $ad->slots->map(fn (AdSlot $slot): string => $slot->value)->all())->all())
-        ->toBe([['area_sponsor'], ['conditions_sponsor'], ['home_feature']])
+        ->toBe([['area_sponsor'], ['conditions_sponsor'], ['category_sponsor'], ['home_feature']])
+        ->and($ads->map(fn (HouseAd $ad): array => $ad->categories ?? [])->all())->toBe([[], [], ['fishing'], []])
         ->and($ads->every(fn (HouseAd $ad): bool => $ad->is_active && $ad->starts_on === null && $ad->ends_on === null && ($ad->area_ids ?? []) === []))->toBeTrue()
         ->and($ads->pluck('media_id')->unique())->toHaveCount(1)
         ->and($other->fresh()->is_active)->toBeFalse()
@@ -186,6 +187,7 @@ it('seeds one running own ad per placed slot and the legal pages, the same way e
     $this->get('/')->assertOk()->assertSee('E2E home feature');
     $this->get('/areas/destin')->assertOk()->assertSee('E2E area sponsor');
     $this->get('/beaches/navarre-beach')->assertOk()->assertSee('E2E conditions sponsor');
+    $this->get('/things-to-do?area=destin&category=fishing')->assertOk()->assertSee('E2E fishing sponsor');
     $this->get('/privacy')->assertOk();
 });
 

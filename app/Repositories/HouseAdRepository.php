@@ -8,6 +8,7 @@ use App\Enums\AdSlot;
 use App\Models\HouseAd;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reads and writes of the owner's own ads, and the daily pick per slot.
@@ -18,11 +19,14 @@ final class HouseAdRepository
      * The ad a slot shows on a coast day: of the ads running that day in
      * the slot (active, between their dates, for every area or for one of
      * the given areas; no areas match only ads for every area), by id, the
-     * one at the day of the year modulo their count.
+     * one at the day of the year modulo their count. Given categories
+     * (AdCategories keys) narrow it to ads for every category page or for
+     * one of them; none: no category filter.
      *
      * @param  list<int>  $areaIds
+     * @param  list<string>  $categories
      */
-    public function pick(AdSlot $slot, array $areaIds, CarbonImmutable $day): ?HouseAd
+    public function pick(AdSlot $slot, array $areaIds, CarbonImmutable $day, array $categories = []): ?HouseAd
     {
         $date = $day->toDateString();
 
@@ -39,6 +43,13 @@ final class HouseAdRepository
                     $query->orWhereJsonContains('area_ids', $areaId);
                 }
             })
+            ->when($categories !== [], fn (Builder $query): Builder => $query->where(function (Builder $query) use ($categories): void {
+                $query->whereNull('categories')->orWhereJsonLength('categories', 0);
+
+                foreach ($categories as $category) {
+                    $query->orWhereJsonContains('categories', $category);
+                }
+            }))
             ->orderBy('id')
             ->get();
 
@@ -47,6 +58,22 @@ final class HouseAdRepository
         }
 
         return $ads->values()->get($day->dayOfYear % $ads->count());
+    }
+
+    public function findByHeadline(string $headline): ?HouseAd
+    {
+        return HouseAd::query()->where('headline', $headline)->first();
+    }
+
+    /**
+     * The active ads whose headline is none of the given ones.
+     *
+     * @param  list<string>  $headlines
+     * @return Collection<int, HouseAd>
+     */
+    public function activeExcept(array $headlines): Collection
+    {
+        return HouseAd::query()->where('is_active', true)->whereNotIn('headline', $headlines)->orderBy('id')->get();
     }
 
     /**
