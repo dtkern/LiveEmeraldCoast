@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Enums\ActivityCategory;
 use App\Enums\ActivitySource;
 use App\Models\Activity;
 use Illuminate\Database\Eloquent\Builder;
@@ -67,6 +68,83 @@ final class ActivityRepository
             ->orderBy('id')
             ->limit($limit)
             ->get();
+    }
+
+    /**
+     * The best-rated listed activities in these towns (null: every town),
+     * of the category (null: every category), with their town.
+     *
+     * @param  list<int>|null  $townIds
+     * @return Collection<int, Activity>
+     */
+    public function bestRated(?array $townIds, ?ActivityCategory $category, int $limit): Collection
+    {
+        return $this->listed()
+            ->when($townIds !== null, fn (Builder $query) => $query->whereIn('town_id', $townIds))
+            ->when($category !== null, fn (Builder $query) => $query->where('category', $category))
+            ->with('town')
+            ->orderByRaw('rating IS NULL')
+            ->orderByDesc('rating')
+            ->orderByDesc('review_count')
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * How many listed activities each category has in these towns, in the
+     * categories' order, leaving out empty ones.
+     *
+     * @param  list<int>|null  $townIds
+     * @return array<string, int> category value => count
+     */
+    public function categoryCounts(?array $townIds): array
+    {
+        /** @var array<string, int> $counts */
+        $counts = $this->listed()
+            ->when($townIds !== null, fn (Builder $query) => $query->whereIn('town_id', $townIds))
+            ->selectRaw('category, COUNT(*) AS aggregate')
+            ->groupBy('category')
+            ->pluck('aggregate', 'category')
+            ->map(fn (mixed $count): int => (int) $count)
+            ->all();
+
+        $ordered = [];
+
+        foreach (ActivityCategory::cases() as $category) {
+            if (($counts[$category->value] ?? 0) > 0) {
+                $ordered[$category->value] = $counts[$category->value];
+            }
+        }
+
+        return $ordered;
+    }
+
+    /**
+     * Up to $limit other listed activities in the same town, best rated first.
+     *
+     * @return Collection<int, Activity>
+     */
+    public function moreInTown(Activity $activity, int $limit): Collection
+    {
+        return $this->inTowns([$activity->town_id])
+            ->whereKeyNot($activity->id)
+            ->with('town')
+            ->orderByDesc('rating')
+            ->orderByDesc('review_count')
+            ->orderBy('id')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * Every listed activity with what the sitemap needs, by id.
+     *
+     * @return Collection<int, Activity>
+     */
+    public function listedForSitemap(): Collection
+    {
+        return $this->listed()->orderBy('id')->get(['id', 'slug', 'updated_at', 'noindex', 'canonical_url']);
     }
 
     public function slugIsTaken(string $slug): bool

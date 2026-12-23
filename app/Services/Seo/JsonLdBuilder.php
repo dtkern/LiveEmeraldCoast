@@ -6,6 +6,7 @@ namespace App\Services\Seo;
 
 use App\Enums\EventStatus;
 use App\Enums\PlaceKind;
+use App\Models\Activity;
 use App\Models\Beach;
 use App\Models\Event;
 use App\Models\Place;
@@ -173,6 +174,40 @@ final readonly class JsonLdBuilder
             ...($phone === null ? [] : ['telephone' => $phone]),
             ...($website === null ? [] : ['url' => $website]),
             ...($place->cuisine === null || $place->cuisine === [] ? [] : ['servesCuisine' => $place->cuisine]),
+        ];
+    }
+
+    /**
+     * An activity as a TouristTrip, with its offer (the partner's booking
+     * page) and its rating when it has reviews.
+     *
+     * @return array<string, mixed>
+     */
+    public function activity(Activity $activity, string $url): array
+    {
+        $summary = is_string($activity->summary) && trim($activity->summary) !== '' ? SeoMetaBuilder::excerpt($activity->summary) : null;
+        $image = SafeLink::web($activity->image_url);
+        $booking = SafeLink::web($activity->booking_url);
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'TouristTrip',
+            '@id' => $url,
+            'name' => $activity->title,
+            ...($summary === null ? [] : ['description' => $summary]),
+            ...($image === null ? [] : ['image' => $image]),
+            ...($activity->price_from === null || $booking === null ? [] : ['offers' => [
+                '@type' => 'Offer',
+                'price' => $activity->price_from,
+                'priceCurrency' => $activity->currency,
+                'url' => $booking,
+            ]]),
+            ...($activity->rating === null || $activity->review_count === 0 ? [] : ['aggregateRating' => [
+                '@type' => 'AggregateRating',
+                'ratingValue' => $activity->rating,
+                'reviewCount' => $activity->review_count,
+                'bestRating' => 5,
+            ]]),
         ];
     }
 

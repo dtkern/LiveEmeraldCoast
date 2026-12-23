@@ -68,8 +68,20 @@ final class PlaceRepository
      */
     public function paginateListed(PlaceCategory $category, ?array $townIds, ?PlaceKind $kind, ?Town $from, int $perPage): LengthAwarePaginator
     {
+        return $this->paginateListedOfKinds($category, $townIds, $kind === null ? [] : [$kind], $from, $perPage);
+    }
+
+    /**
+     * As paginateListed, of any of these kinds (empty: every kind).
+     *
+     * @param  list<int>|null  $townIds
+     * @param  list<PlaceKind>  $kinds
+     * @return LengthAwarePaginator<int, Place>
+     */
+    public function paginateListedOfKinds(PlaceCategory $category, ?array $townIds, array $kinds, ?Town $from, int $perPage): LengthAwarePaginator
+    {
         $query = $this->listedOf($category, $townIds)
-            ->when($kind !== null, fn (Builder $query) => $query->where('kind', $kind))
+            ->when($kinds !== [], fn (Builder $query) => $query->whereIn('kind', $kinds))
             ->with('town');
 
         if ($from !== null) {

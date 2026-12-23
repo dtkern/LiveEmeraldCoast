@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Site\ActivityIndexController;
+use App\Http\Controllers\Site\ActivityPageController;
 use App\Http\Controllers\Site\AreaPageController;
 use App\Http\Controllers\Site\BeachIndexController;
 use App\Http\Controllers\Site\BeachPageController;
@@ -44,6 +46,8 @@ Route::get('/events/{slug}', EventPageController::class)->where('slug', '[a-z0-9
 Route::get('/eat', PlaceIndexController::class)->defaults('category', 'eat')->name('places.eat');
 Route::get('/stay', PlaceIndexController::class)->defaults('category', 'stay')->name('places.stay');
 Route::get('/places/{slug}', PlacePageController::class)->where('slug', '[a-z0-9-]+')->name('places.show');
+Route::get('/things-to-do', ActivityIndexController::class)->name('activities.index');
+Route::get('/things-to-do/{slug}', ActivityPageController::class)->where('slug', '[a-z0-9-]+')->name('activities.show');
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/category/{slug}', [BlogController::class, 'category'])->where('slug', '[a-z0-9-]+')->name('blog.category');

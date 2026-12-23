@@ -11,6 +11,7 @@ use App\Data\SeoMeta;
 use App\Enums\EventStatus;
 use App\Enums\PageKind;
 use App\Enums\PlaceCategory;
+use App\Models\Activity;
 use App\Models\Area;
 use App\Models\Beach;
 use App\Models\Event;
@@ -304,6 +305,68 @@ final readonly class SeoMetaBuilder
             ->withJsonLd([$this->jsonLd->breadcrumbs([
                 ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
                 ['name' => $category->label(), 'url' => self::canonicalFor($path)],
+            ])]);
+    }
+
+    /**
+     * "{title} in {town}" (the title alone when it names the town); the
+     * summary; the partner's picture to share.
+     */
+    public function forActivity(Activity $activity): SeoMeta
+    {
+        $town = $activity->town->name;
+
+        $seo = $this->build(
+            $activity,
+            Str::contains($activity->title, $town, ignoreCase: true) ? $activity->title : "{$activity->title} in {$town}",
+            self::filled($activity->summary) ?? "{$activity->category->label()} in {$town}, Florida: {$activity->title}.",
+            null,
+            '/things-to-do/'.$activity->slug,
+        );
+
+        $image = SafeLink::web($activity->image_url);
+
+        if ($image !== null && $this->mediaRepository->find($activity->og_image_media_id) === null) {
+            $seo = $seo->withOgImage(new SeoImage($image, null, null, $activity->title));
+        }
+
+        return $seo->withJsonLd([
+            $this->jsonLd->activity($activity, $seo->canonical),
+            $this->jsonLd->breadcrumbs([
+                ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+                ['name' => 'Things to do', 'url' => self::canonicalFor('/things-to-do')],
+                ['name' => $activity->title, 'url' => $seo->canonical],
+            ]),
+        ]);
+    }
+
+    /**
+     * `/things-to-do` of one area or every area; the canonical keeps a
+     * chosen area and the page, as forEvents.
+     */
+    public function forActivities(?Area $area, int $page = 1, bool $chosen = false): SeoMeta
+    {
+        $title = $area === null ? 'Things to do on the Emerald Coast' : "Things to do in {$area->name}";
+
+        $seo = $this->build(
+            new NoSeoFields,
+            $page > 1 ? "{$title} — page {$page}" : $title,
+            $area === null
+                ? "Dolphin cruises, fishing trips, snorkeling, attractions and museums on Florida's Emerald Coast, from Panama City to Pensacola."
+                : "Dolphin cruises, fishing trips, snorkeling, attractions and museums in the {$area->name} area of Florida's Emerald Coast.",
+            null,
+            '/things-to-do',
+        );
+
+        $query = array_filter([
+            'area' => $chosen ? ($area === null ? 'all' : $area->slug) : null,
+            'page' => $page > 1 ? $page : null,
+        ]);
+
+        return $seo->withCanonical($seo->canonical.($query === [] ? '' : '?'.http_build_query($query)))
+            ->withJsonLd([$this->jsonLd->breadcrumbs([
+                ['name' => 'Home', 'url' => JsonLdBuilder::siteUrl().'/'],
+                ['name' => 'Things to do', 'url' => self::canonicalFor('/things-to-do')],
             ])]);
     }
 
