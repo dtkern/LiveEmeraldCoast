@@ -44,6 +44,7 @@ Route::get('/events/{slug}', EventPageController::class)->where('slug', '[a-z0-9
 Route::get('/newsletter', [NewsletterController::class, 'show'])->name('newsletter.show');
 Route::post('/newsletter', [NewsletterController::class, 'store'])->middleware('throttle:5,1')->name('newsletter.store');
 Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirm'])->middleware('signed')->name('newsletter.confirm');
+Route::post('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirmStore'])->middleware('signed')->name('newsletter.confirm.store');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
 Route::post('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribeStore'])->middleware('signed')->name('newsletter.unsubscribe.store');
 

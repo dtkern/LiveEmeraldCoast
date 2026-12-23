@@ -98,14 +98,33 @@ it("updates a pending address's areas but leaves a confirmed one alone", functio
         ->and($confirmed->fresh()->extraAreas)->toBeEmpty();
 });
 
-it('confirms with a signed link and refuses a tampered one', function (): void {
+it('shows a confirm button on the signed link and leaves the address waiting', function (): void {
     $s = Subscriber::factory()->pending()->create();
     $url = URL::temporarySignedRoute('newsletter.confirm', now()->addDays(7), ['subscriber' => $s->id]);
-    $this->get($url.'x')->assertForbidden();
-    $this->get($url)->assertOk()->assertSee("You're on the list.")->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+
+    $this->get($url)->assertOk()
+        ->assertSee('Confirm my subscription')
+        ->assertSee('action="'.e(url('/newsletter/confirm/'.$s->id)), false)
+        ->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+
+    expect($s->fresh()->status)->toBe(SubscriberStatus::Pending);
+});
+
+it('confirms with the signed button and refuses a tampered or expired link', function (): void {
+    $s = Subscriber::factory()->pending()->create();
+    $page = URL::temporarySignedRoute('newsletter.confirm', now()->addDays(7), ['subscriber' => $s->id]);
+    $post = URL::temporarySignedRoute('newsletter.confirm.store', now()->addDay(), ['subscriber' => $s->id]);
+
+    $this->get($page.'x')->assertForbidden();
+    $this->post($post.'x')->assertForbidden();
+    expect($s->fresh()->status)->toBe(SubscriberStatus::Pending);
+
+    $this->post($post)->assertOk()->assertSee("You're on the list.")->assertSee('<meta name="robots" content="noindex, nofollow">', false);
     expect($s->fresh()->status)->toBe(SubscriberStatus::Confirmed);
+
     $this->travel(8)->days();
     $this->get(URL::temporarySignedRoute('newsletter.confirm', now()->subDay(), ['subscriber' => $s->id]))->assertForbidden();
+    $this->post(URL::temporarySignedRoute('newsletter.confirm.store', now()->subDay(), ['subscriber' => $s->id]))->assertForbidden();
 });
 
 it('keeps the first confirmation time when confirmed twice', function (): void {

@@ -32,9 +32,10 @@ it('accepts an https signed link proxied from the Docker network', function (): 
     $this->withServerVariables(['REMOTE_ADDR' => '172.18.0.7'])
         ->withHeaders(['X-Forwarded-Proto' => 'https', 'X-Forwarded-Host' => 'localhost', 'X-Forwarded-For' => '198.51.100.4'])
         ->get(httpsSignedConfirm($subscriber))
-        ->assertOk();
+        ->assertOk()
+        ->assertSee('action="https://localhost/newsletter/confirm/'.$subscriber->id, false);
 
-    expect($subscriber->fresh()->status)->toBe(SubscriberStatus::Confirmed);
+    expect($subscriber->fresh()->status)->toBe(SubscriberStatus::Pending);
 });
 
 it('ignores a forwarded scheme from outside the private network', function (): void {

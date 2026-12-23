@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\URL;
 
 /**
  * The newsletter signup (the band on every page and the full form at
- * /newsletter), its signed confirm link and the signed unsubscribe page.
+ * /newsletter), its signed confirm page (a button that posts) and the signed
+ * unsubscribe page.
  * Every accepted signup answers the same, whatever the address's state; a
  * filled hidden `website` field (a bot) is answered the same with nothing stored.
  */
@@ -55,7 +56,19 @@ final readonly class NewsletterController
         return redirect()->to($back.'#newsletter')->with('status', self::THANKS);
     }
 
-    public function confirm(Subscriber $subscriber, ConfirmSubscriptionAction $confirm): View
+    /**
+     * The mailed link only shows a button: mail filters that open every link
+     * in a message must not confirm an address its owner never clicked.
+     */
+    public function confirm(Subscriber $subscriber): View
+    {
+        return view('site.newsletter.confirm', [
+            'action' => URL::temporarySignedRoute('newsletter.confirm.store', now()->addDay(), ['subscriber' => $subscriber->id]),
+            'seo' => $this->seo->forNewsletter(hidden: true),
+        ]);
+    }
+
+    public function confirmStore(Subscriber $subscriber, ConfirmSubscriptionAction $confirm): View
     {
         $confirm->execute($subscriber);
 
