@@ -8,6 +8,9 @@ use App\Data\SourceStatus;
 use App\Enums\ImportRunStatus;
 use App\Enums\ImportSource;
 use App\Jobs\RunImportJob;
+use App\Services\Budget\MonthlyBudget;
+use App\Services\Settings\Settings;
+use App\Services\Sources\Google\GooglePlacesClient;
 use App\Services\Sources\SourceHealth;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -50,6 +53,21 @@ final class DataFeeds extends Page implements HasTable
     public static function getNavigationBadgeColor(): string
     {
         return 'danger';
+    }
+
+    /** "Google Places: off", or its calls this month against the cap. */
+    public function getSubheading(): string
+    {
+        $google = app(GooglePlacesClient::class);
+
+        if (! $google->isOn()) {
+            return 'Google Places: off';
+        }
+
+        $cap = (int) app(Settings::class)->get('google_places.monthly_cap');
+        $used = min(app(MonthlyBudget::class)->used(GooglePlacesClient::BUDGET_KEY), $cap);
+
+        return "Google Places: on, {$used} of {$cap} calls this month";
     }
 
     public function content(Schema $schema): Schema

@@ -96,6 +96,14 @@ final class SiteSettings extends Page
             Section::make('Affiliate programs')->columns(2)
                 ->description('Booking buttons on places to stay (Booking.com, Expedia) and a tours link on things to do (GetYourGuide). Each stays hidden until it is switched on.')
                 ->schema($affiliates),
+            Section::make('Google Places')->columns(2)
+                ->description('Google\'s "open now" and rating on place pages that have a Google place ID. Each page view is a paid call: it stops for the month at the cap.')
+                ->schema([
+                    Toggle::make('google_places.on')->label('Show Google\'s hours and rating')
+                        ->helperText('Needs LEC_GOOGLE_PLACES_KEY on the server.'),
+                    TextInput::make('google_places.monthly_cap')->label('Calls a month')->integer()->minValue(0)->maxValue(1000000)
+                        ->helperText('0 shows nothing.'),
+                ]),
             Section::make('Category pictures')->columns(3)
                 ->description('Shown on a place or activity with no picture of its own: one for each kind of place and each kind of activity.')
                 ->schema($pictures),

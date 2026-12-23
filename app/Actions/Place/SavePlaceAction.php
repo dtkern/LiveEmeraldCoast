@@ -30,7 +30,7 @@ final readonly class SavePlaceAction
 {
     public const int DESCRIPTION_MAX = 2000;
 
-    private const array FIELDS = [...Place::LOCKABLE_FIELDS, 'brand', ...SeoColumns::FIELDS];
+    private const array FIELDS = [...Place::LOCKABLE_FIELDS, 'brand', 'google_place_id', ...SeoColumns::FIELDS];
 
     public function __construct(
         private PlaceRepository $places,
@@ -56,6 +56,7 @@ final readonly class SavePlaceAction
             'phone' => ['sometimes', 'nullable', 'string', 'max:40'],
             'website' => ['sometimes', 'nullable', 'string', 'max:500', SaveEventAction::webLinkRule()],
             'opening_hours' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'google_place_id' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:/^[A-Za-z0-9_-]+$/'],
             'description' => ['sometimes', 'nullable', 'string', 'max:'.self::DESCRIPTION_MAX],
             'town_id' => [$required, 'integer', Rule::exists('towns', 'id')->where('is_visible', true)],
             'latitude' => ['sometimes', 'nullable', 'numeric', 'between:-90,90'],

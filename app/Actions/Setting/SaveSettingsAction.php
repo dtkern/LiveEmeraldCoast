@@ -46,6 +46,8 @@ final class SaveSettingsAction
         'affiliates.expedia.on' => ['boolean'],
         'affiliates.getyourguide.pattern' => ['nullable', 'string', 'max:2000'],
         'affiliates.getyourguide.on' => ['boolean'],
+        'google_places.on' => ['boolean'],
+        'google_places.monthly_cap' => ['integer', 'min:0', 'max:1000000'],
     ];
 
     public function __construct(

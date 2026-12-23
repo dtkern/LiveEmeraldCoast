@@ -77,6 +77,8 @@ final class PlaceResource extends Resource
                 TextInput::make('website')->maxLength(500)->placeholder('https://…')->rule(fn (): \Closure => SaveEventAction::webLinkRule()),
                 TextInput::make('opening_hours')->label('Hours')->maxLength(255)->placeholder('Mo-Su 11:00-21:00')->columnSpanFull(),
                 MediaPicker::make('main_media_id')->label('Picture'),
+                TextInput::make('google_place_id')->label('Google place ID')->maxLength(255)->placeholder('ChIJ…')
+                    ->helperText('Only the place ID is stored, as Google\'s terms require.'),
                 Textarea::make('description')->rows(6)->maxLength(SavePlaceAction::DESCRIPTION_MAX)->columnSpanFull(),
             ]),
             SeoFieldset::make()->columnSpanFull(),

@@ -44,5 +44,9 @@ return [
      * postal city says (30A businesses all give "Santa Rosa Beach").
      */
     'town_snap_miles' => 1,
+    /** Google Places (New) for live hours and ratings on place pages; the owner's switch in Settings turns it on. */
+    'google' => [
+        'key' => env('LEC_GOOGLE_PLACES_KEY'),
+    ],
 
 ];

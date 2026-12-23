@@ -8,6 +8,7 @@ use App\Repositories\PlaceRepository;
 use App\Services\Affiliates\AffiliateLinks;
 use App\Services\Pictures\PictureResolver;
 use App\Services\Seo\SeoMetaBuilder;
+use App\Services\Sources\Google\GooglePlacesClient;
 use App\Support\SafeLink;
 use Illuminate\Contracts\View\View;
 
@@ -22,6 +23,7 @@ final readonly class PlacePageController
         private SeoMetaBuilder $seo,
         private AffiliateLinks $affiliateLinks,
         private PictureResolver $pictures,
+        private GooglePlacesClient $google,
     ) {}
 
     public function __invoke(string $slug): View
@@ -41,6 +43,7 @@ final readonly class PlacePageController
             'directions' => 'https://www.google.com/maps/dir/?api=1&destination='.(float) $place->latitude.','.(float) $place->longitude,
             'paragraphs' => $description === '' ? [] : preg_split('/\R[ \t]*\R\s*/u', $description),
             'picture' => $this->pictures->for($place),
+            'google' => $this->google->forPlace($place),
             'bookingLinks' => $this->affiliateLinks->forStay($place),
             'seo' => $this->seo->forPlace($place),
         ]);

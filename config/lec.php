@@ -58,6 +58,11 @@ return [
             'expedia' => ['pattern' => null, 'on' => false],
             'getyourguide' => ['pattern' => null, 'on' => false],
         ],
+        /** Google's live hours and rating on place pages: off until the owner switches it on, with a monthly call cap. */
+        'google_places' => [
+            'on' => false,
+            'monthly_cap' => 0,
+        ],
         /** The stock picture (media id) per place category and per activity category. */
         'pictures' => [
             'category' => [

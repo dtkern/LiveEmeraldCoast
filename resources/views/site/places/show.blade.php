@@ -78,6 +78,12 @@
                 @endif
             </dl>
 
+            @if ($google)
+                <div class="mt-6">
+                    @include('site.partials.google-enrichment', ['google' => $google])
+                </div>
+            @endif
+
             @if ($paragraphs !== [])
                 <div class="mt-8 space-y-4 text-base leading-relaxed">
                     @foreach ($paragraphs as $paragraph)
