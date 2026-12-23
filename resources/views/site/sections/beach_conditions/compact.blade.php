@@ -14,6 +14,10 @@
             <h2 class="text-lg font-bold">Beach conditions</h2>
         @endif
 
+        @if ($sponsor)
+            @include('site.partials.sponsored-card', ['ad' => $sponsor, 'variant' => 'inline'])
+        @endif
+
         @if ($items !== [])
             <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2">
                 @foreach ($items as $item)

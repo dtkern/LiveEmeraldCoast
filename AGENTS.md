@@ -32,6 +32,7 @@ The design is `docs/superpowers/specs/2026-12-18-liveemeraldcoast-design.md`; pl
 | `playwright` (profile `e2e`, dev only) | `npx playwright test` against `webserver` | — |
 
 - Ports are published on `127.0.0.1` only. PrettyLeads uses 8101, 8102 and 3317.
+- A second checkout (a git worktree, for a plan run in parallel) runs its own stack. Its `.env` sets `LEC_STACK` (container prefix, e.g. `lec1e`), `APP_PORT` and `FORWARD_DB_PORT` (e.g. 8111 and 3321), and `APP_URL` to match. Its database lives in its own `docker/mysql/dbdata`.
 - Workers and the scheduler load code once: after changing PHP code a job or command runs, `docker compose restart worker scheduler` (run `php artisan migrate` first).
 - MySQL data lives in `docker/mysql/dbdata` (git-ignored); `docker/mysql/init/` runs only on an empty data dir and grants the test user the per-process databases of `--parallel` (`liveemeraldcoast_test_test_<n>`).
 - The app image has no Node: the Vite build runs in the image's first stage (`docker compose build app`). The dev site reads `public/build` from the checkout: after a CSS/JS change run `docker compose --profile e2e run --rm playwright npm run build`. Pest renders pages without Vite (`withoutVite()` in `Tests\TestCase`).

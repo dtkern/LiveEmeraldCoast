@@ -9,7 +9,7 @@ x-php-build: &php-build
 # `command:`; sharing the `image:` tag makes Compose build it once.
 x-php-service: &php-service
     build: *php-build
-    image: lec-app
+    image: ${LEC_STACK:-lec}-app
     restart: unless-stopped
     working_dir: /var/www
     volumes:
@@ -21,15 +21,17 @@ x-php-service: &php-service
             condition: service_healthy
 
 # Ports are bound to 127.0.0.1 only and kept clear of the other local
-# projects (PrettyLeads uses 8101, 8102 and 3317).
+# projects (PrettyLeads uses 8101, 8102 and 3317). A second checkout (a git
+# worktree) runs its own stack by setting LEC_STACK, APP_PORT and
+# FORWARD_DB_PORT in its .env, for example lec1e, 8111 and 3321.
 services:
     app:
         <<: *php-service
-        container_name: lec_app
+        container_name: ${LEC_STACK:-lec}_app
 
     webserver:
         image: nginx:1.31.5-alpine3.24
-        container_name: lec_webserver
+        container_name: ${LEC_STACK:-lec}_webserver
         restart: unless-stopped
         ports:
             - "127.0.0.1:${APP_PORT:-8110}:80"
@@ -43,7 +45,7 @@ services:
 
     mysql:
         image: mysql:8.4
-        container_name: lec_mysql
+        container_name: ${LEC_STACK:-lec}_mysql
         restart: unless-stopped
         environment:
             MYSQL_DATABASE: ${DB_DATABASE:-liveemeraldcoast}
@@ -66,13 +68,13 @@ services:
 
     scheduler:
         <<: *php-service
-        container_name: lec_scheduler
+        container_name: ${LEC_STACK:-lec}_scheduler
         command: php artisan schedule:work
 
     # `--max-time=3600` recycles the worker hourly; Compose restarts it.
     worker:
         <<: *php-service
-        container_name: lec_worker
+        container_name: ${LEC_STACK:-lec}_worker
         command: php artisan queue:work database --queue=default --sleep=3 --tries=1 --timeout=620 --max-time=3600
 
     # Browser suite (dev only): `docker compose --profile e2e run --rm
@@ -81,7 +83,7 @@ services:
     # host checkout stays free of Linux binaries.
     playwright:
         image: mcr.microsoft.com/playwright:v1.65.1-noble
-        container_name: lec_playwright
+        container_name: ${LEC_STACK:-lec}_playwright
         profiles:
             - e2e
         init: true

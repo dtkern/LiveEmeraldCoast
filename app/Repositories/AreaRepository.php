@@ -35,6 +35,21 @@ final class AreaRepository
         return $this->ordered()->first(fn (Area $area): bool => $area->towns->contains('id', $townId));
     }
 
+    /**
+     * The ids among the given ones that belong to an area.
+     *
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    public function existingIds(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return array_values(array_map(intval(...), Area::query()->whereKey($ids)->orderBy('id')->pluck('id')->all()));
+    }
+
     public function findBySlug(string $slug): ?Area
     {
         return Area::query()->where('slug', $slug)->first();

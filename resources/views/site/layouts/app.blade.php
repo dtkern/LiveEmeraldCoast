@@ -35,6 +35,9 @@
         {{ $slot }}
     </main>
 
+    @unless (request()->routeIs('newsletter.*'))
+        @include('site.partials.newsletter-band')
+    @endunless
     @include('site.partials.footer')
     @include('site.partials.bottom-tabs')
 </body>

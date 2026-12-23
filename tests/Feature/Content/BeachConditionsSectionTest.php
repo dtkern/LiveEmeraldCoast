@@ -15,7 +15,7 @@ use Carbon\CarbonImmutable;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2026-12-21 18:00', 'UTC'));   // noon in Chicago
-    $this->beach = Beach::factory()->linked(zone: 'FLZ206', grid: 'MOB/111,57', tide: '8729547', water: '8729210', uv: '32541')->create(['county' => 'okaloosa', 'name' => 'Henderson Beach']);
+    $this->beach = Beach::factory()->linked(zone: 'FLZ206', grid: 'MOB/111,57', tide: '8729547', water: '8729210', uv: '32541')->create(['county' => 'okaloosa', 'name' => 'Henderson Beach', 'latitude' => 30.3838, 'longitude' => -86.4519]);
 });
 
 it('always tells visitors to check the posted flag', function (): void {
