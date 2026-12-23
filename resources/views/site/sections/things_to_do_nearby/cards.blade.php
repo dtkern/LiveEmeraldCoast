@@ -1,4 +1,4 @@
-{{-- Activities (with the affiliate note) then attractions (with the OSM credit) around the page; a line when there are none. --}}
+{{-- Activities and the tours partner's link (with the affiliate note) then attractions (with the OSM credit) around the page; a line when there are none. --}}
 <section class="mx-auto mt-12 max-w-7xl px-4 md:px-6">
     <h2 class="text-2xl font-extrabold tracking-tight">Things to do nearby</h2>
     @if ($activities->isNotEmpty())
@@ -18,8 +18,9 @@
     @if ($activities->isEmpty() && $places->isEmpty())
         <p class="mt-4">Nothing is listed near here yet.</p>
     @endif
+    @include('site.partials.tours-link', ['link' => $toursLink ?? null])
     <p class="mt-4"><a href="{{ $allUrl }}" class="font-semibold text-deep underline underline-offset-4">See all things to do</a></p>
-    @if ($activities->isNotEmpty())
+    @if ($activities->isNotEmpty() || ($toursLink ?? null) !== null)
         @include('site.partials.affiliate-note', ['class' => 'mt-2'])
     @endif
     @if ($places->isNotEmpty())

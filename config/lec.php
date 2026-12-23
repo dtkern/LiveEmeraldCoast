@@ -52,6 +52,12 @@ return [
             'pinterest' => null,
             'linkedin' => null,
         ],
+        /** Booking links: a pattern from each program's link tool, and its switch. */
+        'affiliates' => [
+            'booking' => ['pattern' => null, 'on' => false],
+            'expedia' => ['pattern' => null, 'on' => false],
+            'getyourguide' => ['pattern' => null, 'on' => false],
+        ],
     ],
 
 ];

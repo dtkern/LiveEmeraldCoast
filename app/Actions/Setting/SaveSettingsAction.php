@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Actions\Setting;
 
+use App\Enums\AffiliateProgram;
 use App\Events\SiteContentChanged;
 use App\Repositories\SettingRepository;
+use App\Services\Affiliates\LinkPattern;
 use App\Services\Settings\Settings;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Validator as ValidatorInstance;
 use InvalidArgumentException;
 
 /**
@@ -37,6 +40,12 @@ final class SaveSettingsAction
         'social.youtube' => ['nullable', 'url:https', 'max:255'],
         'social.pinterest' => ['nullable', 'url:https', 'max:255'],
         'social.linkedin' => ['nullable', 'url:https', 'max:255'],
+        'affiliates.booking.pattern' => ['nullable', 'string', 'max:2000'],
+        'affiliates.booking.on' => ['boolean'],
+        'affiliates.expedia.pattern' => ['nullable', 'string', 'max:2000'],
+        'affiliates.expedia.on' => ['boolean'],
+        'affiliates.getyourguide.pattern' => ['nullable', 'string', 'max:2000'],
+        'affiliates.getyourguide.on' => ['boolean'],
     ];
 
     public function __construct(
@@ -72,6 +81,8 @@ final class SaveSettingsAction
             array_combine(array_keys($rules), array_keys($rules)),
         ));
 
+        $validator->after(fn (ValidatorInstance $validator) => $this->checkAffiliates($validator, $data));
+
         if ($validator->fails()) {
             $errors = [];
 
@@ -97,6 +108,38 @@ final class SaveSettingsAction
 
         $this->settings->refresh();
         SiteContentChanged::dispatch();
+    }
+
+    /**
+     * An affiliate pattern must be an https link to one of its program's
+     * hosts, and a program is switched on only with a pattern (the one
+     * saved now, else the one on file).
+     *
+     * @param  array<string, mixed>  $data  by field (`affiliates__booking__on`)
+     */
+    private function checkAffiliates(ValidatorInstance $validator, array $data): void
+    {
+        foreach (AffiliateProgram::cases() as $program) {
+            $key = $program->settingKey();
+            $patternField = str_replace('.', '__', "{$key}.pattern");
+            $onField = str_replace('.', '__', "{$key}.on");
+
+            if (! array_key_exists($patternField, $data) && ! array_key_exists($onField, $data)) {
+                continue;
+            }
+
+            $pattern = array_key_exists($patternField, $data) ? $data[$patternField] : $this->settings->get("{$key}.pattern");
+            $on = array_key_exists($onField, $data) ? (bool) $data[$onField] : $this->settings->get("{$key}.on") === true;
+            $problem = is_string($pattern) ? LinkPattern::problem($program, $pattern) : null;
+
+            if (array_key_exists($patternField, $data) && $problem !== null) {
+                $validator->errors()->add($patternField, $problem);
+            }
+
+            if ($on && ! (is_string($pattern) && $pattern !== '')) {
+                $validator->errors()->add($onField, "Paste a link from {$program->label()} before switching it on.");
+            }
+        }
     }
 
     private function cast(string $key, mixed $value): mixed

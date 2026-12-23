@@ -10,6 +10,7 @@ use App\Enums\PlaceCategory;
 use App\Repositories\ActivityRepository;
 use App\Repositories\PlaceRepository;
 use App\Repositories\TownRepository;
+use App\Services\Affiliates\AffiliateLinks;
 use Filament\Forms\Components\TextInput;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -17,8 +18,9 @@ use Illuminate\Database\Eloquent\Collection;
 /**
  * Things to do around the page: the partners' activities in the page's
  * towns first, best rated, then OpenStreetMap's attractions by distance
- * (on an area page, the area's by name), up to the limit. Renders nothing
- * when there are none.
+ * (on an area page, the area's by name), up to the limit, and the
+ * switched-on tours partner's link for the page's town. Shows a line when
+ * there are none.
  */
 final readonly class ThingsToDoNearbySection implements LiveSection
 {
@@ -32,6 +34,7 @@ final readonly class ThingsToDoNearbySection implements LiveSection
         private ActivityRepository $activities,
         private PlaceRepository $places,
         private TownRepository $towns,
+        private AffiliateLinks $affiliateLinks,
     ) {}
 
     public function type(): string
@@ -85,6 +88,7 @@ final readonly class ThingsToDoNearbySection implements LiveSection
         return view("site.sections.things_to_do_nearby.{$variant}", [
             'activities' => $activities,
             'places' => $places,
+            'toursLink' => $near->town === null ? null : $this->affiliateLinks->forTown($near->town),
             'allUrl' => route('activities.index', $near->area === null ? ['area' => 'all'] : ['area' => $near->area->slug]),
         ]);
     }

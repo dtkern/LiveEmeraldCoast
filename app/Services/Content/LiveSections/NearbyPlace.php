@@ -14,7 +14,7 @@ use App\Services\Location\CurrentTown;
  * Where the nearby sections measure from: the page's beach, else its town,
  * else (an area page) no point but the area's towns; with none of those,
  * the visitor's town. Also the towns around the page and the area its
- * "See all" link opens.
+ * "See all" link opens, and the town itself (none on an area page).
  */
 final readonly class NearbyPlace
 {
@@ -26,6 +26,7 @@ final readonly class NearbyPlace
         public ?array $origin,
         public array $townIds,
         public ?Area $area,
+        public ?Town $town = null,
     ) {}
 
     public static function of(PageContext $context, TownRepository $towns): self
@@ -44,6 +45,6 @@ final readonly class NearbyPlace
             ? [(float) $context->beach->latitude, (float) $context->beach->longitude]
             : [(float) $town->latitude, (float) $town->longitude];
 
-        return new self($origin, $towns->visibleIdsNear($town), $context->area ?? $town->areas->first());
+        return new self($origin, $towns->visibleIdsNear($town), $context->area ?? $town->areas->first(), $town);
     }
 }

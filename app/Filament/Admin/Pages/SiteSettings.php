@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Admin\Pages;
 
 use App\Actions\Setting\SaveSettingsAction;
+use App\Enums\AffiliateProgram;
 use App\Filament\Forms\MediaPicker;
 use App\Services\Settings\Settings;
 use App\Support\ValidationErrors;
@@ -59,6 +60,15 @@ final class SiteSettings extends Page
             $social[] = TextInput::make("social.{$key}")->label($label)->url()->maxLength(255)->placeholder('https://');
         }
 
+        $affiliates = [];
+
+        foreach (AffiliateProgram::cases() as $program) {
+            $affiliates[] = TextInput::make("{$program->settingKey()}.pattern")->label("{$program->label()} link")
+                ->maxLength(2000)->placeholder('https://')
+                ->helperText("Paste a link from {$program->label()}'s link tool and put {query} where the search text goes. {lat} and {lng} are also filled in.");
+            $affiliates[] = Toggle::make("{$program->settingKey()}.on")->label("Show {$program->label()} links");
+        }
+
         return $schema->statePath('data')->components([
             Section::make('Site')->columns(2)->schema([
                 TextInput::make('site.name')->label('Site name')->required()->maxLength(80),
@@ -75,6 +85,9 @@ final class SiteSettings extends Page
                     ->helperText('Use while the site is being prepared.'),
             ]),
             Section::make('Social profiles')->columns(2)->schema($social),
+            Section::make('Affiliate programs')->columns(2)
+                ->description('Booking buttons on places to stay (Booking.com, Expedia) and a tours link on things to do (GetYourGuide). Each stays hidden until it is switched on.')
+                ->schema($affiliates),
         ]);
     }
 

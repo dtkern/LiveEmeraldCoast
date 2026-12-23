@@ -55,17 +55,20 @@
         </nav>
     @endif
 
-    @if ($activities !== null && $activities->isNotEmpty())
+    @if ($activities !== null && ($activities->isNotEmpty() || $toursLink !== null))
         <section class="mx-auto mt-10 max-w-7xl px-4 md:px-6" aria-labelledby="tours-heading">
             <h2 id="tours-heading" class="text-2xl font-extrabold text-navy">Tours and activities</h2>
-            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                @foreach ($activities as $activity)
-                    @include('site.partials.activity-card', ['activity' => $activity])
-                @endforeach
-            </div>
+            @if ($activities->isNotEmpty())
+                <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    @foreach ($activities as $activity)
+                        @include('site.partials.activity-card', ['activity' => $activity])
+                    @endforeach
+                </div>
+            @endif
             @if ($moreActivities)
                 <p class="mt-4 text-sm text-muted-text">Showing the best rated. Pick a kind or an area to see more.</p>
             @endif
+            @include('site.partials.tours-link', ['link' => $toursLink])
             @include('site.partials.affiliate-note')
         </section>
     @endif
@@ -99,7 +102,7 @@
             @endif
             @include('site.partials.osm-credit')
         </section>
-    @elseif ($activities === null || $activities->isEmpty())
+    @elseif (($activities === null || $activities->isEmpty()) && $toursLink === null)
         <p class="mx-auto mt-10 max-w-7xl px-4 text-muted-text md:px-6">Nothing is listed here yet.</p>
     @endif
 </x-site::app>

@@ -1,4 +1,4 @@
-{{-- A place page: name and "{kind} in {town}"; cuisines, address and directions, phone, website and hours; a map; the description; reporting; the credit. --}}
+{{-- A place page: name and "{kind} in {town}"; a place to stay's booking buttons (switched-on programs, with the affiliate note); cuisines, address and directions, phone, website and hours; a map; the description; reporting; the credit. --}}
 <x-site::app :title="$place->name" :seo="$seo">
     <x-slot:hero>
         @if ($place->mainPhoto)
@@ -22,6 +22,18 @@
 
     <div class="mx-auto mt-8 grid max-w-7xl gap-8 px-4 md:grid-cols-3 md:px-6">
         <div class="md:col-span-2">
+            @if ($bookingLinks !== [])
+                <div class="mb-8 rounded-2xl bg-band p-5">
+                    <div class="flex flex-wrap gap-3">
+                        @foreach ($bookingLinks as $link)
+                            <a href="{{ $link['url'] }}" target="_blank" rel="nofollow sponsored noopener"
+                               class="inline-block rounded-full bg-deep px-5 py-2.5 font-bold text-white hover:bg-deeper">{{ $link['label'] }}</a>
+                        @endforeach
+                    </div>
+                    @include('site.partials.affiliate-note', ['class' => 'mt-3'])
+                </div>
+            @endif
+
             @if (! empty($place->cuisine))
                 <ul class="flex flex-wrap gap-2" aria-label="Cuisine">
                     @foreach ($place->cuisine as $cuisine)

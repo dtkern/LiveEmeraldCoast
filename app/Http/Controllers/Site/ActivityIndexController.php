@@ -11,6 +11,7 @@ use App\Models\Area;
 use App\Repositories\ActivityRepository;
 use App\Repositories\AreaRepository;
 use App\Repositories\PlaceRepository;
+use App\Services\Affiliates\AffiliateLinks;
 use App\Services\Location\CurrentTown;
 use App\Services\Seo\SeoMetaBuilder;
 use Illuminate\Contracts\View\View;
@@ -21,7 +22,9 @@ use Illuminate\Http\Request;
  * parts: the partners' tours and activities, best rated first (at most
  * ACTIVITY_LIMIT), and OpenStreetMap's attractions, nearest first, 24 a
  * page. `?category=` narrows to one activity category or one group of
- * attractions, and shows only that part.
+ * attractions, and shows only that part. With GetYourGuide switched on,
+ * its tours link sits under the activities: for the visitor's town when it
+ * is in the area, else for the area's namesake town.
  */
 final readonly class ActivityIndexController
 {
@@ -44,6 +47,7 @@ final readonly class ActivityIndexController
         private AreaRepository $areas,
         private CurrentTown $currentTown,
         private SeoMetaBuilder $seo,
+        private AffiliateLinks $affiliateLinks,
     ) {}
 
     public function __invoke(Request $request): View
@@ -76,6 +80,8 @@ final readonly class ActivityIndexController
             ? $this->places->paginateListedOfKinds(PlaceCategory::Do, $townIds, $placeGroup === null ? [] : self::PLACE_GROUPS[$placeGroup][1], $town, self::PER_PAGE)->withQueryString()
             : null;
 
+        $linkTown = $area !== null && ($town === null || ! $area->towns->contains('id', $town->id)) ? ($area->towns->firstWhere('slug', $area->slug) ?? $area->towns->first()) : $town;
+
         return view('site.activities.index', [
             'areas' => $areas,
             'area' => $area,
@@ -85,6 +91,7 @@ final readonly class ActivityIndexController
             'activities' => $activities,
             'moreActivities' => $activities !== null && array_sum($activityCounts) > $activities->count() && $activityCategory === null,
             'places' => $places,
+            'toursLink' => $activities !== null && $linkTown !== null ? $this->affiliateLinks->forTown($linkTown) : null,
             'seo' => $this->seo->forActivities($area, $places?->currentPage() ?? 1, $chosen),
         ]);
     }
