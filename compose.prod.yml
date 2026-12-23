@@ -74,6 +74,7 @@ services:
             - "443:443/udp"
         environment:
             LEC_DOMAIN: ${LEC_DOMAIN:-liveemeraldcoast.com}
+            LEC_ACME_EMAIL: ${LEC_ACME_EMAIL:-hello@liveemeraldcoast.com}
         volumes:
             - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
             - caddy_data:/data
@@ -121,11 +122,13 @@ services:
                 limits:
                     memory: 512m
 
-    # `--max-time=3600` recycles the worker hourly; Docker restarts it.
+    # `--max-time=3600` recycles the worker hourly; Docker restarts it. On a
+    # stop or restart Docker waits longer than `--timeout` so a running job ends.
     worker:
         <<: *php-service
         container_name: lec_worker
         command: php artisan queue:work database --queue=default --sleep=3 --tries=1 --timeout=620 --max-time=3600
+        stop_grace_period: 630s
         deploy:
             resources:
                 limits:

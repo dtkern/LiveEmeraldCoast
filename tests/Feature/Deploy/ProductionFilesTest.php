@@ -86,3 +86,28 @@ it('gives the Docker network an IPv6 side so IPv6 visitors keep their own addres
         ->toMatch('/subnet: "?fd[0-9a-f]{2}:[0-9a-f:]+\/64"?/');
     expect(productionFile('docs/runbook.md'))->toContain('ip6tables')->toContain('docker compose logs --tail=5 webserver');
 });
+
+it('hands the ACME email to Caddy', function (): void {
+    expect(productionFile('compose.prod.yml'))->toMatch('/^    caddy:\n(?:        .*\n|\n)*?        environment:\n(?:            .*\n)*?            LEC_ACME_EMAIL: \$\{LEC_ACME_EMAIL[^}]*\}\n/m');
+    expect(productionFile('docker/caddy/Caddyfile'))->toContain('{$LEC_ACME_EMAIL');
+});
+
+it('migrates with the new image before the containers switch to it', function (): void {
+    $script = productionFile('docker/deploy/deploy.sh');
+    $build = strpos($script, 'docker compose build');
+    $migrate = strpos($script, 'docker compose run --rm --no-deps app php artisan migrate --force');
+    $up = strpos($script, 'docker compose up -d --remove-orphans');
+
+    expect($build)->toBeInt()->and($migrate)->toBeInt()->and($up)->toBeInt()
+        ->and($build < $migrate && $migrate < $up)->toBeTrue()
+        ->and($script)->not->toContain('exec -T app php artisan migrate');
+});
+
+it('lets the worker finish its longest job before Docker stops it', function (): void {
+    $compose = productionFile('compose.prod.yml');
+    preg_match('/^    worker:\n(?:        .*\n|\n)*?        command: [^\n]*--timeout=(\d+)/m', $compose, $timeout);
+    preg_match('/^    worker:\n(?:        .*\n|\n)*?        stop_grace_period: (\d+)s\n/m', $compose, $grace);
+
+    expect($timeout[1] ?? null)->not->toBeNull()->and($grace[1] ?? null)->not->toBeNull()
+        ->and((int) ($grace[1] ?? 0))->toBeGreaterThan((int) ($timeout[1] ?? 0));
+});

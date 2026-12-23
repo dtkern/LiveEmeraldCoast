@@ -4,8 +4,9 @@
 # owner only) or by hand from the checkout root. Two phases:
 #   1. lock, check the checkout, back up the database, fast-forward to
 #      origin/main, then `exec` the script as it is in the new version;
-#   2. (`--after-update <last successful commit>`) ports, build, containers,
-#      migrations, caches, restarts, the /up check, bookkeeping.
+#   2. (`--after-update <last successful commit>`) ports, build, migrations
+#      (with the new image, before the switch), containers, caches, restarts,
+#      the /up check, bookkeeping.
 # Every step can run again: pressing the button after a failure redoes all
 # of them. Never prints the .env or the compose configuration.
 set -euo pipefail
@@ -97,6 +98,12 @@ phase_two() {
     step "Building the images"
     docker compose build
 
+    # Migrate with the new image while the old containers still serve: a
+    # failed migration stops the deploy with the old code running.
+    step "Running migrations"
+    docker compose up -d --wait mysql
+    docker compose run --rm --no-deps app php artisan migrate --force
+
     step "Starting the containers"
     docker compose up -d --remove-orphans
 
@@ -104,9 +111,6 @@ phase_two() {
         step "Recreating $service"
         docker compose up -d --force-recreate "$service"
     done
-
-    step "Running migrations"
-    docker compose exec -T app php artisan migrate --force
 
     # Each PHP container has its own bootstrap/cache.
     for service in app worker scheduler; do

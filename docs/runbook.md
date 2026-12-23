@@ -147,8 +147,8 @@ What it does on the server (`docker/deploy/deploy.sh`), step by step:
 1. Takes the deploy lock, checks the checkout is on `main` with no local changes, and backs up the database to `backups/`.
 2. Fast-forwards to `origin/main`.
 3. Checks that only Caddy publishes ports.
-4. Builds the images, starts the containers, recreates Caddy if its Caddyfile changed.
-5. Runs the migrations and caches the configuration, routes and views.
+4. Builds the images, then runs the migrations with the new image while the old containers still serve the site. If a migration fails, the deploy stops there and the old code keeps running.
+5. Starts the new containers, recreates Caddy if its Caddyfile changed, and caches the configuration, routes and views.
 6. Restarts the worker and the scheduler, and waits for `/up` to answer.
 
 The run's summary says which commits went out. A failed run says the step it stopped at. The full log is in `storage/logs/deploys/` on the server. Pressing the button again redoes every step. Merging to `main` never deploys by itself.
