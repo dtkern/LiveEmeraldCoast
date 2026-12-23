@@ -46,3 +46,22 @@ export function failures(report, thresholds) {
 
     return lines;
 }
+
+/**
+ * The failure line of a page's plain request, or null when it answers 200.
+ * Redirects are not followed: a page that moved is a failure, not its target.
+ *
+ * @param {string} base
+ * @param {string} pagePath
+ * @param {typeof fetch} request
+ * @returns {Promise<string|null>}
+ */
+export async function pageStatus(base, pagePath, request = fetch) {
+    try {
+        const response = await request(base + pagePath, { redirect: 'manual' });
+
+        return response.status === 200 ? null : `${pagePath} answered ${response.status}`;
+    } catch (error) {
+        return `${pagePath} could not be reached (${error?.cause?.code ?? error?.message ?? 'unknown error'})`;
+    }
+}

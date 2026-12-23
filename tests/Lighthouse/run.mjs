@@ -11,7 +11,7 @@ import net from 'node:net';
 import path from 'node:path';
 import * as chromeLauncher from 'chrome-launcher';
 import lighthouse from 'lighthouse';
-import { AUDIT_CONFIG, failures, THRESHOLDS } from './check.mjs';
+import { AUDIT_CONFIG, failures, pageStatus, THRESHOLDS } from './check.mjs';
 import { eventPath, PAGES } from './pages.mjs';
 
 const port = Number(new URL(process.env.PLAYWRIGHT_APP_URL ?? 'http://localhost:8110').port || 80);
@@ -62,7 +62,7 @@ const lines = [];
 
 try {
     mkdirSync(reports, { recursive: true });
-    const event = await eventPath(base);
+    const event = await eventPath(base).catch(() => null);
     const pages = [...PAGES];
 
     if (event === null) {
@@ -72,10 +72,10 @@ try {
     }
 
     for (const pagePath of pages) {
-        const response = await fetch(base + pagePath);
+        const status = await pageStatus(base, pagePath);
 
-        if (response.status !== 200) {
-            lines.push(`${pagePath} answered ${response.status}`);
+        if (status !== null) {
+            lines.push(status);
             continue;
         }
 

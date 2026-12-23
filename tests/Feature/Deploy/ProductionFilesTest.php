@@ -115,8 +115,14 @@ it('lets the worker finish its longest job before Docker stops it', function ():
 it('caches the built assets for a year and the media for 30 days', function (): void {
     $nginx = productionFile('docker/nginx/default.conf');
 
-    expect($nginx)->toMatch('#location \^~ /build/assets/ \{[^}]*add_header Cache-Control "public, max-age=31536000, immutable" always;#s')
+    expect($nginx)->toMatch('#location \^~ /build/assets/ \{[^}]*add_header Cache-Control "public, max-age=31536000, immutable";#s')
         ->and($nginx)->toMatch('#location \^~ /storage/ \{[^}]*expires 30d;#s');
+});
+
+it('never caches a missing build file', function (): void {
+    preg_match('#location \^~ /build/assets/ \{[^}]*\}#s', productionFile('docker/nginx/default.conf'), $block);
+
+    expect($block[0] ?? '')->not->toMatch('#Cache-Control[^;]*always;#');
 });
 
 it('compresses text in nginx', function (): void {

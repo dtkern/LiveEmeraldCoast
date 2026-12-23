@@ -78,6 +78,8 @@ const MARKER_GAP = 25;
  * so each stays one marker, near its point and keyboard reachable): a few
  * passes push every overlapping pair apart along the axis they are already
  * furthest apart on; markers on the same point fan out by their order.
+ * A popup follows its marker (Leaflet's default offset is 7 px down), so
+ * it points at the marker that was tapped.
  */
 function spread(map, markers) {
     const shown = markers.filter((marker) => marker.getElement());
@@ -121,8 +123,20 @@ function spread(map, markers) {
     }
 
     shown.forEach((marker, index) => {
+        const x = Math.round(offset[index].x);
+        const y = Math.round(offset[index].y);
         const icon = marker.getElement();
-        icon.style.marginLeft = `${Math.round(offset[index].x) - 12}px`;
-        icon.style.marginTop = `${Math.round(offset[index].y) - 12}px`;
+        icon.style.marginLeft = `${x - 12}px`;
+        icon.style.marginTop = `${y - 12}px`;
+
+        const popup = marker.getPopup();
+
+        if (popup) {
+            popup.options.offset = L.point(x, y + 7);
+
+            if (popup.isOpen()) {
+                popup.update();
+            }
+        }
     });
 }

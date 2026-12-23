@@ -81,3 +81,24 @@ test('map markers never overlap, so each keeps its 24 px target', async ({ page 
         }
     }
 });
+
+test('a moved marker\'s popup points at the marker that was tapped', async ({ page }) => {
+    await page.goto('/beaches');
+    const markers = page.locator('.lec-marker');
+    await expect(markers.first()).toBeVisible();
+    await page.waitForTimeout(400);
+
+    const shifts = await markers.evaluateAll((elements) => elements.map((element) => Math.hypot(parseInt(element.style.marginLeft, 10) + 12, parseInt(element.style.marginTop, 10) + 12)));
+    const moved = shifts.indexOf(Math.max(...shifts));
+    expect(shifts[moved]).toBeGreaterThan(10);
+
+    await markers.nth(moved).click();
+    const tip = page.locator('.leaflet-popup-tip-container');
+    await expect(tip).toBeVisible();
+    await page.waitForTimeout(400);
+
+    const marker = await markers.nth(moved).boundingBox();
+    const tipBox = await tip.boundingBox();
+    expect(Math.abs(tipBox.x + tipBox.width / 2 - (marker.x + marker.width / 2))).toBeLessThan(3);
+    expect(Math.abs(tipBox.y + tipBox.height - (marker.y + marker.height / 2))).toBeLessThan(15);
+});
