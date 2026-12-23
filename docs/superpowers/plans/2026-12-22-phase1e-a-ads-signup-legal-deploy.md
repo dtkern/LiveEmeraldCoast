@@ -72,7 +72,7 @@ Earlier plans, whose Interfaces blocks describe the code this plan extends:
 - The work happens in a git worktree at `/Users/dankern/Projects/LiveEmeraldCoast-1e` on branch `phase-1e-a-ads-signup-legal-deploy`.
 - Its `.env` sets `LEC_STACK=lec1e`, `APP_PORT=8111`, `FORWARD_DB_PORT=3321` and `APP_URL=http://localhost:8111`.
 - Every command in this plan runs from that worktree, so `docker compose …` talks to the `lec1e_*` containers.
-- The first time: `docker compose up -d --build`, `docker compose exec app composer install`, `docker compose exec app php artisan key:generate` if the key is empty, `docker compose exec app php artisan migrate --seed`, and `docker compose --profile e2e run --rm playwright npm ci && docker compose --profile e2e run --rm playwright npm run build`.
+- The first time: `docker compose up -d --build`, `docker compose exec app composer install`, `docker compose exec app php artisan key:generate` if the key is empty, `docker compose exec app php artisan migrate --seed`, and `docker compose --profile e2e run --rm playwright npm run build` (the Playwright entrypoint installs the npm packages itself).
 - Never touch `/Users/dankern/Projects/LiveEmeraldCoast` or the `lec_*` containers. They belong to plan 1D running at the same time.
 
 ## Global Constraints
