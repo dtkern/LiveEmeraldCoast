@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Admin\Resources\Subscribers;
 
 use App\Enums\SubscriberStatus;
+use App\Enums\SuppressionReason;
 use App\Filament\Admin\Resources\Subscribers\Pages\ListSubscribers;
 use App\Models\Area;
 use App\Models\Subscriber;
@@ -20,7 +21,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * The newsletter's subscribers, list only: they sign up (and confirm,
- * unsubscribe) on the site.
+ * unsubscribe) on the site; SES reports suppress dead and complaining
+ * addresses, with the reason shown.
  */
 final class SubscriberResource extends Resource
 {
@@ -59,7 +61,10 @@ final class SubscriberResource extends Resource
                         SubscriberStatus::Confirmed => 'success',
                         SubscriberStatus::Pending => 'warning',
                         SubscriberStatus::Unsubscribed => 'gray',
+                        SubscriberStatus::Suppressed => 'danger',
                     }),
+                TextColumn::make('suppressed_reason')->label('Reason')->placeholder('—')
+                    ->formatStateUsing(fn (?SuppressionReason $state): string => $state?->label() ?? '—'),
                 TextColumn::make('created_at')->label('Signed up')->date('M j, Y', $timezone)->sortable(),
                 TextColumn::make('confirmed_at')->label('Confirmed')->date('M j, Y', $timezone)->placeholder('—')->sortable(),
             ])

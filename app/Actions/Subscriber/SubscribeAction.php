@@ -17,8 +17,8 @@ use Illuminate\Support\Facades\Validator;
  * new address is created waiting for confirmation and mailed the link; a
  * waiting one gets its areas updated and the link again only once
  * RESEND_MINUTES have passed; a subscribed one is left as it is; an
- * unsubscribed one waits for confirmation again, keeping its opt-out time
- * until it confirms. Two posts racing for a new address end on one row (the
+ * unsubscribed or suppressed one waits for confirmation again, keeping its
+ * opt-out time (or suppression reason) until it confirms. Two posts racing for a new address end on one row (the
  * second continues with the row the first created). The caller answers the
  * same in every case, so the form tells no one whether an address is known.
  */

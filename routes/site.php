@@ -12,14 +12,22 @@ use App\Http\Controllers\Site\ChooseTownController;
 use App\Http\Controllers\Site\EventIndexController;
 use App\Http\Controllers\Site\EventPageController;
 use App\Http\Controllers\Site\NewsletterController;
+use App\Http\Controllers\Site\NewsletterPreviewController;
+use App\Http\Controllers\Site\NewsletterTrackingController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\PlaceIndexController;
 use App\Http\Controllers\Site\PlacePageController;
 use App\Http\Controllers\Site\PlaceReportController;
 use App\Http\Controllers\Site\SeoFilesController;
+use App\Http\Controllers\Site\SesReportController;
 use App\Http\Controllers\Site\TownPageController;
 use App\Http\Controllers\Site\TownWeekendController;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /*
 |--------------------------------------------------------------------------
@@ -58,6 +66,19 @@ Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'co
 Route::post('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirmStore'])->middleware('signed')->name('newsletter.confirm.store');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
 Route::post('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribeStore'])->middleware('signed')->name('newsletter.unsubscribe.store');
+Route::get('/newsletter/areas/{subscriber}', [NewsletterController::class, 'areas'])->middleware('signed:relative')->name('newsletter.areas');
+Route::post('/newsletter/areas/{subscriber}', [NewsletterController::class, 'areasStore'])->middleware('signed:relative')->name('newsletter.areas.store');
+// Machine traffic: mailbox image proxies fetch the open picture for every
+// reader, and Amazon SNS posts SES's reports (no session, so no CSRF token;
+// its signature is checked instead). These answer without a session or
+// cookies, so they write nothing but what they record.
+Route::withoutMiddleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->group(function (): void {
+    Route::get('/newsletter/o/{token}.gif', [NewsletterTrackingController::class, 'open'])->where('token', '[A-Za-z0-9]{1,64}')->name('newsletter.open');
+    Route::get('/newsletter/c/{token}', [NewsletterTrackingController::class, 'click'])->where('token', '[A-Za-z0-9]{1,64}')->middleware('signed:relative')->name('newsletter.click');
+    // SNS posts one report per mail from a few addresses: at SES's 14 a second
+    // that's over 840 a minute, and a report lost to a 429 may be a complaint.
+    Route::post('/newsletter/ses', SesReportController::class)->middleware('throttle:6000,1')->name('newsletter.ses');
+});
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/category/{slug}', [BlogController::class, 'category'])->where('slug', '[a-z0-9-]+')->name('blog.category');
@@ -70,6 +91,10 @@ Route::get('/preview/posts/{post}', [BlogController::class, 'preview'])
 Route::get('/preview/pages/{page}', [PageController::class, 'preview'])
     ->middleware('signed')
     ->name('pages.preview');
+
+Route::get('/preview/newsletter/{issue}', NewsletterPreviewController::class)
+    ->middleware('signed')
+    ->name('newsletter.preview');
 
 Route::get('/{slug}', [PageController::class, 'custom'])
     ->where('slug', '[a-z0-9-]+')

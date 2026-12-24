@@ -6,13 +6,15 @@ namespace App\Enums;
 
 /**
  * Where a newsletter subscriber stands: waiting for the confirmation by
- * email, subscribed, or unsubscribed.
+ * email, subscribed, unsubscribed, or suppressed (SES reported the address
+ * as dead or as complaining; see SuppressionReason).
  */
 enum SubscriberStatus: string
 {
     case Pending = 'pending';
     case Confirmed = 'confirmed';
     case Unsubscribed = 'unsubscribed';
+    case Suppressed = 'suppressed';
 
     public function label(): string
     {
@@ -20,6 +22,7 @@ enum SubscriberStatus: string
             self::Pending => 'Waiting for confirmation',
             self::Confirmed => 'Subscribed',
             self::Unsubscribed => 'Unsubscribed',
+            self::Suppressed => 'Suppressed',
         };
     }
 

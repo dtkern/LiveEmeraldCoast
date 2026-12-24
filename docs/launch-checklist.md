@@ -23,13 +23,14 @@ Each one turns on more of the site. After changing `.env`, press Deploy so the c
   - Once approved, copy a search link from the partner's link tool into Settings → Affiliate programs, with `{query}` where the search text goes, and switch it on. Booking links then show on Stay.
   - Expedia's program is aimed at creators. Ask whether a guide website qualifies.
 - [ ] **GetYourGuide:** join the affiliate program and paste its search link pattern the same way. A tours link then shows on Things to do. Ask for Partner API access for later.
+- [ ] **The newsletter through Amazon SES:** the AWS account, the verified `news.liveemeraldcoast.com` domain, SMTP credentials, the SNS topic for bounces and complaints, and production access (runbook section 9). Then set the postal address in Settings → Newsletter and switch the newsletter on.
 - **Google Places stays off.** Turning it on needs a Google Cloud key with billing and a monthly cap.
 
 ## 3. In the dashboard
 
 - [ ] **Review the three legal pages** (privacy, terms, affiliate disclosure). The starter text is a draft, not legal advice. Set **Settings → Site → Contact email**; until then the pages show the mail sender address.
 - [ ] **The home page.** A home page made before 1C and 1E lacks two sections. Add "Events in this area" and "Sponsored card" in the page editor.
-- [ ] **Own ads** in Ads → Own ads: one or more for each slot (home feature, area sponsor, category sponsor, beach conditions sponsor), so no slot sits empty. A category sponsor ad can be limited to some category pages.
+- [ ] **Own ads** in Ads → Own ads: one or more for each slot (home feature, area sponsor, category sponsor, beach conditions sponsor, and the two newsletter slots: newsletter home-area sponsor and newsletter extra-area sponsor), so no slot sits empty. A category sponsor ad can be limited to some category pages.
 - [ ] **Stock pictures:** one per category in Settings → Category pictures (Unsplash or Pexels, with the photographer's credit filled in).
 - [ ] **The default share image and your social profiles** in Settings → SEO defaults and Settings → Social profiles.
 - [ ] **Turn off "Hide the whole site from search engines"** in Settings → SEO defaults.

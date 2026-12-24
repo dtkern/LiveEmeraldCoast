@@ -117,6 +117,25 @@ test.describe('signed in as the owner', () => {
         await expectNoSeriousA11yViolations(page);
     });
 
+    test('the owner opens the coming issue and sees its preview', async ({ page }) => {
+        await page.goto('/admin');
+        const expand = page.getByRole('button', { name: 'Expand sidebar' });
+        if (await expand.isVisible()) {
+            await expand.click();
+        }
+        await page.getByRole('navigation').getByRole('link', { name: 'Issues' }).click();
+        await expect(page.getByRole('heading', { level: 1, name: 'Issues' })).toBeVisible();
+        await expectNoSeriousA11yViolations(page);
+
+        // Upcoming issues come first, soonest first: the seeded one leads.
+        await page.getByRole('link', { name: 'Open' }).first().click();
+        await page.waitForURL(/\/admin\/newsletter-issues\/\d+\/edit/);
+
+        const preview = page.frameLocator('iframe[title="Preview of the issue"]');
+        await expect(preview.getByText('From the editor')).toBeVisible();
+        await expect(preview.getByText('E2E note: the bridge is open again')).toBeVisible();
+    });
+
     test('the owner sees the approved Navarre Beach photo', async ({ page }) => {
         await page.goto('/admin/gallery-photos?tab=approved');
         await expect(page.getByRole('link', { name: 'Navarre Beach' }).first()).toBeVisible();

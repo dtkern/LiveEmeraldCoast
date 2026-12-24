@@ -1,0 +1,227 @@
+<style>
+  .row3 { display: flex; gap: 20px; align-items: flex-start; overflow-x: auto; padding-bottom: 12px; }
+  .pick { flex: 0 0 380px; }
+  .pick > h3 { margin: 0 0 4px; }
+  .pick > p { margin: 0 0 10px; font-size: 13px; opacity: .8; min-height: 54px; }
+  .inbox { font-size: 12px; background: #f3f5f6; color: #333; border: 1px solid #dde3e5; border-bottom: 0; border-radius: 10px 10px 0 0; padding: 8px 12px; }
+  .inbox b { display: block; color: #111; font-size: 13px; }
+  .em { width: 380px; background: #fff; color: #0c2d3a; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; border: 1px solid #dde3e5; border-radius: 0 0 10px 10px; overflow: hidden; cursor: pointer; }
+  .em * { box-sizing: border-box; }
+  .em .top { background: #0c2d3a; color: #fff; padding: 14px 16px; }
+  .em .top .brand { font-weight: 700; font-size: 16px; }
+  .em .top .brand span { color: #3cc3b5; }
+  .em .top .ed { font-size: 12px; color: #a8ece3; margin-top: 2px; }
+  .em .pad { padding: 14px 16px; }
+  .em h4 { margin: 0 0 8px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: #0a6f73; }
+  .em .day { font-weight: 700; font-size: 15px; margin: 12px 0 4px; color: #0c2d3a; }
+  .em .ev { display: flex; gap: 8px; padding: 5px 0; border-bottom: 1px solid #e6efef; font-size: 13px; }
+  .em .ev .t { flex: 0 0 58px; color: #557079; font-variant-numeric: tabular-nums; }
+  .em .ev .n { flex: 1; }
+  .em .tag { display: inline-block; font-size: 11px; background: #eef7f6; color: #0a6f73; border-radius: 99px; padding: 0 7px; margin-left: 4px; white-space: nowrap; }
+  .em .note { background: #eef7f6; border-left: 3px solid #13a89e; padding: 10px 12px; font-size: 13px; border-radius: 4px; }
+  .em .note .who { font-size: 11px; color: #557079; margin-top: 4px; }
+  .em .spon { border: 1px solid #e6efef; border-radius: 8px; overflow: hidden; }
+  .em .spon .ph { height: 92px; background: linear-gradient(135deg, #0a6f73, #3cc3b5); }
+  .em .spon .bd { padding: 10px 12px; font-size: 13px; }
+  .em .spon .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #557079; }
+  .em .spon .hd { font-weight: 700; font-size: 14px; margin: 2px 0; }
+  .em .btn { display: inline-block; background: #0a6f73; color: #fff; font-weight: 600; font-size: 13px; border-radius: 6px; padding: 7px 12px; margin-top: 6px; }
+  .em .more { display: block; color: #0a6f73; font-weight: 600; font-size: 13px; margin-top: 8px; }
+  .em .places { display: flex; gap: 8px; }
+  .em .pl { flex: 1; font-size: 12px; }
+  .em .pl .ph { height: 64px; border-radius: 6px; margin-bottom: 4px; }
+  .em .pl b { display: block; font-size: 12px; }
+  .em .wx { display: flex; gap: 6px; }
+  .em .wx div { flex: 1; background: #eef7f6; border-radius: 8px; padding: 8px 6px; text-align: center; font-size: 12px; }
+  .em .wx b { display: block; font-size: 13px; }
+  .em .flag { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 3px; vertical-align: 0; }
+  .em .hr { height: 1px; background: #e6efef; }
+  .em .xtra { background: #f7fbfb; }
+  .em .foot { background: #0c2d3a; color: #a8ece3; font-size: 11px; padding: 12px 16px; line-height: 1.6; }
+  .em .foot u { color: #fff; }
+  .em .evc { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid #e6efef; font-size: 13px; }
+  .em .evc .th { flex: 0 0 64px; height: 52px; border-radius: 6px; }
+  .em .evc .t { color: #557079; font-size: 12px; }
+  .em .outlook { background: #0c4f5c; color: #fff; padding: 14px 16px; }
+  .em .outlook h4 { color: #a8ece3; }
+  .em .outlook .wx div { background: rgba(255,255,255,.1); color: #fff; }
+  .p1 { background: linear-gradient(135deg,#e9a86b,#c4643b); } .p2 { background: linear-gradient(135deg,#13a89e,#0c4f5c); } .p3 { background: linear-gradient(135deg,#a8ece3,#3cc3b5); }
+  .selected .em { outline: 3px solid #13a89e; outline-offset: 2px; }
+</style>
+
+<h2>How should the Thursday email look?</h2>
+<p class="subtitle">One issue for a Destin subscriber who also follows Pensacola, shown at phone width. Same content in all three; what changes is how it reads. Click one to pick it, or tell me what to mix.</p>
+
+<div class="row3">
+
+  <!-- A: compact planner -->
+  <div class="pick option" data-choice="a" onclick="toggleSelect(this)">
+    <h3>A · Weekend planner</h3>
+    <p>Text-first lists, one small photo per section. Fastest to scan, smallest email, best for inbox placement.</p>
+    <div class="inbox"><b>This weekend in Destin: 14 events, calm water Saturday</b>LiveEmeraldCoast · Thu, Jan 7</div>
+    <div class="em">
+      <div class="top"><div class="brand">Live<span>Emerald</span>Coast</div><div class="ed">Destin edition · Thursday, January 7</div></div>
+      <div class="pad">
+        <div class="note">Harbor Walk fireworks are back this Saturday at 8. Park at the Emerald Grande garage, the lot by the bridge fills by 7.<div class="who">From the editor</div></div>
+      </div>
+      <div class="pad" style="padding-top:0">
+        <div class="spon"><div class="bd"><div class="lbl">Sponsored</div><div class="hd">Grouper season at Captain's Table</div>Gulf-to-plate specials all weekend on the harbor.<br><span class="btn">See the menu</span></div></div>
+      </div>
+      <div class="pad" style="padding-top:0">
+        <h4>Events</h4>
+        <div class="day">Friday</div>
+        <div class="ev"><span class="t">7:00 pm</span><span class="n">Live music on the docks <span class="tag">Destin</span></span></div>
+        <div class="ev"><span class="t">8:00 pm</span><span class="n">Comedy night at the Sandbar <span class="tag">Miramar Beach</span></span></div>
+        <div class="day">Saturday</div>
+        <div class="ev"><span class="t">8:00 am</span><span class="n">Farmers market at Grand Boulevard <span class="tag">Miramar Beach</span></span></div>
+        <div class="ev"><span class="t">11:00 am</span><span class="n">Palafox Market <span class="tag">Pensacola</span></span></div>
+        <div class="ev"><span class="t">8:00 pm</span><span class="n">Harbor Walk fireworks <span class="tag">Destin</span></span></div>
+        <div class="day">Sunday</div>
+        <div class="ev"><span class="t">10:00 am</span><span class="n">Beach cleanup at Henderson Park <span class="tag">Destin</span></span></div>
+        <div class="day">Next week</div>
+        <div class="ev"><span class="t">Wed</span><span class="n">Blue Angels practice <span class="tag">Pensacola</span></span></div>
+        <span class="more">See all 14 events →</span>
+      </div>
+      <div class="hr"></div>
+      <div class="pad">
+        <h4>Places to try</h4>
+        <div class="ev"><span class="n"><b>Dewey Destin's Harborside</b> · seafood <span class="tag">Destin</span></span></div>
+        <div class="ev"><span class="n"><b>The Donut Hole</b> · breakfast <span class="tag">Santa Rosa Beach</span></span></div>
+        <div class="ev"><span class="n"><b>Henderson Beach State Park</b> · outdoors <span class="tag">Destin</span></span></div>
+      </div>
+      <div class="pad" style="padding-top:0">
+        <h4>Things to do</h4>
+        <div class="ev"><span class="n"><b>Sunset dolphin cruise</b> · 2 h · from $45 <span class="tag">Destin</span></span></div>
+      </div>
+      <div class="pad" style="padding-top:0">
+        <h4>Beach &amp; weather</h4>
+        <div class="ev"><span class="t">Fri</span><span class="n">68° partly sunny · <span class="flag" style="background:#e8b21c"></span>moderate surf</span></div>
+        <div class="ev"><span class="t">Sat</span><span class="n">71° sunny · <span class="flag" style="background:#2e9e4f"></span>calm, water 63°</span></div>
+        <div class="ev"><span class="t">Sun</span><span class="n">66° showers late · <span class="flag" style="background:#e8b21c"></span>moderate surf</span></div>
+      </div>
+      <div class="pad xtra">
+        <h4>Your Pensacola extras</h4>
+        <div class="note">Bayfront Parkway is down to one lane by the Maritime Park through Sunday.<div class="who">From the editor</div></div>
+        <div class="spon" style="margin-top:10px"><div class="bd"><div class="lbl">Sponsored</div><div class="hd">Kayak the bayou with Paddle Pensacola</div><span class="btn">Book a tour</span></div></div>
+      </div>
+      <div class="foot">You get the Destin edition plus Pensacola. <u>Change your areas</u> · <u>Unsubscribe</u><br>LiveEmeraldCoast · PO Box 000, Destin, FL 32541</div>
+    </div>
+  </div>
+
+  <!-- B: magazine -->
+  <div class="pick option" data-choice="b" onclick="toggleSelect(this)">
+    <h3>B · Magazine</h3>
+    <p>Photos everywhere: a thumbnail on every event, picture cards for places. Richer and closer to the site, but longer and heavier.</p>
+    <div class="inbox"><b>This weekend in Destin: 14 events, calm water Saturday</b>LiveEmeraldCoast · Thu, Jan 7</div>
+    <div class="em">
+      <div class="top"><div class="brand">Live<span>Emerald</span>Coast</div><div class="ed">Destin edition · Thursday, January 7</div></div>
+      <div class="pad">
+        <div class="note">Harbor Walk fireworks are back this Saturday at 8. Park at the Emerald Grande garage, the lot by the bridge fills by 7.<div class="who">From the editor</div></div>
+      </div>
+      <div class="pad" style="padding-top:0">
+        <div class="spon"><div class="ph"></div><div class="bd"><div class="lbl">Sponsored</div><div class="hd">Grouper season at Captain's Table</div>Gulf-to-plate specials all weekend on the harbor.<br><span class="btn">See the menu</span></div></div>
+      </div>
+      <div class="pad" style="padding-top:0">
+        <h4>Events</h4>
+        <div class="day">Friday</div>
+        <div class="evc"><div class="th p1"></div><div><b>Live music on the docks</b><div class="t">7:00 pm · <span class="tag" style="margin:0">Destin</span></div></div></div>
+        <div class="evc"><div class="th p2"></div><div><b>Comedy night at the Sandbar</b><div class="t">8:00 pm · <span class="tag" style="margin:0">Miramar Beach</span></div></div></div>
+        <div class="day">Saturday</div>
+        <div class="evc"><div class="th p3"></div><div><b>Farmers market at Grand Boulevard</b><div class="t">8:00 am · <span class="tag" style="margin:0">Miramar Beach</span></div></div></div>
+        <div class="evc"><div class="th p1"></div><div><b>Palafox Market</b><div class="t">11:00 am · <span class="tag" style="margin:0">Pensacola</span></div></div></div>
+        <div class="evc"><div class="th p2"></div><div><b>Harbor Walk fireworks</b><div class="t">8:00 pm · <span class="tag" style="margin:0">Destin</span></div></div></div>
+        <div class="day">Sunday · Next week</div>
+        <div class="ev"><span class="t">Sun</span><span class="n">Beach cleanup at Henderson Park</span></div>
+        <div class="ev"><span class="t">Wed</span><span class="n">Blue Angels practice</span></div>
+        <span class="more">See all 14 events →</span>
+      </div>
+      <div class="hr"></div>
+      <div class="pad">
+        <h4>Places to try</h4>
+        <div class="places">
+          <div class="pl"><div class="ph p2"></div><b>Dewey Destin's</b>Seafood · Destin</div>
+          <div class="pl"><div class="ph p1"></div><b>The Donut Hole</b>Breakfast · Santa Rosa Beach</div>
+          <div class="pl"><div class="ph p3"></div><b>Henderson Beach</b>Outdoors · Destin</div>
+        </div>
+      </div>
+      <div class="pad" style="padding-top:0">
+        <h4>Things to do</h4>
+        <div class="spon"><div class="ph" style="height:70px;background:linear-gradient(135deg,#0c4f5c,#13a89e)"></div><div class="bd"><div class="hd">Sunset dolphin cruise</div>2 hours · from $45 · Destin</div></div>
+      </div>
+      <div class="pad" style="padding-top:0">
+        <h4>Beach &amp; weather</h4>
+        <div class="wx">
+          <div>Fri<b>68°</b><span class="flag" style="background:#e8b21c"></span>Moderate</div>
+          <div>Sat<b>71°</b><span class="flag" style="background:#2e9e4f"></span>Calm</div>
+          <div>Sun<b>66°</b><span class="flag" style="background:#e8b21c"></span>Moderate</div>
+        </div>
+      </div>
+      <div class="pad xtra">
+        <h4>Your Pensacola extras</h4>
+        <div class="note">Bayfront Parkway is down to one lane by the Maritime Park through Sunday.<div class="who">From the editor</div></div>
+        <div class="spon" style="margin-top:10px"><div class="ph" style="height:70px"></div><div class="bd"><div class="lbl">Sponsored</div><div class="hd">Kayak the bayou with Paddle Pensacola</div><span class="btn">Book a tour</span></div></div>
+      </div>
+      <div class="foot">You get the Destin edition plus Pensacola. <u>Change your areas</u> · <u>Unsubscribe</u><br>LiveEmeraldCoast · PO Box 000, Destin, FL 32541</div>
+    </div>
+  </div>
+
+  <!-- C: conditions first -->
+  <div class="pick option" data-choice="c" onclick="toggleSelect(this)">
+    <h3>C · Beach first</h3>
+    <p>Opens with the weekend's beach and weather, the reason people open it before a beach day. Then the planner lists from A.</p>
+    <div class="inbox"><b>Calm water Saturday, 14 events in Destin this weekend</b>LiveEmeraldCoast · Thu, Jan 7</div>
+    <div class="em">
+      <div class="top"><div class="brand">Live<span>Emerald</span>Coast</div><div class="ed">Destin edition · Thursday, January 7</div></div>
+      <div class="outlook">
+        <h4>Your beach weekend</h4>
+        <div class="wx">
+          <div>Fri<b>68°</b><span class="flag" style="background:#e8b21c"></span>Moderate surf</div>
+          <div>Sat<b>71°</b><span class="flag" style="background:#2e9e4f"></span>Calm · 63° water</div>
+          <div>Sun<b>66°</b><span class="flag" style="background:#e8b21c"></span>Showers late</div>
+        </div>
+      </div>
+      <div class="pad">
+        <div class="note">Harbor Walk fireworks are back this Saturday at 8. Park at the Emerald Grande garage, the lot by the bridge fills by 7.<div class="who">From the editor</div></div>
+      </div>
+      <div class="pad" style="padding-top:0">
+        <div class="spon"><div class="bd"><div class="lbl">Sponsored</div><div class="hd">Grouper season at Captain's Table</div>Gulf-to-plate specials all weekend on the harbor.<br><span class="btn">See the menu</span></div></div>
+      </div>
+      <div class="pad" style="padding-top:0">
+        <h4>Events</h4>
+        <div class="day">Friday</div>
+        <div class="ev"><span class="t">7:00 pm</span><span class="n">Live music on the docks <span class="tag">Destin</span></span></div>
+        <div class="ev"><span class="t">8:00 pm</span><span class="n">Comedy night at the Sandbar <span class="tag">Miramar Beach</span></span></div>
+        <div class="day">Saturday</div>
+        <div class="ev"><span class="t">8:00 am</span><span class="n">Farmers market at Grand Boulevard <span class="tag">Miramar Beach</span></span></div>
+        <div class="ev"><span class="t">11:00 am</span><span class="n">Palafox Market <span class="tag">Pensacola</span></span></div>
+        <div class="ev"><span class="t">8:00 pm</span><span class="n">Harbor Walk fireworks <span class="tag">Destin</span></span></div>
+        <div class="day">Sunday</div>
+        <div class="ev"><span class="t">10:00 am</span><span class="n">Beach cleanup at Henderson Park <span class="tag">Destin</span></span></div>
+        <div class="day">Next week</div>
+        <div class="ev"><span class="t">Wed</span><span class="n">Blue Angels practice <span class="tag">Pensacola</span></span></div>
+        <span class="more">See all 14 events →</span>
+      </div>
+      <div class="hr"></div>
+      <div class="pad">
+        <h4>Places to try</h4>
+        <div class="places">
+          <div class="pl"><div class="ph p2"></div><b>Dewey Destin's</b>Seafood · Destin</div>
+          <div class="pl"><div class="ph p1"></div><b>The Donut Hole</b>Breakfast</div>
+          <div class="pl"><div class="ph p3"></div><b>Henderson Beach</b>Outdoors</div>
+        </div>
+      </div>
+      <div class="pad" style="padding-top:0">
+        <h4>Things to do</h4>
+        <div class="ev"><span class="n"><b>Sunset dolphin cruise</b> · 2 h · from $45 <span class="tag">Destin</span></span></div>
+      </div>
+      <div class="pad xtra">
+        <h4>Your Pensacola extras</h4>
+        <div class="note">Bayfront Parkway is down to one lane by the Maritime Park through Sunday.<div class="who">From the editor</div></div>
+        <div class="spon" style="margin-top:10px"><div class="bd"><div class="lbl">Sponsored</div><div class="hd">Kayak the bayou with Paddle Pensacola</div><span class="btn">Book a tour</span></div></div>
+      </div>
+      <div class="foot">You get the Destin edition plus Pensacola. <u>Change your areas</u> · <u>Unsubscribe</u><br>LiveEmeraldCoast · PO Box 000, Destin, FL 32541</div>
+    </div>
+  </div>
+
+</div>
+<p class="subtitle" style="margin-top:12px">Photos are color blocks here; the real email uses each event's, place's and ad's own picture. Every ad is labeled "Sponsored". The postal address in the footer is required by US law (CAN-SPAM).</p>

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Actions\Page\InstallLegalPagesAction;
 use App\Enums\AdSlot;
 use App\Enums\ImportSource;
+use App\Enums\IssueStatus;
 use App\Enums\PublishStatus;
 use App\Models\Area;
 use App\Models\Beach;
@@ -12,6 +13,8 @@ use App\Models\Event;
 use App\Models\HouseAd;
 use App\Models\ImportRun;
 use App\Models\Media;
+use App\Models\NewsletterDelivery;
+use App\Models\NewsletterIssue;
 use App\Models\Page;
 use App\Models\Place;
 use App\Models\User;
@@ -74,6 +77,14 @@ function readySite(): void
     launchSetting('seo.default_og_media_id', $media->id);
     launchSetting('affiliates.booking.pattern', 'https://www.booking.com/searchresults.html?ss={query}&aid=1');
     launchSetting('affiliates.booking.on', true);
+
+    config([
+        'lec.newsletter.mailer' => 'ses_smtp',
+        'lec.newsletter.sns_topic_arn' => 'arn:aws:sns:us-east-1:123456789012:lec-newsletter',
+        'lec.newsletter.configuration_set' => 'lec-newsletter',
+    ]);
+    launchSetting('newsletter.postal_address', '123 Main St, Destin, FL 32541');
+    launchSetting('newsletter.on', true);
 }
 
 /**
@@ -121,7 +132,7 @@ it('passes a site that is ready', function (): void {
     $checks = array_slice($lines, 0, -1);
 
     expect($exit)->toBe(0)
-        ->and($checks)->toHaveCount(14)
+        ->and($checks)->toHaveCount(15)
         ->and($checks)->toContain('⚠️ Data feeds are fresh — '.ImportSource::Ticketmaster->label().', '.ImportSource::Viator->label())
         ->and(array_values(array_filter($checks, fn (string $line): bool => ! str_starts_with($line, '✅'))))->toBe(['⚠️ Data feeds are fresh — '.ImportSource::Ticketmaster->label().', '.ImportSource::Viator->label()])
         ->and(end($lines))->toBe('0 blocking, 1 to look at.');
@@ -203,4 +214,77 @@ it('names only the slots without an ad for every area', function (): void {
     HouseAd::query()->whereJsonContains('slots', AdSlot::AreaSponsor->value)->update(['area_ids' => [Area::query()->value('id')]]);
 
     expect(launchCheckLines($exit))->toContain('⚠️ Own ads in every slot — '.AdSlot::AreaSponsor->label());
+});
+
+it('passes a newsletter that is on and set up', function (): void {
+    readySite();
+
+    expect(launchCheckLines($exit))->toContain('✅ Newsletter');
+});
+
+it('warns while the newsletter is off', function (): void {
+    readySite();
+    launchSetting('newsletter.on', false);
+
+    $lines = launchCheckLines($exit);
+
+    expect($exit)->toBe(0)
+        ->and($lines)->toContain('⚠️ Newsletter is off')
+        ->and(end($lines))->toBe('0 blocking, 2 to look at.');
+});
+
+it('fails a newsletter that is on but not set up, naming what is missing', function (string $change, string $line): void {
+    readySite();
+
+    match ($change) {
+        'address' => launchSetting('newsletter.postal_address', ''),
+        'mailer' => config(['lec.newsletter.mailer' => 'log']),
+        'topic' => config(['lec.newsletter.sns_topic_arn' => null]),
+        'set' => config(['lec.newsletter.configuration_set' => '']),
+        'all' => [launchSetting('newsletter.postal_address', null), config(['lec.newsletter.mailer' => 'log', 'lec.newsletter.sns_topic_arn' => '', 'lec.newsletter.configuration_set' => null])],
+    };
+
+    $lines = launchCheckLines($exit);
+
+    expect($exit)->toBe(1)
+        ->and($lines)->toContain($line)
+        ->and(end($lines))->toStartWith('1 blocking, ');
+})->with([
+    'no postal address' => ['address', '❌ Newsletter — No postal address (Settings → Newsletter)'],
+    'mail to the log' => ['mailer', '❌ Newsletter — LEC_NEWSLETTER_MAILER is log'],
+    'no SNS topic' => ['topic', '❌ Newsletter — Set LEC_NEWSLETTER_SNS_TOPIC_ARN'],
+    'no configuration set' => ['set', '❌ Newsletter — Set LEC_NEWSLETTER_SES_CONFIGURATION_SET'],
+    'nothing set' => ['all', '❌ Newsletter — No postal address (Settings → Newsletter), LEC_NEWSLETTER_MAILER is log, Set LEC_NEWSLETTER_SNS_TOPIC_ARN, Set LEC_NEWSLETTER_SES_CONFIGURATION_SET'],
+]);
+
+it('warns when an issue went out over an hour ago and SES reported nothing', function (): void {
+    readySite();
+    $issue = NewsletterIssue::factory()->create(['status' => IssueStatus::Sent, 'sent_at' => now()->subMinutes(61)]);
+    NewsletterDelivery::factory()->count(2)->create(['newsletter_issue_id' => $issue->id]);
+
+    $lines = launchCheckLines($exit);
+
+    expect($exit)->toBe(0)
+        ->and($lines)->toContain('⚠️ No SES reports yet — Check the SNS subscription to /newsletter/ses')
+        ->and($lines)->not->toContain('✅ Newsletter');
+});
+
+it('passes once SES reported a delivery or a bounce of the latest issue', function (string $report): void {
+    readySite();
+    NewsletterIssue::factory()->create(['sends_on' => '2026-12-17', 'status' => IssueStatus::Sent, 'sent_at' => now()->subDays(8)]);
+    $issue = NewsletterIssue::factory()->create(['status' => IssueStatus::Sent, 'sent_at' => now()->subHours(2)]);
+    NewsletterDelivery::factory()->create(['newsletter_issue_id' => $issue->id]);
+    $report === 'delivered'
+        ? NewsletterDelivery::factory()->create(['newsletter_issue_id' => $issue->id, 'delivered_at' => now()->subHour()])
+        : NewsletterDelivery::factory()->bounced()->create(['newsletter_issue_id' => $issue->id]);
+
+    expect(launchCheckLines($exit))->toContain('✅ Newsletter');
+})->with(['delivered', 'bounced']);
+
+it('waits an hour after a send before missing the SES reports', function (): void {
+    readySite();
+    $issue = NewsletterIssue::factory()->create(['status' => IssueStatus::Sent, 'sent_at' => now()->subMinutes(59)]);
+    NewsletterDelivery::factory()->create(['newsletter_issue_id' => $issue->id]);
+
+    expect(launchCheckLines($exit))->toContain('✅ Newsletter');
 });

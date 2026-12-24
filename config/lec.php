@@ -63,6 +63,13 @@ return [
             'on' => false,
             'monthly_cap' => 0,
         ],
+        /** The weekly newsletter: off until SES is approved; build Wednesday, send Thursday (Central, HH:MM). */
+        'newsletter' => [
+            'on' => false,
+            'build_time' => '12:00',
+            'send_time' => '06:00',
+            'postal_address' => null,
+        ],
         /** The stock picture (media id) per place category and per activity category. */
         'pictures' => [
             'category' => [

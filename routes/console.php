@@ -21,3 +21,11 @@ foreach (ImportSource::cases() as $source) {
         ->name('import:'.$source->value)
         ->withoutOverlapping();
 }
+
+/*
+ * The newsletter's clock: each minute it builds, sends, catches up or skips
+ * the coming issue when that is due (App\Orchestrators\NewsletterTick).
+ */
+Schedule::command('lec:newsletter:run')
+    ->everyMinute()
+    ->withoutOverlapping();

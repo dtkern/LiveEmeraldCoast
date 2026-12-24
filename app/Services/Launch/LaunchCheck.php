@@ -15,6 +15,8 @@ use App\Repositories\AreaRepository;
 use App\Repositories\BeachRepository;
 use App\Repositories\EventRepository;
 use App\Repositories\HouseAdRepository;
+use App\Repositories\NewsletterDeliveryRepository;
+use App\Repositories\NewsletterIssueRepository;
 use App\Repositories\PageRepository;
 use App\Repositories\PlaceRepository;
 use App\Repositories\UserRepository;
@@ -33,6 +35,9 @@ final readonly class LaunchCheck
     /** How far ahead an area needs a listed event. */
     public const int EVENT_DAYS = 14;
 
+    /** How long after a send SES has to report a delivery or a bounce. */
+    public const int SES_REPORT_MINUTES = 60;
+
     public function __construct(
         private Settings $settings,
         private PageRepository $pages,
@@ -44,6 +49,8 @@ final readonly class LaunchCheck
         private EventRepository $events,
         private HouseAdRepository $ads,
         private AffiliateLinks $affiliateLinks,
+        private NewsletterIssueRepository $issues,
+        private NewsletterDeliveryRepository $deliveries,
     ) {}
 
     /**
@@ -66,6 +73,7 @@ final readonly class LaunchCheck
             $this->shareImage(),
             $this->ownAds(),
             $this->affiliatePrograms(),
+            $this->newsletter(),
         ];
     }
 
@@ -211,6 +219,35 @@ final readonly class LaunchCheck
         }
 
         return self::warn('Affiliate programs', 'No booking links yet');
+    }
+
+    /**
+     * Off is worth a look; on without a postal address, with the log mailer,
+     * or without the SNS topic or the SES configuration set blocks; an issue sent over an hour ago that
+     * SES reported nothing for means the report link is broken.
+     */
+    private function newsletter(): LaunchCheckResult
+    {
+        if (! (bool) $this->settings->get('newsletter.on')) {
+            return self::warn('Newsletter is off');
+        }
+
+        $missing = array_keys(array_filter([
+            'No postal address (Settings → Newsletter)' => ! filled($this->settings->get('newsletter.postal_address')),
+            'LEC_NEWSLETTER_MAILER is log' => config('lec.newsletter.mailer') === 'log',
+            'Set LEC_NEWSLETTER_SNS_TOPIC_ARN' => ! filled(config('lec.newsletter.sns_topic_arn')),
+            'Set LEC_NEWSLETTER_SES_CONFIGURATION_SET' => ! filled(config('lec.newsletter.configuration_set')),
+        ]));
+
+        if ($missing !== []) {
+            return self::fail('Newsletter', implode(', ', $missing));
+        }
+
+        $issue = $this->issues->latestSentBefore(CarbonImmutable::now()->subMinutes(self::SES_REPORT_MINUTES));
+
+        return $issue !== null && $this->deliveries->isUnreported($issue)
+            ? self::warn('No SES reports yet', 'Check the SNS subscription to /newsletter/ses')
+            : self::pass('Newsletter');
     }
 
     private static function pass(string $label): LaunchCheckResult

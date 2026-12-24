@@ -126,3 +126,16 @@ it('leaves out a marine forecast zone and says how to fix it', function (): void
     expect($offshore->fresh())->nws_office->toBe('MOB')->nws_zone->toBeNull()
         ->and($run->warnings)->toContain('Waterline Beach: NWS puts its center offshore, so it gets no alerts or surf forecast. Move the center onto the sand.');
 });
+
+it('keeps the forecast periods that have not ended', function (): void {
+    app(RunImportAction::class)->execute(ImportSource::NwsWeather);
+    $weather = WeatherReading::fromArray(ConditionsReading::first()->payload);
+
+    expect(array_map(fn ($period): string => $period->name, $weather->periods))->toBe(['Today', 'Tonight', 'Tuesday'])
+        ->and($weather->periods[2])->temperatureF->toBe(69)->shortForecast->toBe('Showers And Thunderstorms')->isDaytime->toBeTrue();
+
+    $this->travelTo(CarbonImmutable::parse('2026-12-22 01:00', 'UTC'));
+    app(RunImportAction::class)->execute(ImportSource::NwsWeather);
+
+    expect(array_map(fn ($period): string => $period->name, WeatherReading::fromArray(ConditionsReading::first()->payload)->periods))->toBe(['Tonight', 'Tuesday']);
+});

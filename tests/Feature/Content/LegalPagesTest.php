@@ -79,3 +79,10 @@ it('installs the legal pages from the seeders, once', function (): void {
 
     expect(Page::whereIn('slug', ['privacy', 'terms', 'affiliate-disclosure'])->count())->toBe(3);
 });
+
+it('tells readers the newsletter counts opens and clicks', function (): void {
+    app(InstallLegalPagesAction::class)->execute();
+
+    $this->get('/privacy')->assertOk()
+        ->assertSee('Our newsletter counts opens with a small image and counts clicks on its links, to learn what readers find useful. You can unsubscribe from any issue with one click.');
+});

@@ -206,3 +206,41 @@ The site works without them; each one turns on more data. After changing `.env`,
 | `LEC_MAP_TILE_URL` | The map tiles (Stadia Maps by default; empty draws maps without tiles) | stadiamaps.com: add the domain to your free account |
 
 Check each source in the dashboard under Settings → Data feeds after the next hourly import.
+
+## 9. Newsletter through Amazon SES
+
+The weekly newsletter goes out through Amazon SES. Sign-up mail stays on the mail service of section 7. Until these steps are done, issues are written to the log only, and `lec:launch:check` shows "Newsletter is off" or names what is missing.
+
+1. **Create the AWS account.** In the console, switch the region to **US East (N. Virginia), us-east-1**. Do every step below in that region.
+2. **Verify the sending domain.** In SES → Identities, create a domain identity for `news.liveemeraldcoast.com` and add these records to your DNS:
+   - **Easy DKIM:** the three CNAME records SES shows.
+   - **Custom MAIL FROM:** set it to `bounce.news.liveemeraldcoast.com`, then add the MX record and the SPF TXT record SES shows for it.
+   - **DMARC:** a TXT record on `_dmarc.news.liveemeraldcoast.com` with `v=DMARC1; p=none; rua=mailto:you@example.com` (your own address).
+
+   Wait until SES shows the identity as verified.
+3. **Create the SMTP credentials.** In SES → SMTP settings, create SMTP credentials and copy the user name and password (the password is shown once). In the server's `.env` set:
+
+   ```dotenv
+   LEC_NEWSLETTER_MAILER=ses_smtp
+   LEC_NEWSLETTER_FROM=news@news.liveemeraldcoast.com
+   LEC_NEWSLETTER_SMTP_USERNAME=…
+   LEC_NEWSLETTER_SMTP_PASSWORD=…
+   LEC_NEWSLETTER_SES_CONFIGURATION_SET=lec-newsletter
+   LEC_NEWSLETTER_SNS_TOPIC_ARN=…   # from step 4
+   ```
+
+   The host defaults to `email-smtp.us-east-1.amazonaws.com`, port 587.
+4. **Report bounces and complaints back to the site.**
+   - In SNS → Topics, create a standard topic, for example `lec-newsletter`. Copy its ARN into `LEC_NEWSLETTER_SNS_TOPIC_ARN` and press Deploy.
+   - Create a subscription on the topic: protocol **HTTPS**, endpoint `https://liveemeraldcoast.com/newsletter/ses`. The site confirms the subscription itself; after a minute it shows "Confirmed".
+   - In SES → Configuration sets, create `lec-newsletter`. Add an event destination of type **Amazon SNS**, for the events **Delivery, Bounce and Complaint**, pointing to the topic.
+5. **Request production access.** A new SES account can only send to verified addresses. In SES → Account dashboard, request production access: mail type **Marketing**, website `https://liveemeraldcoast.com`, and paste this as the use case:
+
+   > LiveEmeraldCoast.com sends one weekly local-events newsletter to people who signed up on our website and confirmed their address by email (double opt-in). Every issue has a one-click unsubscribe link and header. Bounces and complaints are processed automatically through SNS and those addresses are never mailed again.
+
+   The answer usually comes within a day.
+6. **Switch it on.** In the dashboard, set the postal address in **Settings → Newsletter** (the law asks for one in every issue), then switch on "Send the weekly newsletter". Run `lec:launch:check`: the Newsletter line should be ✅.
+
+**If a send stops.** When the mail server refuses the issue after three tries, or no copy goes out for 30 minutes, the issue pauses and you get an email saying how many readers got it. Fix what it names (usually the SMTP credentials or the SES quota), then press **Resume** on the issue before Thursday noon. It goes on with the readers who haven't had it, and nobody gets it twice.
+
+After the first issue goes out, check its numbers on the issue's page in Newsletter → Issues. If `lec:launch:check` shows "No SES reports yet" an hour after a send, the SNS subscription of step 4 isn't delivering: check that it shows "Confirmed" and that the configuration set's destination lists Delivery, Bounce and Complaint.

@@ -148,6 +148,79 @@ final class PlaceRepository
     }
 
     /**
+     * Listed places of a category in the towns for the newsletter's "Places
+     * to try": those with their own main photo first, then the others,
+     * each by id, leaving out some ids.
+     *
+     * @param  list<int>  $townIds
+     * @param  list<int>  $exceptIds
+     * @return list<int>
+     */
+    public function listedForNewsletter(PlaceCategory $category, array $townIds, array $exceptIds, int $limit): array
+    {
+        return array_values(array_map(intval(...), $this->listed()
+            ->where('category', $category)
+            ->whereIn('town_id', $townIds)
+            ->when($exceptIds !== [], fn (Builder $query) => $query->whereNotIn('id', $exceptIds))
+            ->orderByRaw('main_media_id IS NULL')
+            ->orderBy('id')
+            ->limit($limit)
+            ->pluck('id')
+            ->all()));
+    }
+
+    /**
+     * Listed places in the towns whose name contains the text, by name, as
+     * id => "Name (Town)": the dashboard's place search.
+     *
+     * @param  list<int>  $townIds
+     * @return array<int, string>
+     */
+    public function searchListedInTowns(array $townIds, string $search, int $limit): array
+    {
+        return $this->listed()
+            ->with('town')
+            ->whereIn('town_id', $townIds)
+            ->where('name', 'like', '%'.addcslashes($search, '%_\\').'%')
+            ->orderBy('name')
+            ->limit($limit)
+            ->get()
+            ->mapWithKeys(fn (Place $place): array => [$place->id => "{$place->name} ({$place->town->name})"])
+            ->all();
+    }
+
+    /**
+     * Whether the place is listed and in one of the towns.
+     *
+     * @param  list<int>  $townIds
+     */
+    public function isListedInTowns(int $id, array $townIds): bool
+    {
+        return $this->listed()->whereKey($id)->whereIn('town_id', $townIds)->exists();
+    }
+
+    /**
+     * The listed place with this id, or null.
+     */
+    public function findListed(int $id): ?Place
+    {
+        return $this->listed()->whereKey($id)->first();
+    }
+
+    /**
+     * The listed places among these ids, in the ids' order, with their town and photo.
+     *
+     * @param  list<int>  $ids
+     * @return list<Place>
+     */
+    public function listedByIdsInOrder(array $ids): array
+    {
+        $places = $ids === [] ? new Collection : $this->listed()->whereKey($ids)->with(['town', 'mainPhoto'])->get()->keyBy('id');
+
+        return array_values(array_filter(array_map(fn (int $id): ?Place => $places->get($id), $ids)));
+    }
+
+    /**
      * Every listed place with what the sitemap needs, by id.
      *
      * @return Collection<int, Place>

@@ -93,6 +93,34 @@ final class ActivityRepository
     }
 
     /**
+     * The id of the best-rated listed activity in the towns, leaving out some ids.
+     *
+     * @param  list<int>  $townIds
+     * @param  list<int>  $exceptIds
+     */
+    public function bestRatedIdExcept(array $townIds, array $exceptIds): ?int
+    {
+        $id = $this->listed()
+            ->whereIn('town_id', $townIds)
+            ->when($exceptIds !== [], fn (Builder $query) => $query->whereNotIn('id', $exceptIds))
+            ->orderByRaw('rating IS NULL')
+            ->orderByDesc('rating')
+            ->orderByDesc('review_count')
+            ->orderBy('id')
+            ->value('id');
+
+        return $id === null ? null : (int) $id;
+    }
+
+    /**
+     * The listed activity with this id, with its town, or null.
+     */
+    public function findListed(int $id): ?Activity
+    {
+        return $this->listed()->whereKey($id)->with('town')->first();
+    }
+
+    /**
      * How many listed activities each category has in these towns, in the
      * categories' order, leaving out empty ones.
      *

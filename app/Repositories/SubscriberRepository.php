@@ -32,6 +32,28 @@ final class SubscriberRepository
     }
 
     /**
+     * The next subscribed ids after the given one, in id order: one batch of
+     * a send.
+     *
+     * @return list<int>
+     */
+    public function confirmedIdsAfter(int $afterId, int $limit): array
+    {
+        return array_values(array_map(intval(...), Subscriber::query()
+            ->where('status', SubscriberStatus::Confirmed)
+            ->where('id', '>', $afterId)
+            ->orderBy('id')
+            ->limit($limit)
+            ->pluck('id')
+            ->all()));
+    }
+
+    public function findWithAreas(int $id): ?Subscriber
+    {
+        return Subscriber::query()->with(['homeArea', 'extraAreas'])->find($id);
+    }
+
+    /**
      * Creates the address, or returns the row another request created first
      * (the unique email key decides; `wasRecentlyCreated` tells which).
      *
@@ -50,6 +72,19 @@ final class SubscriberRepository
         $subscriber->update($attributes);
 
         return $subscriber;
+    }
+
+    /**
+     * Adds one soft bounce in the database itself (two reports at once both
+     * count) and returns the new count.
+     */
+    public function addSoftBounce(Subscriber $subscriber): int
+    {
+        Subscriber::query()->whereKey($subscriber->id)->increment('soft_bounce_count');
+        $count = (int) Subscriber::query()->whereKey($subscriber->id)->value('soft_bounce_count');
+        $subscriber->setRawAttributes([...$subscriber->getAttributes(), 'soft_bounce_count' => $count], true);
+
+        return $count;
     }
 
     /**
