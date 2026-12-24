@@ -20,7 +20,7 @@ use Carbon\CarbonImmutable;
 
 /**
  * The weather of every visible beach: its gridpoint's nearest station's
- * latest observation and the forecast period that has not ended. Beaches
+ * latest observation and the forecast periods that have not ended. Beaches
  * sharing a gridpoint share one reading. Beaches are linked to NWS first
  * when they never were, or not in 30 days.
  */
@@ -106,22 +106,31 @@ final readonly class NwsWeatherImporter implements Importer
             throw new SourceException('NWS answered with neither an observation nor a forecast.');
         }
 
+        $upcoming = self::upcomingPeriods($periods);
+
         return new WeatherReading(
             temperatureF: Units::fahrenheit(self::measured($observation, 'temperature')),
             description: self::text($observation['textDescription'] ?? null),
             windMph: Units::mph(self::measured($observation, 'windSpeed')),
             windDirection: Units::compass(self::measured($observation, 'windDirection')),
             observedAt: is_string($observation['timestamp'] ?? null) ? CarbonImmutable::parse($observation['timestamp'])->utc() : null,
-            today: self::currentPeriod($periods),
+            today: $upcoming[0] ?? null,
             station: $station,
+            periods: $upcoming,
         );
     }
 
     /**
+     * The forecast periods that have not ended, in order, at most 14 (NWS's
+     * seven days): the first is the current one.
+     *
      * @param  list<array<string, mixed>>  $periods
+     * @return list<ForecastPeriod>
      */
-    private static function currentPeriod(array $periods): ?ForecastPeriod
+    private static function upcomingPeriods(array $periods): array
     {
+        $upcoming = [];
+
         foreach ($periods as $period) {
             if (! is_string($period['endTime'] ?? null) || ! is_string($period['startTime'] ?? null) || ! is_numeric($period['temperature'] ?? null)) {
                 continue;
@@ -129,8 +138,8 @@ final readonly class NwsWeatherImporter implements Importer
 
             $endsAt = CarbonImmutable::parse($period['endTime'])->utc();
 
-            if ($endsAt->gt(now())) {
-                return new ForecastPeriod(
+            if ($endsAt->gt(now()) && count($upcoming) < 14) {
+                $upcoming[] = new ForecastPeriod(
                     name: (string) ($period['name'] ?? ''),
                     temperatureF: (int) $period['temperature'],
                     shortForecast: (string) ($period['shortForecast'] ?? ''),
@@ -141,7 +150,7 @@ final readonly class NwsWeatherImporter implements Importer
             }
         }
 
-        return null;
+        return $upcoming;
     }
 
     /**

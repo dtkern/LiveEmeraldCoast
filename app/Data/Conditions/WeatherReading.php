@@ -21,6 +21,8 @@ final readonly class WeatherReading
         public ?CarbonImmutable $observedAt,
         public ?ForecastPeriod $today,
         public string $station,
+        /** @var list<ForecastPeriod> every forecast period that had not ended when read, at most 14 */
+        public array $periods = [],
     ) {}
 
     /**
@@ -36,6 +38,7 @@ final readonly class WeatherReading
             'observed_at' => DateField::write($this->observedAt),
             'today' => $this->today?->toArray(),
             'station' => $this->station,
+            'periods' => array_map(fn (ForecastPeriod $period): array => $period->toArray(), $this->periods),
         ];
     }
 
@@ -52,6 +55,10 @@ final readonly class WeatherReading
             observedAt: DateField::read($data['observed_at'] ?? null),
             today: is_array($data['today'] ?? null) ? ForecastPeriod::fromArray($data['today']) : null,
             station: (string) ($data['station'] ?? ''),
+            periods: array_values(array_map(
+                fn (array $period): ForecastPeriod => ForecastPeriod::fromArray($period),
+                array_filter(is_array($data['periods'] ?? null) ? $data['periods'] : [], is_array(...)),
+            )),
         );
     }
 }

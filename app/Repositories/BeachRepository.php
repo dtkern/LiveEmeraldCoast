@@ -54,6 +54,17 @@ final class BeachRepository
     }
 
     /**
+     * The first visible beach of the towns, by name, that is linked to an
+     * NWS gridpoint (has weather data).
+     *
+     * @param  list<int>  $townIds
+     */
+    public function firstWithWeatherInTowns(array $townIds): ?Beach
+    {
+        return Beach::query()->where('is_visible', true)->whereIn('town_id', $townIds)->whereNotNull('nws_office')->orderBy('name')->orderBy('id')->first();
+    }
+
+    /**
      * How many beaches visibleInTowns() lists for the towns.
      *
      * @param  list<int>  $townIds
