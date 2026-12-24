@@ -1,0 +1,15 @@
+{
+  "eventType": "Bounce",
+  "bounce": {
+    "bounceType": "Transient",
+    "bounceSubType": "MailboxFull",
+    "bouncedRecipients": [{"emailAddress": "reader@example.com"}],
+    "timestamp": "2027-01-07T12:05:30.000Z",
+    "feedbackId": "0100018e-soft"
+  },
+  "mail": {
+    "messageId": "0100018e-message",
+    "destination": ["reader@example.com"],
+    "tags": {"ses:configuration-set": ["lec-newsletter"], "delivery": ["TOKEN"]}
+  }
+}

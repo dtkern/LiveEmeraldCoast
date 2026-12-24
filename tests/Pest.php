@@ -288,3 +288,70 @@ function storedWebpMedia(int $width = 800, int $height = 533): Media
 
     return $media;
 }
+
+/**
+ * A throwaway RSA key and its self-signed certificate (PEM), made once per
+ * process: the stand-in for Amazon's SNS signing certificate.
+ *
+ * @return array{key: OpenSSLAsymmetricKey, pem: string}
+ */
+function snsSigningKey(): array
+{
+    static $pair = null;
+
+    if ($pair === null) {
+        $key = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
+        $csr = openssl_csr_new(['commonName' => 'sns.amazonaws.com'], $key, ['digest_alg' => 'sha256']);
+        $certificate = openssl_csr_sign($csr, null, $key, 1, ['digest_alg' => 'sha256']);
+        openssl_x509_export($certificate, $pem);
+        $pair = ['key' => $key, 'pem' => $pem];
+    }
+
+    return $pair;
+}
+
+/**
+ * An SNS message from tests/Fixtures/sns, changed by `$overrides` and then
+ * signed the way Amazon signs it (AWS's documented field order per type),
+ * unless `$sign` is false.
+ *
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function snsMessage(string $fixture, array $overrides = [], string $version = '1', bool $sign = true): array
+{
+    $message = [...json_decode((string) file_get_contents(base_path("tests/Fixtures/sns/{$fixture}.json")), true), 'SignatureVersion' => $version, ...$overrides];
+
+    if (! $sign) {
+        return $message;
+    }
+
+    $fields = $message['Type'] === 'Notification'
+        ? ['Message', 'MessageId', 'Subject', 'Timestamp', 'TopicArn', 'Type']
+        : ['Message', 'MessageId', 'SubscribeURL', 'Timestamp', 'Token', 'TopicArn', 'Type'];
+    $canonical = '';
+
+    foreach ($fields as $field) {
+        if (array_key_exists($field, $message)) {
+            $canonical .= $field."\n".$message[$field]."\n";
+        }
+    }
+
+    openssl_sign($canonical, $signature, snsSigningKey()['key'], $version === '2' ? OPENSSL_ALGO_SHA256 : OPENSSL_ALGO_SHA1);
+    $message['Signature'] = base64_encode($signature);
+
+    return $message;
+}
+
+/**
+ * An SES event from tests/Fixtures/sns, tagged with a delivery's token and
+ * wrapped in a signed SNS notification.
+ *
+ * @return array<string, mixed>
+ */
+function sesNotification(string $fixture, string $token, ?string $messageId = null): array
+{
+    $event = str_replace('TOKEN', $token, (string) file_get_contents(base_path("tests/Fixtures/sns/{$fixture}.json")));
+
+    return snsMessage('notification', ['Message' => $event, 'MessageId' => $messageId ?? (string) Str::uuid()]);
+}

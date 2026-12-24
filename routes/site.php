@@ -19,6 +19,7 @@ use App\Http\Controllers\Site\PlaceIndexController;
 use App\Http\Controllers\Site\PlacePageController;
 use App\Http\Controllers\Site\PlaceReportController;
 use App\Http\Controllers\Site\SeoFilesController;
+use App\Http\Controllers\Site\SesReportController;
 use App\Http\Controllers\Site\TownPageController;
 use App\Http\Controllers\Site\TownWeekendController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -67,11 +68,14 @@ Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class,
 Route::post('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribeStore'])->middleware('signed')->name('newsletter.unsubscribe.store');
 Route::get('/newsletter/areas/{subscriber}', [NewsletterController::class, 'areas'])->middleware('signed:relative')->name('newsletter.areas');
 Route::post('/newsletter/areas/{subscriber}', [NewsletterController::class, 'areasStore'])->middleware('signed:relative')->name('newsletter.areas.store');
-// Mailbox image proxies fetch the open picture for every reader: these two
-// answer without a session or cookies, so they write nothing but the count.
+// Machine traffic: mailbox image proxies fetch the open picture for every
+// reader, and Amazon SNS posts SES's reports (no session, so no CSRF token;
+// its signature is checked instead). These answer without a session or
+// cookies, so they write nothing but what they record.
 Route::withoutMiddleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->group(function (): void {
     Route::get('/newsletter/o/{token}.gif', [NewsletterTrackingController::class, 'open'])->where('token', '[A-Za-z0-9]{1,64}')->name('newsletter.open');
     Route::get('/newsletter/c/{token}', [NewsletterTrackingController::class, 'click'])->where('token', '[A-Za-z0-9]{1,64}')->middleware('signed:relative')->name('newsletter.click');
+    Route::post('/newsletter/ses', SesReportController::class)->middleware('throttle:600,1')->name('newsletter.ses');
 });
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');

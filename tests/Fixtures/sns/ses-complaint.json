@@ -1,0 +1,14 @@
+{
+  "eventType": "Complaint",
+  "complaint": {
+    "complainedRecipients": [{"emailAddress": "reader@example.com"}],
+    "complaintFeedbackType": "abuse",
+    "timestamp": "2027-01-07T14:00:00.000Z",
+    "feedbackId": "0100018e-complaint"
+  },
+  "mail": {
+    "messageId": "0100018e-message",
+    "destination": ["reader@example.com"],
+    "tags": {"ses:configuration-set": ["lec-newsletter"], "delivery": ["TOKEN"]}
+  }
+}

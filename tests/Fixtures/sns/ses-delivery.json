@@ -1,0 +1,14 @@
+{
+  "eventType": "Delivery",
+  "delivery": {
+    "timestamp": "2027-01-07T12:05:31.000Z",
+    "processingTimeMillis": 1200,
+    "recipients": ["reader@example.com"],
+    "smtpResponse": "250 2.0.0 OK"
+  },
+  "mail": {
+    "messageId": "0100018e-message",
+    "destination": ["reader@example.com"],
+    "tags": {"ses:configuration-set": ["lec-newsletter"], "delivery": ["TOKEN"]}
+  }
+}
