@@ -19,6 +19,26 @@ final class NewsletterIssueRepository
     }
 
     /**
+     * Moves the issue to new values only if it is still in one of the given
+     * states (one UPDATE, so two callers can't both win). Returns whether it
+     * moved; the model is refreshed either way.
+     *
+     * @param  list<IssueStatus>  $from
+     * @param  array<string, mixed>  $attributes
+     */
+    public function transition(NewsletterIssue $issue, array $from, array $attributes): bool
+    {
+        $moved = NewsletterIssue::query()
+            ->whereKey($issue->id)
+            ->whereIn('status', array_map(fn (IssueStatus $status): string => $status->value, $from))
+            ->update([...$attributes, 'updated_at' => now()]) === 1;
+
+        $issue->refresh();
+
+        return $moved;
+    }
+
+    /**
      * The issue's row, re-read and locked until the transaction ends.
      */
     public function lockForUpdate(NewsletterIssue $issue): NewsletterIssue

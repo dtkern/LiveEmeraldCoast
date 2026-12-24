@@ -22,6 +22,14 @@ final class UserRepository
         return User::query()->where('is_owner', false);
     }
 
+    /**
+     * The site's owner (the first, should there be several).
+     */
+    public function owner(): ?User
+    {
+        return User::query()->where('is_owner', true)->orderBy('id')->first();
+    }
+
     public function ownerExists(): bool
     {
         return User::query()->where('is_owner', true)->exists();

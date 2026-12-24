@@ -60,6 +60,22 @@ final class AreaRepository
         return array_values(array_map(intval(...), Area::query()->whereKey($ids)->orderBy('id')->pluck('id')->all()));
     }
 
+    public function find(int $id): ?Area
+    {
+        return Area::query()->find($id);
+    }
+
+    /**
+     * The areas of these ids, in the areas' order (unknown ids dropped).
+     *
+     * @param  list<int>  $ids
+     * @return list<Area>
+     */
+    public function findMany(array $ids): array
+    {
+        return array_values(Area::query()->whereKey($ids)->orderBy('position')->orderBy('id')->get()->all());
+    }
+
     public function findBySlug(string $slug): ?Area
     {
         return Area::query()->where('slug', $slug)->first();

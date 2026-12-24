@@ -12,6 +12,7 @@ use App\Http\Controllers\Site\ChooseTownController;
 use App\Http\Controllers\Site\EventIndexController;
 use App\Http\Controllers\Site\EventPageController;
 use App\Http\Controllers\Site\NewsletterController;
+use App\Http\Controllers\Site\NewsletterPreviewController;
 use App\Http\Controllers\Site\NewsletterTrackingController;
 use App\Http\Controllers\Site\PageController;
 use App\Http\Controllers\Site\PlaceIndexController;
@@ -84,6 +85,10 @@ Route::get('/preview/posts/{post}', [BlogController::class, 'preview'])
 Route::get('/preview/pages/{page}', [PageController::class, 'preview'])
     ->middleware('signed')
     ->name('pages.preview');
+
+Route::get('/preview/newsletter/{issue}', NewsletterPreviewController::class)
+    ->middleware('signed')
+    ->name('newsletter.preview');
 
 Route::get('/{slug}', [PageController::class, 'custom'])
     ->where('slug', '[a-z0-9-]+')
