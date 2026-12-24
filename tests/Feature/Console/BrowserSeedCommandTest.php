@@ -85,7 +85,7 @@ it('seeds the beaches, Navarre Beach\'s access points, intro page and fresh read
     $intro = Page::query()->where('kind', PageKind::Intro)->where('subject_type', 'beach')->sole();
 
     expect(Beach::count())->toBe(37)
-        ->and($points)->toHaveCount(6)
+        ->and($points)->toHaveCount(7)
         ->and($points->whereNotNull('access_number'))->toHaveCount(1)
         ->and($points->where('has_parking', true))->toHaveCount(1)
         ->and($intro->subject->is($navarre))->toBeTrue()
@@ -145,8 +145,8 @@ it('seeds the places, the activities and the Booking.com link, the same way ever
     $places = Place::where('name', 'like', 'E2E %')->with('town')->orderBy('name')->get();
     $activities = Activity::where('title', 'like', 'E2E %')->orderBy('title')->get();
 
-    expect($places->pluck('name')->all())->toBe(['E2E Fishing Museum', 'E2E Gulf Hotel', 'E2E Harbor Grill'])
-        ->and($places->pluck('kind')->all())->toBe([PlaceKind::Museum, PlaceKind::Hotel, PlaceKind::Restaurant])
+    expect($places->pluck('name')->all())->toBe(['E2E Fishing Museum', 'E2E Gulf Hotel', 'E2E Harbor Grill', 'E2E Morning Cup'])
+        ->and($places->pluck('kind')->all())->toBe([PlaceKind::Museum, PlaceKind::Hotel, PlaceKind::Restaurant, PlaceKind::Cafe])
         ->and($places->pluck('town.slug')->unique()->all())->toBe(['destin'])
         ->and($places->whereNotNull('claimed_by_id'))->toHaveCount(0)
         ->and($places->whereNotNull('hidden_by_reports_at'))->toHaveCount(0)

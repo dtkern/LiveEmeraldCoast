@@ -52,6 +52,27 @@ async function expectNoOverlap(page: Page, label: string): Promise<void> {
     }
 }
 
+/** The map has stopped moving: no zoom or cluster animation left, and its targets hold still. */
+async function settled(page: Page): Promise<void> {
+    const snapshot = () => page.evaluate(() => {
+        const moving = document.querySelector('.leaflet-cluster-anim, .leaflet-zoom-anim') !== null;
+        const boxes = Array.from(document.querySelectorAll('.lec-marker, .lec-cluster'))
+            .map((target) => { const box = target.getBoundingClientRect(); return `${Math.round(box.x)},${Math.round(box.y)}`; });
+
+        return moving ? 'moving' : boxes.join('|');
+    });
+    let last = await snapshot();
+    for (let i = 0; i < 40; i++) {
+        await page.waitForTimeout(100);
+        const now = await snapshot();
+        if (now !== 'moving' && now === last) {
+            return;
+        }
+        last = now;
+    }
+    throw new Error('the map did not settle');
+}
+
 test('the beaches list shows every area\'s beaches on a map', async ({ page }) => {
     const errors = collectConsoleErrors(page);
     await page.goto('/beaches');
@@ -79,7 +100,7 @@ test('a beach page shows its conditions, intro and access map with directions', 
     const cards = page.locator('[id^="beach-access-"] > li');
     const markers = map.locator('.lec-marker');
     await expect(map.locator(TARGETS).first()).toBeVisible();
-    await page.waitForTimeout(400);
+    await settled(page);
     const cardCount = await cards.count();
     expect(cardCount).toBeGreaterThanOrEqual(6);
     const clustered = (await clusterCounts(map)).reduce((sum, count) => sum + count, 0);
@@ -89,10 +110,12 @@ test('a beach page shows its conditions, intro and access map with directions', 
     if (await markers.count() === 0) {
         await map.locator('.lec-cluster').first().click();
         await expect(markers.first()).toBeVisible();
-        await page.waitForTimeout(600);
+        await settled(page);
     }
 
-    await markers.first().click();
+    const pin = await inView(page, map, '.lec-marker');
+    expect(pin, 'a pin inside the map').not.toBeNull();
+    await pin!.click();
     await expect(map.locator('.leaflet-popup').getByRole('link', { name: /^Directions to / })).toBeVisible();
 
     await expectNoSeriousA11yViolations(page);
@@ -126,7 +149,7 @@ test('map markers never overlap, so each keeps its 24 px target', async ({ page 
     for (const path of ['/', '/beaches', '/beaches/navarre-beach']) {
         await page.goto(path);
         await expect(page.locator(TARGETS).first()).toBeVisible();
-        await page.waitForTimeout(400);
+        await settled(page);
         await expectNoOverlap(page, path);
     }
 });
@@ -137,7 +160,7 @@ test('every pin sits on its own spot', async ({ page }) => {
     for (const path of ['/', '/beaches', '/beaches/navarre-beach']) {
         await page.goto(path);
         await expect(page.locator(TARGETS).first()).toBeVisible();
-        await page.waitForTimeout(400);
+        await settled(page);
 
         const margins = await page.locator('.lec-marker').evaluateAll((elements) => elements.map((element) => [element.style.marginLeft, element.style.marginTop]));
         pins += margins.length;
@@ -152,7 +175,7 @@ test('every pin sits on its own spot', async ({ page }) => {
 test('a cluster shows how many it holds and zooms in when tapped', async ({ page }) => {
     await page.goto('/beaches');
     await expect(page.locator('.lec-cluster').first()).toBeVisible();
-    await page.waitForTimeout(400);
+    await settled(page);
 
     const { cluster, count } = await largestCluster(page);
     expect(count).toBeGreaterThanOrEqual(2);
@@ -160,13 +183,13 @@ test('a cluster shows how many it holds and zooms in when tapped', async ({ page
     await expect(cluster).toHaveAttribute('title', `${count} beaches here. Zoom in.`);
 
     await cluster.click();
-    await page.waitForTimeout(600);
+    await settled(page);
     await expectSplit(page, count);
 
     const map = page.getByRole('region', { name: 'Map of Emerald Coast beaches' });
     for (let step = 0; step < 10 && await inView(page, map, '.lec-marker') === null; step++) {
         await (await inView(page, map, '.lec-cluster'))?.click();
-        await page.waitForTimeout(600);
+        await settled(page);
     }
 
     const marker = await inView(page, map, '.lec-marker');
@@ -179,7 +202,7 @@ test('a cluster\'s count sits in the middle of its circle', async ({ page }) => 
     await page.goto('/beaches');
     const cluster = page.locator('.lec-cluster').first();
     await expect(cluster).toBeVisible();
-    await page.waitForTimeout(400);
+    await settled(page);
 
     const offset = await cluster.evaluate((element) => {
         const range = document.createRange();
@@ -196,28 +219,28 @@ test('a cluster\'s count sits in the middle of its circle', async ({ page }) => 
 test('a cluster opens from the keyboard', async ({ page }) => {
     await page.goto('/beaches');
     await expect(page.locator('.lec-cluster').first()).toBeVisible();
-    await page.waitForTimeout(400);
+    await settled(page);
 
     const { cluster, count } = await largestCluster(page);
     await cluster.focus();
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(600);
+    await settled(page);
     await expectSplit(page, count);
 });
 
 test('zooming in and back out keeps every target clear', async ({ page }) => {
     await page.goto('/beaches');
     await expect(page.locator('.lec-cluster').first()).toBeVisible();
-    await page.waitForTimeout(400);
+    await settled(page);
 
     const { cluster, count } = await largestCluster(page);
     await cluster.click();
-    await page.waitForTimeout(600);
+    await settled(page);
     await expectSplit(page, count);
 
     for (let step = 0; step < 10 && Math.max(0, ...await clusterCounts(page)) < count; step++) {
         await page.locator('.leaflet-control-zoom-out').click();
-        await page.waitForTimeout(600);
+        await settled(page);
     }
 
     expect(Math.max(0, ...await clusterCounts(page))).toBeGreaterThanOrEqual(count);
@@ -228,7 +251,7 @@ test('zooming in and back out keeps every target clear', async ({ page }) => {
 async function animationsOnTap(page: Page): Promise<{ cluster: boolean; zoom: boolean }> {
     await page.goto('/beaches');
     await expect(page.locator('.lec-cluster').first()).toBeVisible();
-    await page.waitForTimeout(400);
+    await settled(page);
 
     await page.locator('[data-map]').evaluate((element) => {
         const seen = { cluster: false, zoom: false };
@@ -256,4 +279,87 @@ test('clusters and the map zoom animate otherwise', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
 
     expect(await animationsOnTap(page)).toEqual({ cluster: true, zoom: true });
+});
+
+for (const motion of ['no-preference', 'reduce'] as const) {
+test(`focus moves into the map after Enter opens a cluster (motion: ${motion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.goto('/beaches');
+    await expect(page.locator('.lec-cluster').first()).toBeVisible();
+    await settled(page);
+
+    const { cluster } = await largestCluster(page);
+    await cluster.focus();
+    await page.keyboard.press('Enter');
+    await settled(page);
+
+    const focused = await page.evaluate(() => {
+        const active = document.activeElement;
+        const map = document.querySelector('[data-map]');
+        if (!active || !map || !active.matches('.lec-marker, .lec-cluster') || !map.contains(active)) {
+            return null;
+        }
+        const box = active.getBoundingClientRect();
+        const frame = map.getBoundingClientRect();
+
+        return box.left >= frame.left && box.top >= frame.top && box.right <= frame.right && box.bottom <= frame.bottom;
+    });
+    expect(focused, 'a pin or cluster inside the map has focus').toBe(true);
+});
+}
+
+/** The in-view clusters of the map, smallest count first. */
+async function inViewClusters(map: Locator): Promise<Locator[]> {
+    const box = await map.boundingBox();
+    const clusters: { cluster: Locator; count: number }[] = [];
+    for (const cluster of await map.locator('.lec-cluster').all()) {
+        const c = await cluster.boundingBox();
+        if (box && c && c.x >= box.x && c.y >= box.y && c.x + c.width <= box.x + box.width && c.y + c.height <= box.y + box.height) {
+            clusters.push({ cluster, count: Number.parseInt(await cluster.innerText(), 10) });
+        }
+    }
+
+    return clusters.sort((a, b) => a.count - b.count).map(({ cluster }) => cluster);
+}
+
+test('two pins on one spot fan out clear of their faded circle', async ({ page }) => {
+    await page.goto('/beaches/navarre-beach');
+    const map = page.getByRole('region', { name: 'Map of beach access at Navarre Beach' });
+    await expect(map.locator(TARGETS).first()).toBeVisible();
+    await settled(page);
+
+    // Tap the smallest cluster in view until one fans out (the seed stacks two accesses on one spot);
+    // when a tap leaves no cluster in view, zoom back out and try the next smallest.
+    const fannedOut = () => page.evaluate(() => Array.from(document.querySelectorAll('.lec-cluster')).some((circle) => Number(getComputedStyle(circle).opacity) < 1));
+    let skip = 0;
+    for (let step = 0; step < 40 && !await fannedOut(); step++) {
+        const clusters = await inViewClusters(map);
+        if (clusters.length === 0) {
+            await map.locator('.leaflet-control-zoom-out').click();
+            await settled(page);
+            skip++;
+            continue;
+        }
+        await clusters[Math.min(skip, clusters.length - 1)].click();
+        await settled(page);
+    }
+    expect(await fannedOut(), 'a stacked pair fanned out').toBe(true);
+
+    const spread = await page.evaluate(() => {
+        const circles = Array.from(document.querySelectorAll<HTMLElement>('.lec-cluster')).filter((circle) => Number(getComputedStyle(circle).opacity) < 1);
+        const circle = circles[0]?.getBoundingClientRect();
+        if (!circle) {
+            return null;
+        }
+        const centre = { x: circle.x + circle.width / 2, y: circle.y + circle.height / 2 };
+
+        return Array.from(document.querySelectorAll('.lec-marker'))
+            .map((pin) => { const box = pin.getBoundingClientRect(); return Math.hypot(box.x + box.width / 2 - centre.x, box.y + box.height / 2 - centre.y); })
+            .filter((distance) => distance < 80);
+    });
+    expect(spread, 'a faded circle with its fanned pins').not.toBeNull();
+    expect(spread!.length).toBeGreaterThanOrEqual(2);
+    for (const distance of spread!) {
+        expect(distance, 'a fanned pin clears the circle\'s 16 px radius plus its own 12 px').toBeGreaterThanOrEqual(28);
+    }
 });

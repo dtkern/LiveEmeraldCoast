@@ -74,12 +74,55 @@ function drawMap(element) {
     });
 
     map.addLayer(cluster);
+    keepFocusInMap(map, cluster, element, !still);
 
     if (points.length >= 2) {
         map.fitBounds(L.latLngBounds(points), { padding: [32, 32], maxZoom: 17 });
     } else {
         map.setView(points[0] ?? center, zoom);
     }
+}
+
+/**
+ * A cluster opened from the keyboard is removed as the map zooms in, which
+ * would drop focus to the page. Once the new targets are drawn (or the
+ * cluster fans out), focus moves to the first pin or cluster inside the map.
+ */
+function keepFocusInMap(map, cluster, element, animated) {
+    let pending = false;
+
+    cluster.on('clusterkeypress', (event) => {
+        if (event.originalEvent?.keyCode === 13) {
+            pending = true;
+            window.setTimeout(() => { pending = false; }, 3000);
+        }
+    });
+
+    const focusInside = () => {
+        if (!pending) {
+            return;
+        }
+
+        const frame = element.getBoundingClientRect();
+        const target = Array.from(element.querySelectorAll('.lec-marker, .lec-cluster')).find((candidate) => {
+            const box = candidate.getBoundingClientRect();
+
+            return box.left >= frame.left && box.top >= frame.top && box.right <= frame.right && box.bottom <= frame.bottom;
+        });
+
+        if (target) {
+            pending = false;
+            target.focus();
+        }
+    };
+
+    // Animated, the new pins are drawn when the cluster's animation ends; still, when the map stops.
+    if (animated) {
+        cluster.on('animationend', () => window.requestAnimationFrame(focusInside));
+    } else {
+        map.on('moveend', () => window.requestAnimationFrame(focusInside));
+    }
+    cluster.on('spiderfied', () => window.requestAnimationFrame(focusInside));
 }
 
 /** Cluster circles are 32 px. */
