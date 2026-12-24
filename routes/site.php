@@ -64,6 +64,8 @@ Route::get('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'co
 Route::post('/newsletter/confirm/{subscriber}', [NewsletterController::class, 'confirmStore'])->middleware('signed')->name('newsletter.confirm.store');
 Route::get('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribe'])->middleware('signed')->name('newsletter.unsubscribe');
 Route::post('/newsletter/unsubscribe/{subscriber}', [NewsletterController::class, 'unsubscribeStore'])->middleware('signed')->name('newsletter.unsubscribe.store');
+Route::get('/newsletter/areas/{subscriber}', [NewsletterController::class, 'areas'])->middleware('signed:relative')->name('newsletter.areas');
+Route::post('/newsletter/areas/{subscriber}', [NewsletterController::class, 'areasStore'])->middleware('signed:relative')->name('newsletter.areas.store');
 // Mailbox image proxies fetch the open picture for every reader: these two
 // answer without a session or cookies, so they write nothing but the count.
 Route::withoutMiddleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->group(function (): void {

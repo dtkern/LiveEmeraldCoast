@@ -43,7 +43,7 @@ final readonly class TrackedLinks implements NewsletterLinks
 
     public function changeAreas(): string
     {
-        return $this->absolute(route('newsletter.show', absolute: false));
+        return $this->absolute(URL::signedRoute('newsletter.areas', ['subscriber' => $this->delivery->subscriber_id], absolute: false));
     }
 
     /**

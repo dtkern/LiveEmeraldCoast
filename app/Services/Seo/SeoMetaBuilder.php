@@ -399,13 +399,8 @@ final readonly class SeoMetaBuilder
     }
 
     /**
-     * A post: an article with BlogPosting data; breadcrumbs Home › Blog ›
-     * category › post. The excerpt, else the body, is the fallback text and
-     * the cover the fallback image.
-     */
-    /**
-     * The newsletter page; `hidden` for its confirm and unsubscribe pages,
-     * which search engines never list.
+     * The newsletter page; `hidden` for its confirm, unsubscribe and
+     * change-your-areas pages, which search engines never list.
      */
     public function forNewsletter(bool $hidden = false): SeoMeta
     {
@@ -420,6 +415,11 @@ final readonly class SeoMetaBuilder
         return $hidden ? $seo->withRobots(self::ROBOTS_HIDDEN) : $seo;
     }
 
+    /**
+     * A post: an article with BlogPosting data; breadcrumbs Home › Blog ›
+     * category › post. The excerpt, else the body, is the fallback text and
+     * the cover the fallback image.
+     */
     public function forPost(Post $post, bool $isPreview = false): SeoMeta
     {
         $seo = $this->build(

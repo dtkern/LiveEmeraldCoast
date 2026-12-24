@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Site;
 
+use App\Actions\Subscriber\ChangeAreasAction;
 use App\Actions\Subscriber\ConfirmSubscriptionAction;
 use App\Actions\Subscriber\SubscribeAction;
 use App\Actions\Subscriber\UnsubscribeAction;
+use App\Enums\SubscriberStatus;
 use App\Models\Subscriber;
 use App\Repositories\AreaRepository;
+use App\Repositories\NewsletterDeliveryRepository;
 use App\Services\Seo\SeoMetaBuilder;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -17,8 +20,9 @@ use Illuminate\Support\Facades\URL;
 
 /**
  * The newsletter signup (the band on every page and the full form at
- * /newsletter), its signed confirm page (a button that posts) and the signed
- * unsubscribe page.
+ * /newsletter), its signed confirm page (a button that posts), the signed
+ * unsubscribe page (whose form is also the one-click unsubscribe of every
+ * issue) and the signed page where a subscriber changes their areas.
  * Every accepted signup answers the same, whatever the address's state; a
  * filled hidden `website` field (a bot) is answered the same with nothing stored.
  */
@@ -75,19 +79,62 @@ final readonly class NewsletterController
         return view('site.newsletter.confirmed', ['seo' => $this->seo->forNewsletter(hidden: true)]);
     }
 
-    public function unsubscribe(Subscriber $subscriber): View
+    public function unsubscribe(Request $request, Subscriber $subscriber): View
     {
+        $parameters = ['subscriber' => $subscriber->id];
+
+        if (is_string($request->query('d'))) {
+            $parameters['d'] = $request->query('d');
+        }
+
         return view('site.newsletter.unsubscribe', [
-            'action' => URL::signedRoute('newsletter.unsubscribe.store', ['subscriber' => $subscriber->id]),
+            'action' => URL::signedRoute('newsletter.unsubscribe.store', $parameters),
             'seo' => $this->seo->forNewsletter(hidden: true),
         ]);
     }
 
-    public function unsubscribeStore(Subscriber $subscriber, UnsubscribeAction $unsubscribe): View
+    /**
+     * Also the target of the one-click `List-Unsubscribe-Post` (exempt from
+     * the forgery check: the signature protects it). `d`, the delivery's
+     * token, says which issue the unsubscribe came from.
+     */
+    public function unsubscribeStore(Request $request, Subscriber $subscriber, UnsubscribeAction $unsubscribe, NewsletterDeliveryRepository $deliveries): View
     {
-        $unsubscribe->execute($subscriber);
+        $token = $request->query('d');
+
+        $unsubscribe->execute($subscriber, is_string($token) ? $deliveries->findByToken($token) : null);
 
         return view('site.newsletter.unsubscribed', ['seo' => $this->seo->forNewsletter(hidden: true)]);
+    }
+
+    public function areas(Subscriber $subscriber, AreaRepository $areas): View
+    {
+        return $this->areasPage($subscriber, $areas, saved: false);
+    }
+
+    public function areasStore(Request $request, Subscriber $subscriber, ChangeAreasAction $change, AreaRepository $areas): View
+    {
+        $extra = $request->input('extra_area_ids', []);
+
+        $subscriber = $change->execute(
+            $subscriber,
+            is_numeric($request->input('home_area_id')) ? (int) $request->input('home_area_id') : 0,
+            array_values(array_map(intval(...), array_filter(is_array($extra) ? $extra : [], is_numeric(...)))),
+        );
+
+        return $this->areasPage($subscriber, $areas, saved: $subscriber->status === SubscriberStatus::Confirmed);
+    }
+
+    private function areasPage(Subscriber $subscriber, AreaRepository $areas, bool $saved): View
+    {
+        return view('site.newsletter.areas', [
+            'subscriber' => $subscriber,
+            'areas' => $areas->ordered(),
+            'subscribed' => $subscriber->status === SubscriberStatus::Confirmed,
+            'saved' => $saved,
+            'action' => URL::signedRoute('newsletter.areas.store', ['subscriber' => $subscriber->id], absolute: false),
+            'seo' => $this->seo->forNewsletter(hidden: true),
+        ]);
     }
 
     /**

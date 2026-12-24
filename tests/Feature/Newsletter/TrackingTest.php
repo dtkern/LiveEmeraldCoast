@@ -110,7 +110,7 @@ it('points the subscriber links at the site', function (): void {
     expect($links->unsubscribe())->toContain('/newsletter/unsubscribe/'.$this->delivery->subscriber_id)
         ->toContain('d='.$this->delivery->token)
         ->toContain('signature=')
-        ->and($links->changeAreas())->toBe(rtrim((string) config('app.url'), '/').'/newsletter');
+        ->and($links->changeAreas())->toStartWith(rtrim((string) config('app.url'), '/').'/newsletter/areas/'.$this->delivery->subscriber_id.'?signature=');
 });
 
 it('counts an issue\'s numbers', function (): void {
