@@ -16,6 +16,7 @@ use App\Models\Beach;
 use App\Models\BeachAccessPoint;
 use App\Models\Town;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 
@@ -181,4 +182,15 @@ it('lists the access points with what needs attention', function (): void {
         ->filterTable('unassigned')
         ->assertCanSeeTableRecords([$unassigned])
         ->assertCanNotSeeTableRecords([$original]);
+});
+
+it('loads the duplicate names of the access point list in one query', function (): void {
+    $original = BeachAccessPoint::factory()->create(['name' => 'Crystal Beach Wayside']);
+    BeachAccessPoint::factory()->count(4)->create(['duplicate_of_id' => $original->id]);
+    DB::enableQueryLog();
+
+    Livewire::test(ListBeachAccessPoints::class)->assertSee('Duplicate of Crystal Beach Wayside');
+
+    $lookups = array_filter(DB::getQueryLog(), fn (array $query): bool => preg_match('/from `beach_access_points` where `beach_access_points`.`id` (=|in)/', $query['query']) === 1);
+    expect($lookups)->toHaveCount(1);
 });

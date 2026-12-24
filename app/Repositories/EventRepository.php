@@ -114,7 +114,7 @@ final class EventRepository
             ->whereIn('town_id', $townIds)
             ->when($from !== null, fn (Builder $query) => $query->where('ends_at', '>=', $from))
             ->when($to !== null, fn (Builder $query) => $query->where('starts_at', '<', $to))
-            ->with('town')
+            ->with(['town', 'image'])
             ->orderBy('starts_at')
             ->orderBy('id')
             ->limit($limit)

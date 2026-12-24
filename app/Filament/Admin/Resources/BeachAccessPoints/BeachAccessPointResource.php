@@ -116,7 +116,7 @@ final class BeachAccessPointResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return self::columns($table->defaultSort('name'))
+        return self::columns($table->defaultSort('name')->modifyQueryUsing(fn (Builder $query): Builder => $query->with('duplicateOf')))
             ->filters([
                 SelectFilter::make('beach')->relationship('beach', 'name')->searchable(),
                 Filter::make('unassigned')->label('Not assigned')->query(fn (Builder $query): Builder => $query->whereNull('beach_id')),

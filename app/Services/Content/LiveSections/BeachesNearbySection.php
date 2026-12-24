@@ -70,10 +70,11 @@ final readonly class BeachesNearbySection implements LiveSection
         $limit = self::limit($data['limit'] ?? null);
         [$beaches, $origin] = $this->nearby($context, $limit);
 
+        $rips = $this->conditions->ripTodayFor($beaches);
         $rows = $beaches->map(fn (Beach $beach): array => [
             'beach' => $beach,
             'miles' => $origin === null ? null : Distance::label(Distance::miles($origin[0], $origin[1], (float) $beach->latitude, (float) $beach->longitude)),
-            'rip' => $this->conditions->ripToday($beach),
+            'rip' => $rips[$beach->id] ?? null,
         ])->all();
 
         return view("site.sections.beaches_nearby.{$variant}", ['rows' => $rows]);
