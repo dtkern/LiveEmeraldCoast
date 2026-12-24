@@ -37,10 +37,10 @@ Waiting for the owner:
 
 ## Newsletter
 
-1. **Signed links reveal which subscriber ids exist.** Route model binding runs before the signature
+1. ✅ **Done in the pre-launch polish.** **Signed links reveal which subscriber ids exist.** Route model binding runs before the signature
    check, so `/newsletter/confirm/{id}` and `/newsletter/unsubscribe/{id}` with a bad signature answer
    404 for an unknown id and 403 for a known one. Check the signature first, or bind after it.
-2. **`/newsletter` is not in the sitemap.** The page is indexable and linked from every footer, but
+2. ✅ **Done in the pre-launch polish.** **`/newsletter` is not in the sitemap.** The page is indexable and linked from every footer, but
    no sitemap source lists it.
 
 ## Own ads
@@ -52,6 +52,7 @@ Waiting for the owner:
    every other running ad, whatever its slots, not just the ads in the slots it fills. It only runs
    in local and testing, but on a dev database with real ads it switches them off without saying so.
    (Its queries moved into `HouseAdRepository` in 1E-b.)
+
 ## Site
 
 5. **Three queries for the footer.** The footer looks up each legal page (privacy, terms, affiliate
