@@ -9,7 +9,9 @@ use App\Data\ImportResult;
 use App\Data\PageContext;
 use App\Enums\ImportSource;
 use App\Enums\RipCurrentRisk;
+use App\Models\Area;
 use App\Models\Event;
+use App\Models\Media;
 use App\Models\Town;
 use App\Services\Content\SectionRenderer;
 use App\Services\Seo\JsonLdValidator;
@@ -18,6 +20,7 @@ use App\Support\EventTimes;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Pest\Expectation;
@@ -234,4 +237,54 @@ function jsonLdBlocks(string $html): Collection
     preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $matches);
 
     return collect($matches[1])->map(fn (string $json): array => json_decode($json, true, flags: JSON_THROW_ON_ERROR));
+}
+
+/**
+ * The newsletter's test coast: Destin (home) and Pensacola areas, each
+ * with its own town, on Wednesday 2027-01-06 at noon Central.
+ *
+ * @return array{destin: Area, pensacola: Area, destinTown: Town, pensacolaTown: Town}
+ */
+function newsletterScene(): array
+{
+    test()->travelTo(CarbonImmutable::parse('2027-01-06 12:00', 'America/Chicago'));
+    $destinTown = Town::factory()->create(['name' => 'Destin', 'slug' => 'destin']);
+    $pensacolaTown = Town::factory()->create(['name' => 'Pensacola', 'slug' => 'pensacola']);
+    $destin = Area::factory()->create(['name' => 'Destin', 'slug' => 'destin', 'position' => 1]);
+    $pensacola = Area::factory()->create(['name' => 'Pensacola', 'slug' => 'pensacola', 'position' => 2]);
+    $destin->towns()->attach($destinTown);
+    $pensacola->towns()->attach($pensacolaTown);
+
+    return ['destin' => $destin, 'pensacola' => $pensacola, 'destinTown' => $destinTown, 'pensacolaTown' => $pensacolaTown];
+}
+
+/**
+ * A listed event in Central wall time.
+ *
+ * @param  array<string, mixed>  $attributes
+ */
+function issueEvent(Town $town, string $start, string $end, array $attributes = []): Event
+{
+    return Event::factory()->create([
+        'town_id' => $town->id,
+        'starts_at' => CarbonImmutable::parse($start, 'America/Chicago')->utc(),
+        'ends_at' => CarbonImmutable::parse($end, 'America/Chicago')->utc(),
+        ...$attributes,
+    ]);
+}
+
+/**
+ * A media row whose WebP file (and its 480 px variant) really is on the
+ * public disk, so pictures can be converted. Call Storage::fake('public') first.
+ */
+function storedWebpMedia(int $width = 800, int $height = 533): Media
+{
+    $media = Media::factory()->create(['width' => $width, 'height' => $height, 'variants' => []]);
+    $image = imagecreatetruecolor($width, $height);
+    imagefill($image, 0, 0, (int) imagecolorallocate($image, 19, 168, 158));
+    ob_start();
+    imagewebp($image);
+    Storage::disk('public')->put($media->path, (string) ob_get_clean());
+
+    return $media;
 }

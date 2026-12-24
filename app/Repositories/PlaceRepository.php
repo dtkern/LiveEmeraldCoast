@@ -178,6 +178,19 @@ final class PlaceRepository
     }
 
     /**
+     * The listed places among these ids, in the ids' order, with their town and photo.
+     *
+     * @param  list<int>  $ids
+     * @return list<Place>
+     */
+    public function listedByIdsInOrder(array $ids): array
+    {
+        $places = $ids === [] ? new Collection : $this->listed()->whereKey($ids)->with(['town', 'mainPhoto'])->get()->keyBy('id');
+
+        return array_values(array_filter(array_map(fn (int $id): ?Place => $places->get($id), $ids)));
+    }
+
+    /**
      * Every listed place with what the sitemap needs, by id.
      *
      * @return Collection<int, Place>

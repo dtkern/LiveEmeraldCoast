@@ -113,6 +113,14 @@ final class ActivityRepository
     }
 
     /**
+     * The listed activity with this id, with its town, or null.
+     */
+    public function findListed(int $id): ?Activity
+    {
+        return $this->listed()->whereKey($id)->with('town')->first();
+    }
+
+    /**
      * How many listed activities each category has in these towns, in the
      * categories' order, leaving out empty ones.
      *

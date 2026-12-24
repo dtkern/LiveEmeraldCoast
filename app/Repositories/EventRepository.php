@@ -140,6 +140,22 @@ final class EventRepository
     }
 
     /**
+     * The listed events among these ids (any left out went stale), by start,
+     * with their town, picture and town picture.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Event>
+     */
+    public function listedByIds(array $ids): Collection
+    {
+        if ($ids === []) {
+            return new Collection;
+        }
+
+        return $this->listed()->whereKey($ids)->with(['town.mainPhoto', 'image'])->orderBy('starts_at')->orderBy('id')->get();
+    }
+
+    /**
      * How many listed events of the towns start before the given moment
      * (and have not ended).
      *

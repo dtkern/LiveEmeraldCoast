@@ -16,6 +16,23 @@ use Illuminate\Database\Eloquent\Collection;
 final class HouseAdRepository
 {
     /**
+     * The ad with this id while it can show on the day (a coast date):
+     * active and inside its dates.
+     */
+    public function findShowable(int $id, CarbonImmutable $day): ?HouseAd
+    {
+        $date = $day->toDateString();
+
+        return HouseAd::query()
+            ->with('media')
+            ->whereKey($id)
+            ->where('is_active', true)
+            ->where(fn (Builder $query): Builder => $query->whereNull('starts_on')->orWhere('starts_on', '<=', $date))
+            ->where(fn (Builder $query): Builder => $query->whereNull('ends_on')->orWhere('ends_on', '>=', $date))
+            ->first();
+    }
+
+    /**
      * The ad a slot shows on a coast day: of the ads running that day in
      * the slot (active, between their dates, for every area or for one of
      * the given areas; no areas match only ads for every area), by id, the
