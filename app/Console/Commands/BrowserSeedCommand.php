@@ -10,6 +10,7 @@ use App\Actions\BeachAccessPoint\SaveAccessPointAction;
 use App\Actions\Event\SeedBrowserEventsAction;
 use App\Actions\GalleryPhoto\SeedBrowserPhotoAction;
 use App\Actions\HouseAd\SeedBrowserHouseAdsAction;
+use App\Actions\NewsletterIssue\SeedBrowserIssueAction;
 use App\Actions\Page\InstallLegalPagesAction;
 use App\Actions\Page\OpenIntroPageAction;
 use App\Actions\Page\PublishPageAction;
@@ -19,6 +20,7 @@ use App\Actions\Place\SeedBrowserPlacesAction;
 use App\Actions\Post\PublishPostAction;
 use App\Actions\Post\SavePostAction;
 use App\Actions\PostCategory\SavePostCategoryAction;
+use App\Actions\Subscriber\SeedBrowserReaderAction;
 use App\Actions\User\CreateOwnerAction;
 use App\Actions\User\SeedBrowserMemberAction;
 use App\Enums\MediaSource;
@@ -27,6 +29,7 @@ use App\Models\BeachAccessPoint;
 use App\Models\Media;
 use App\Models\Page;
 use App\Models\Post;
+use App\Repositories\AreaRepository;
 use App\Repositories\BeachRepository;
 use App\Repositories\MediaRepository;
 use App\Repositories\PageRepository;
@@ -40,7 +43,9 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 
 /**
  * `lec:browser:seed`: the content the Playwright suite expects, reset to the
@@ -60,6 +65,11 @@ final class BrowserSeedCommand extends Command
     public const string MEMBER_PASSWORD = 'e2e-password-123';
 
     public const string MEMBER_NAME = 'E2E Member';
+
+    public const string READER_EMAIL = 'e2e-reader@example.test';
+
+    /** The reader's signed "change your areas" path, under storage/, for Playwright (it reads /work/storage/…). */
+    public const string AREAS_PATH_FILE = 'app/e2e/newsletter-areas-path.txt';
 
     private const string FIXTURES = 'tests/Fixtures/images';
 
@@ -102,6 +112,9 @@ final class BrowserSeedCommand extends Command
         SeedBrowserActivitiesAction $seedActivities,
         SeedBrowserHouseAdsAction $seedHouseAds,
         InstallLegalPagesAction $installLegalPages,
+        AreaRepository $areas,
+        SeedBrowserReaderAction $seedReader,
+        SeedBrowserIssueAction $seedIssue,
     ): int {
         if (! app()->environment(['local', 'testing'])) {
             $this->error('lec:browser:seed writes test content: only in local or testing, never in production.');
@@ -171,9 +184,32 @@ final class BrowserSeedCommand extends Command
         ]);
         $publishPost->execute($post);
 
+        $this->newsletter($areas, $seedReader, $seedIssue);
+
         $this->info('Browser suite content is ready. Owner: '.self::OWNER_EMAIL.', member: '.self::MEMBER_EMAIL);
 
         return self::SUCCESS;
+    }
+
+    /**
+     * The newsletter reader (Destin plus Pensacola), the coming issue with a
+     * note, and the reader's signed areas path in a file Playwright reads.
+     */
+    private function newsletter(AreaRepository $areas, SeedBrowserReaderAction $seedReader, SeedBrowserIssueAction $seedIssue): void
+    {
+        $destin = $areas->findBySlug('destin');
+        $pensacola = $areas->findBySlug('pensacola');
+
+        if ($destin === null || $pensacola === null) {
+            return;
+        }
+
+        $reader = $seedReader->execute(self::READER_EMAIL, $destin, [$pensacola]);
+        $seedIssue->execute();
+
+        $file = storage_path(self::AREAS_PATH_FILE);
+        File::ensureDirectoryExists(dirname($file));
+        File::put($file, URL::signedRoute('newsletter.areas', ['subscriber' => $reader->id], absolute: false));
     }
 
     /**

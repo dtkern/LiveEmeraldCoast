@@ -69,6 +69,18 @@ final class NewsletterIssueRepository
         return NewsletterIssue::query()->whereKey($issue->id)->lockForUpdate()->firstOrFail();
     }
 
+    /**
+     * The issue whose sending finished last, at or before the given time.
+     */
+    public function latestSentBefore(CarbonImmutable $before): ?NewsletterIssue
+    {
+        return NewsletterIssue::query()
+            ->where('status', IssueStatus::Sent)
+            ->where('sent_at', '<=', $before)
+            ->orderByDesc('sent_at')
+            ->first();
+    }
+
     public function findBySendsOn(CarbonImmutable $sendsOn): ?NewsletterIssue
     {
         return NewsletterIssue::query()->whereDate('sends_on', $sendsOn->toDateString())->first();

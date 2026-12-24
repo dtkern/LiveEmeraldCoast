@@ -74,6 +74,18 @@ final class NewsletterDeliveryRepository
         ]);
     }
 
+    /**
+     * Whether the issue went to someone and SES has reported neither a
+     * delivery nor a bounce for any of it.
+     */
+    public function isUnreported(NewsletterIssue $issue): bool
+    {
+        $deliveries = NewsletterDelivery::query()->where('newsletter_issue_id', $issue->id);
+
+        return (clone $deliveries)->whereNotNull('sent_at')->exists()
+            && ! (clone $deliveries)->where(fn ($query) => $query->whereNotNull('delivered_at')->orWhereNotNull('bounced_at'))->exists();
+    }
+
     public function stats(NewsletterIssue $issue): IssueStats
     {
         $counts = NewsletterDelivery::query()

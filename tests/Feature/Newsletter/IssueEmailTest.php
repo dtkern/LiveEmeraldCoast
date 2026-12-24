@@ -213,6 +213,22 @@ it('writes a plain-text part', function (): void {
         ->assertSeeInText('Unsubscribe');
 });
 
+it('writes the plain-text part without HTML escapes, so its links and names read right', function (): void {
+    issueEvent($this->scene['destinTown'], '2027-01-09 10:00', '2027-01-09 12:00', ['title' => "Women's & kids' market"]);
+    app(SaveSettingsAction::class)->execute(['newsletter.postal_address' => "O'Brien Plaza, Destin, FL 32541"]);
+    $mail = issueMail($this->scene, [], new LongLinks);
+
+    [, $text] = (fn (): array => $this->renderForAssertions())->call($mail);
+
+    expect($text)
+        ->toContain("Women's & kids' market")
+        ->toContain('&to=')
+        ->toContain('?d='.str_repeat('a', 32).'&signature=')
+        ->toContain("O'Brien Plaza")
+        ->not->toContain('&amp;')
+        ->not->toContain('&#039;');
+});
+
 it('carries the one-click unsubscribe headers', function (): void {
     $mail = issueMail($this->scene, [], new LongLinks);
     $headers = $mail->headers()->text;

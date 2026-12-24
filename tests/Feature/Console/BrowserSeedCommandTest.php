@@ -8,22 +8,27 @@ use App\Console\Commands\BrowserSeedCommand;
 use App\Enums\ActivityCategory;
 use App\Enums\AdSlot;
 use App\Enums\ConditionsKind;
+use App\Enums\IssueStatus;
 use App\Enums\PageKind;
 use App\Enums\PlaceKind;
 use App\Enums\ReviewStatus;
 use App\Enums\RipCurrentRisk;
+use App\Enums\SubscriberStatus;
 use App\Models\Activity;
+use App\Models\Area;
 use App\Models\Beach;
 use App\Models\ConditionsReading;
 use App\Models\Event;
 use App\Models\GalleryPhoto;
 use App\Models\HouseAd;
 use App\Models\Media;
+use App\Models\NewsletterIssue;
 use App\Models\Page;
 use App\Models\Place;
 use App\Models\PlaceClaim;
 use App\Models\PlaceReport;
 use App\Models\Post;
+use App\Models\Subscriber;
 use App\Models\Town;
 use App\Models\User;
 use App\Repositories\EventRepository;
@@ -189,6 +194,41 @@ it('seeds one running own ad per placed slot and the legal pages, the same way e
     $this->get('/beaches/navarre-beach')->assertOk()->assertSee('E2E conditions sponsor');
     $this->get('/things-to-do?area=destin&category=fishing')->assertOk()->assertSee('E2E fishing sponsor');
     $this->get('/privacy')->assertOk();
+});
+
+it('seeds the newsletter reader, the coming issue with a note and the signed areas link, the same way every time', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2027-01-04 09:00', 'America/Chicago'));
+    $this->artisan('lec:browser:seed')->assertSuccessful();
+    $reader = Subscriber::query()->where('email', BrowserSeedCommand::READER_EMAIL)->sole();
+    $reader->update(['status' => SubscriberStatus::Unsubscribed, 'unsubscribed_at' => now(), 'home_area_id' => Area::where('slug', 'navarre')->value('id')]);
+    $reader->extraAreas()->sync([]);
+    NewsletterIssue::query()->update(['note_html' => null]);
+    $this->artisan('lec:browser:seed')->assertSuccessful();
+
+    $reader = Subscriber::query()->where('email', BrowserSeedCommand::READER_EMAIL)->sole();
+    $issue = NewsletterIssue::query()->sole();
+    $path = trim((string) file_get_contents(storage_path(BrowserSeedCommand::AREAS_PATH_FILE)));
+
+    expect($reader->status)->toBe(SubscriberStatus::Confirmed)
+        ->and($reader->unsubscribed_at)->toBeNull()
+        ->and($reader->homeArea->slug)->toBe('destin')
+        ->and($reader->extraAreas->pluck('slug')->all())->toBe(['pensacola'])
+        ->and($issue->sends_on->toDateString())->toBe('2027-01-07')
+        ->and($issue->status)->toBe(IssueStatus::Built)
+        ->and($issue->note_html)->toContain('E2E note')
+        ->and($path)->toStartWith('/newsletter/');
+
+    $this->get($path)->assertOk()->assertSee(BrowserSeedCommand::READER_EMAIL);
+});
+
+it('leaves a coming issue that already went out as it is', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2027-01-04 09:00', 'America/Chicago'));
+    NewsletterIssue::factory()->create(['sends_on' => '2027-01-07', 'status' => IssueStatus::Sent, 'sent_at' => now()]);
+
+    $this->artisan('lec:browser:seed')->assertSuccessful();
+
+    expect(NewsletterIssue::query()->sole()->status)->toBe(IssueStatus::Sent)
+        ->and(NewsletterIssue::query()->sole()->note_html)->toBeNull();
 });
 
 it('refuses to run outside local and testing', function (string $environment): void {
