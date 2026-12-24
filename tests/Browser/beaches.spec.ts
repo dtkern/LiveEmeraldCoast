@@ -224,12 +224,36 @@ test('zooming in and back out keeps every target clear', async ({ page }) => {
     await expectNoOverlap(page, 'after zoom out');
 });
 
-test('clusters don\'t animate when motion is reduced', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+/** Taps the largest cluster on /beaches and reports which animations ran: the clusters' split, the map's zoom. */
+async function animationsOnTap(page: Page): Promise<{ cluster: boolean; zoom: boolean }> {
     await page.goto('/beaches');
     await expect(page.locator('.lec-cluster').first()).toBeVisible();
     await page.waitForTimeout(400);
 
+    await page.locator('[data-map]').evaluate((element) => {
+        const seen = { cluster: false, zoom: false };
+        (window as unknown as { seen: typeof seen }).seen = seen;
+        const look = () => {
+            seen.cluster ||= element.querySelector('.leaflet-cluster-anim') !== null;
+            seen.zoom ||= element.querySelector('.leaflet-zoom-anim') !== null;
+        };
+        new MutationObserver(look).observe(element, { attributes: true, attributeFilter: ['class'], subtree: true });
+    });
+
     await (await largestCluster(page)).cluster.click();
-    await expect(page.locator('.leaflet-cluster-anim')).toHaveCount(0);
+    await page.waitForTimeout(1200);
+
+    return page.evaluate(() => (window as unknown as { seen: { cluster: boolean; zoom: boolean } }).seen);
+}
+
+test('clusters and the map zoom don\'t animate when motion is reduced', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+
+    expect(await animationsOnTap(page)).toEqual({ cluster: false, zoom: false });
+});
+
+test('clusters and the map zoom animate otherwise', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+    expect(await animationsOnTap(page)).toEqual({ cluster: true, zoom: true });
 });

@@ -8,7 +8,8 @@ import 'leaflet.markercluster/dist/MarkerCluster.css';
  * each item's [data-popup] content (rendered and escaped by the server)
  * cloned into the marker's popup. Every marker sits on its own point;
  * markers that would touch merge into a numbered cluster that zooms in when
- * tapped (or fans out at max zoom). The script never builds HTML from strings.
+ * tapped (or fans out at max zoom). Nothing animates when the visitor asks
+ * for reduced motion. The script never builds HTML from strings.
  */
 export function drawMaps(root = document) {
     root.querySelectorAll('[data-map]').forEach((element) => {
@@ -25,7 +26,8 @@ function drawMap(element) {
     const center = [Number(element.dataset.lat), Number(element.dataset.lng)];
     const zoom = Number(element.dataset.zoom);
     const maxZoom = Number(element.dataset.maxZoom) || 18;
-    const map = L.map(element, { scrollWheelZoom: false, maxZoom });
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const map = L.map(element, { scrollWheelZoom: false, maxZoom, zoomAnimation: !still, fadeAnimation: !still, markerZoomAnimation: !still });
 
     if (element.dataset.tileUrl) {
         L.tileLayer(element.dataset.tileUrl, { maxZoom, attribution: element.dataset.attribution }).addTo(map);
@@ -37,7 +39,7 @@ function drawMap(element) {
         showCoverageOnHover: false,
         zoomToBoundsOnClick: true,
         spiderfyOnMaxZoom: true,
-        animate: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        animate: !still,
         iconCreateFunction: (group) => clusterIcon(group, noun),
     });
     const list = document.getElementById(element.dataset.list);
