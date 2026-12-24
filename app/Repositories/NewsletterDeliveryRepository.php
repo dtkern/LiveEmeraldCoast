@@ -1,0 +1,113 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories;
+
+use App\Data\Newsletter\IssueStats;
+use App\Enums\DeliveryStatus;
+use App\Models\HouseAd;
+use App\Models\NewsletterClick;
+use App\Models\NewsletterDelivery;
+use App\Models\NewsletterIssue;
+use Illuminate\Support\Facades\DB;
+
+final class NewsletterDeliveryRepository
+{
+    public function findByToken(string $token): ?NewsletterDelivery
+    {
+        return NewsletterDelivery::query()->where('token', $token)->first();
+    }
+
+    public function forIssueAndSubscriber(int $issueId, int $subscriberId): ?NewsletterDelivery
+    {
+        return NewsletterDelivery::query()
+            ->where('newsletter_issue_id', $issueId)
+            ->where('subscriber_id', $subscriberId)
+            ->first();
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function create(array $attributes): NewsletterDelivery
+    {
+        return NewsletterDelivery::query()->create($attributes);
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function update(NewsletterDelivery $delivery, array $attributes): NewsletterDelivery
+    {
+        $delivery->update($attributes);
+
+        return $delivery;
+    }
+
+    /**
+     * Sets the first open; a later open changes nothing.
+     */
+    public function markOpened(NewsletterDelivery $delivery): void
+    {
+        NewsletterDelivery::query()
+            ->whereKey($delivery->id)
+            ->whereNull('opened_at')
+            ->update(['opened_at' => now()]);
+    }
+
+    /**
+     * Records a click. An ad that has since been deleted is recorded as no ad.
+     */
+    public function recordClick(NewsletterDelivery $delivery, string $key, string $url, ?int $houseAdId): NewsletterClick
+    {
+        if ($houseAdId !== null && ! HouseAd::query()->whereKey($houseAdId)->exists()) {
+            $houseAdId = null;
+        }
+
+        return NewsletterClick::query()->create([
+            'newsletter_delivery_id' => $delivery->id,
+            'link_key' => mb_substr($key, 0, 64),
+            'url' => mb_substr($url, 0, 2048),
+            'house_ad_id' => $houseAdId,
+            'clicked_at' => now(),
+        ]);
+    }
+
+    public function stats(NewsletterIssue $issue): IssueStats
+    {
+        $counts = NewsletterDelivery::query()
+            ->where('newsletter_issue_id', $issue->id)
+            ->selectRaw('COUNT(sent_at) AS sent, COUNT(delivered_at) AS delivered, COUNT(opened_at) AS opened, COUNT(unsubscribed_at) AS unsubscribed')
+            ->selectRaw('SUM(status = ?) AS bounced, SUM(status = ?) AS complained', [DeliveryStatus::Bounced->value, DeliveryStatus::Complained->value])
+            ->toBase()
+            ->first();
+
+        $clicks = NewsletterClick::query()
+            ->join('newsletter_deliveries', 'newsletter_deliveries.id', '=', 'newsletter_clicks.newsletter_delivery_id')
+            ->where('newsletter_deliveries.newsletter_issue_id', $issue->id);
+
+        $topLinks = (clone $clicks)
+            ->select('newsletter_clicks.link_key', 'newsletter_clicks.url', DB::raw('COUNT(*) AS clicks'))
+            ->groupBy('newsletter_clicks.link_key', 'newsletter_clicks.url')
+            ->orderByDesc('clicks')
+            ->orderBy('newsletter_clicks.link_key')
+            ->limit(10)
+            ->toBase()
+            ->get()
+            ->map(fn (object $row): array => ['key' => (string) $row->link_key, 'url' => (string) $row->url, 'clicks' => (int) $row->clicks])
+            ->values()
+            ->all();
+
+        return new IssueStats(
+            sent: (int) ($counts->sent ?? 0),
+            delivered: (int) ($counts->delivered ?? 0),
+            opened: (int) ($counts->opened ?? 0),
+            clicked: (int) $clicks->distinct()->count('newsletter_clicks.newsletter_delivery_id'),
+            unsubscribed: (int) ($counts->unsubscribed ?? 0),
+            bounced: (int) ($counts->bounced ?? 0),
+            complained: (int) ($counts->complained ?? 0),
+            topLinks: $topLinks,
+        );
+    }
+}
