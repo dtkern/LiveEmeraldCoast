@@ -86,33 +86,45 @@ function drawMap(element) {
 /**
  * A cluster opened from the keyboard is removed as the map zooms in, which
  * would drop focus to the page. Once the new targets are drawn (or the
- * cluster fans out), focus moves to the first pin or cluster inside the map.
+ * cluster fans out), focus moves to the first of the opened cluster's own
+ * pins or smaller clusters whose center is inside the map.
  */
 function keepFocusInMap(map, cluster, element, animated) {
-    let pending = false;
+    let opened = null;
+    let timer = 0;
 
     cluster.on('clusterkeypress', (event) => {
         if (event.originalEvent?.keyCode === 13) {
-            pending = true;
-            window.setTimeout(() => { pending = false; }, 3000);
+            opened = event.layer;
+            window.clearTimeout(timer);
+            timer = window.setTimeout(() => { opened = null; }, 3000);
         }
     });
 
     const focusInside = () => {
-        if (!pending) {
+        if (!opened) {
             return;
         }
 
         const frame = element.getBoundingClientRect();
+        const shown = new Set(opened.getAllChildMarkers().map((marker) => cluster.getVisibleParent(marker)));
+        shown.delete(opened);
+        const targets = Array.from(shown, (layer) => layer?.getElement()).filter(Boolean);
         const target = Array.from(element.querySelectorAll('.lec-marker, .lec-cluster')).find((candidate) => {
+            if (!targets.includes(candidate)) {
+                return false;
+            }
             const box = candidate.getBoundingClientRect();
+            const x = box.left + box.width / 2;
+            const y = box.top + box.height / 2;
 
-            return box.left >= frame.left && box.top >= frame.top && box.right <= frame.right && box.bottom <= frame.bottom;
+            return x >= frame.left && y >= frame.top && x <= frame.right && y <= frame.bottom;
         });
 
         if (target) {
-            pending = false;
-            target.focus();
+            opened = null;
+            window.clearTimeout(timer);
+            target.focus({ preventScroll: true });
         }
     };
 

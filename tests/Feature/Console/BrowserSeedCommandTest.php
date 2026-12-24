@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Actions\Event\ApproveEventAction;
+use App\Actions\Event\SubmitEventAction;
 use App\Actions\PlaceClaim\ClaimPlaceAction;
 use App\Console\Commands\BrowserSeedCommand;
 use App\Enums\ActivityCategory;
@@ -32,6 +33,7 @@ use App\Services\Content\SectionRegistry;
 use App\Services\Settings\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function (): void {
@@ -205,4 +207,17 @@ it('refuses to run in production', function (): void {
     $this->artisan('lec:browser:seed')->expectsOutputToContain('never in production')->assertFailed();
 
     expect(User::count())->toBe(0)->and(Page::count())->toBe(0);
+});
+
+it('gives the member a fresh daily event limit on every run', function (): void {
+    $this->artisan('lec:browser:seed')->assertSuccessful();
+    $key = SubmitEventAction::LIMITER_PREFIX.User::where('email', BrowserSeedCommand::MEMBER_EMAIL)->value('id');
+    $fresh = RateLimiter::attempts($key);   // the seed shares its own pending event
+    foreach (range(1, 10) as $i) {
+        RateLimiter::hit($key, 86400);
+    }
+
+    $this->artisan('lec:browser:seed')->assertSuccessful();
+
+    expect(RateLimiter::attempts($key))->toBe($fresh)->toBeLessThan(10);
 });

@@ -322,6 +322,48 @@ async function inViewClusters(map: Locator): Promise<Locator[]> {
     return clusters.sort((a, b) => a.count - b.count).map(({ cluster }) => cluster);
 }
 
+for (const motion of ['no-preference', 'reduce'] as const) {
+test(`Enter on two pins on one spot moves focus to one of them (motion: ${motion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    await page.goto('/beaches/navarre-beach');
+    const map = page.getByRole('region', { name: 'Map of beach access at Navarre Beach' });
+    await expect(map.locator(TARGETS).first()).toBeVisible();
+    await settled(page);
+
+    // Open the smallest cluster in view from the keyboard until one fans out (the seed stacks two
+    // accesses on one spot); when an Enter leaves no cluster in view, zoom back out and try the next.
+    const fannedOut = () => page.evaluate(() => Array.from(document.querySelectorAll('.lec-cluster')).some((circle) => Number(getComputedStyle(circle).opacity) < 1));
+    let skip = 0;
+    for (let step = 0; step < 40 && !await fannedOut(); step++) {
+        const clusters = await inViewClusters(map);
+        if (clusters.length === 0) {
+            await map.locator('.leaflet-control-zoom-out').click();
+            await settled(page);
+            skip++;
+            continue;
+        }
+        await clusters[Math.min(skip, clusters.length - 1)].focus();
+        await page.keyboard.press('Enter');
+        await settled(page);
+    }
+    expect(await fannedOut(), 'a stacked pair fanned out').toBe(true);
+
+    const focused = await page.evaluate(() => {
+        const circle = Array.from(document.querySelectorAll('.lec-cluster')).find((c) => Number(getComputedStyle(c).opacity) < 1)?.getBoundingClientRect();
+        const active = document.activeElement;
+        if (!circle || !active || !active.matches('.lec-marker')) {
+            return null;
+        }
+        const box = active.getBoundingClientRect();
+
+        return { title: active.getAttribute('title'), distance: Math.hypot(box.x + box.width / 2 - circle.x - circle.width / 2, box.y + box.height / 2 - circle.y - circle.height / 2) };
+    });
+    expect(focused, 'a pin has focus').not.toBeNull();
+    expect(focused!.title).toMatch(/^E2E Gulf Boulevard access 4/);
+    expect(focused!.distance, 'the focused pin is one of the fanned pair').toBeLessThan(80);
+});
+}
+
 test('two pins on one spot fan out clear of their faded circle', async ({ page }) => {
     await page.goto('/beaches/navarre-beach');
     const map = page.getByRole('region', { name: 'Map of beach access at Navarre Beach' });

@@ -194,3 +194,20 @@ it('lets a member share again a day after their last submissions', function (): 
 
     expect(app(SubmitEventAction::class)->execute($member, memberEventData(), null))->toBeInstanceOf(Event::class);
 });
+
+it('does not count a refused submission toward the daily limit', function (): void {
+    $member = User::factory()->create();
+
+    foreach (range(1, 3) as $i) {
+        try {
+            app(SubmitEventAction::class)->execute($member, memberEventData(['end_time' => '17:00']), null);
+        } catch (ValidationException) {
+        }
+    }
+
+    foreach (range(1, 10) as $i) {
+        app(SubmitEventAction::class)->execute($member, memberEventData(), null);
+    }
+
+    expect(Event::count())->toBe(10);
+});
