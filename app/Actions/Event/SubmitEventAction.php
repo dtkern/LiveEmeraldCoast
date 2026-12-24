@@ -15,6 +15,7 @@ use App\Support\EventSlug;
 use App\Support\MemberEventInput;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -25,6 +26,14 @@ use Illuminate\Validation\ValidationException;
  */
 final readonly class SubmitEventAction
 {
+    /**
+     * Each submission also counts in the rate limiter for a day, so a
+     * withdrawn event (deleted) still counts toward the daily limit.
+     */
+    private const string LIMITER_PREFIX = 'submit-event:';
+
+    private const int DAY_SECONDS = 86400;
+
     public function __construct(
         private EventRepository $events,
         private MediaUploader $uploader,
@@ -38,10 +47,13 @@ final readonly class SubmitEventAction
     public function execute(User $member, array $data, ?string $photo): Event
     {
         $limit = (int) config('lec.events.members.daily_event_limit');
+        $limiterKey = self::LIMITER_PREFIX.$member->id;
 
-        if ($this->events->submittedSinceCount($member->id, now()->toImmutable()->subDay()) >= $limit) {
+        if ($this->events->submittedSinceCount($member->id, now()->toImmutable()->subDay()) >= $limit || RateLimiter::tooManyAttempts($limiterKey, $limit)) {
             throw ValidationException::withMessages(['title' => "You can share up to {$limit} events a day. Please try again tomorrow."]);
         }
+
+        RateLimiter::hit($limiterKey, self::DAY_SECONDS);
 
         $attributes = MemberEventInput::attributes($data);
         $image = $photo === null ? null : $this->uploader->store($photo, MediaSource::Member, alt: (string) $attributes['title'], credit: $member->name, field: 'photo');

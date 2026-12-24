@@ -8,6 +8,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Routing\Middleware\ValidateSignature;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -26,6 +28,9 @@ return Application::configure(basePath: dirname(__DIR__))
             headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PROTO,
         );
         $middleware->web(prepend: [CanonicalHost::class]);
+        // A signed link is checked before its {subscriber} is looked up, so a
+        // forged link answers 403 whether or not the id exists.
+        $middleware->prependToPriorityList(SubstituteBindings::class, ValidateSignature::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // A managed redirect answers an address the site would 404 on (live pages always win).

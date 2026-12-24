@@ -292,3 +292,11 @@ it('keeps the first unsubscribe time when unsubscribed twice', function (): void
 
     expect(app(UnsubscribeAction::class)->execute($s)->unsubscribed_at?->toDateTimeString())->toBe('2027-03-10 15:00:00');
 });
+
+it('answers a bad signature the same whether or not the subscriber exists', function (string $route): void {
+    $known = Subscriber::factory()->create();
+
+    $this->get(route($route, ['subscriber' => $known->id, 'signature' => 'forged']))->assertForbidden();
+    $this->get(route($route, ['subscriber' => 987654, 'signature' => 'forged']))->assertForbidden();
+    $this->post(route($route.'.store', ['subscriber' => 987654, 'signature' => 'forged']))->assertForbidden();
+})->with(['newsletter.confirm', 'newsletter.unsubscribe']);
