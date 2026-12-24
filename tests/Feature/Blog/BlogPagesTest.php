@@ -110,3 +110,27 @@ it('shows a post cover credit once', function (): void {
 
     expect(substr_count($html, 'Jane Doe, CC BY 4.0, via Wikimedia Commons'))->toBe(1);
 });
+
+it('lists only blog categories that have a published post', function (): void {
+    $food = PostCategory::factory()->create(['slug' => 'food', 'name' => 'Food']);
+    PostCategory::factory()->create(['slug' => 'empty-category', 'name' => 'Empty category']);
+    Post::factory()->published()->inCategory($food)->create();
+
+    $this->get('/blog')->assertOk()
+        ->assertSee('href="'.url('/blog/category/food').'"', false)
+        ->assertDontSee('/blog/category/empty-category', false);
+});
+
+it('answers 404 past the last blog page', function (): void {
+    Post::factory()->published()->create();
+
+    $this->get('/blog?page=1')->assertOk();
+    $this->get('/blog?page=999')->assertNotFound();
+});
+
+it('answers 404 past the last page of a category', function (): void {
+    $food = PostCategory::factory()->create(['slug' => 'food']);
+    Post::factory()->published()->inCategory($food)->create();
+
+    $this->get('/blog/category/food?page=999')->assertNotFound();
+});

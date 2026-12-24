@@ -83,3 +83,12 @@ it('makes a dated slug and numbers a taken one', function (): void {
     Event::factory()->create(['slug' => 'sunset-concert-2027-01-15']);
     expect(EventSlug::for('Sunset Concert', CarbonImmutable::parse('2027-01-16 00:00', 'UTC')))->toBe('sunset-concert-2027-01-15-2');
 });
+
+it('leaves events of a hidden town off the lists and still opens their page', function (): void {
+    $town = Town::factory()->hidden()->create();
+    $event = Event::factory()->for($town)->create(['title' => 'Cove party', 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHours(2)]);
+
+    expect(app(EventRepository::class)->listed()->pluck('title')->all())->not->toContain('Cove party');
+    $this->get('/events?area=all')->assertOk()->assertDontSee('Cove party');
+    $this->get('/events/'.$event->slug)->assertOk();
+});

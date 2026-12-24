@@ -29,9 +29,11 @@ final readonly class BlogController
     {
         $posts = $this->posts->publishedPaginated(null, self::PER_PAGE);
 
+        abort_if($posts->currentPage() > 1 && $posts->isEmpty(), 404);
+
         return view('site.blog.index', [
             'posts' => $posts,
-            'categories' => $this->categories->ordered(),
+            'categories' => $this->categories->withLivePosts(),
             'seo' => $this->seo->forBlogIndex($posts->currentPage()),
         ]);
     }
@@ -43,6 +45,8 @@ final readonly class BlogController
         abort_if($category === null, 404);
 
         $posts = $this->posts->publishedPaginated($category, self::PER_PAGE);
+
+        abort_if($posts->currentPage() > 1 && $posts->isEmpty(), 404);
 
         return view('site.blog.category', [
             'category' => $category,
