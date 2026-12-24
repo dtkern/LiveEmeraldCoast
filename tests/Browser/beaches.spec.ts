@@ -175,6 +175,24 @@ test('a cluster shows how many it holds and zooms in when tapped', async ({ page
     await expect(page.locator('.leaflet-popup').getByRole('link').first()).toBeVisible();
 });
 
+test('a cluster\'s count sits in the middle of its circle', async ({ page }) => {
+    await page.goto('/beaches');
+    const cluster = page.locator('.lec-cluster').first();
+    await expect(cluster).toBeVisible();
+    await page.waitForTimeout(400);
+
+    const offset = await cluster.evaluate((element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const text = range.getBoundingClientRect();
+        const box = element.getBoundingClientRect();
+
+        return { x: text.left + text.width / 2 - (box.left + box.width / 2), y: text.top + text.height / 2 - (box.top + box.height / 2) };
+    });
+    expect(Math.abs(offset.x)).toBeLessThan(1.5);
+    expect(Math.abs(offset.y)).toBeLessThan(1.5);
+});
+
 test('a cluster opens from the keyboard', async ({ page }) => {
     await page.goto('/beaches');
     await expect(page.locator('.lec-cluster').first()).toBeVisible();

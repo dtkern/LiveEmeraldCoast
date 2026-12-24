@@ -80,8 +80,9 @@
         @apply rounded-full border-[3px] border-white bg-teal shadow-md;
     }
 
+    /* Leaflet sets the icon's display, so the count is centered by line height (32 px less the borders). */
     .lec-cluster {
-        @apply flex items-center justify-center rounded-full border-[3px] border-foam bg-navy text-sm font-bold text-white shadow-md;
+        @apply rounded-full border-[3px] border-foam bg-navy text-center text-sm leading-[26px] font-bold text-white shadow-md;
     }
 
     .leaflet-container {
