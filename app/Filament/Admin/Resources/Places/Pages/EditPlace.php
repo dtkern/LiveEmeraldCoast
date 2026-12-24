@@ -39,7 +39,9 @@ final class EditPlace extends EditRecord
                 ->color('gray')
                 ->visible(fn (): bool => $this->record->osm_id !== null && ($this->record->locked_fields ?? []) !== [])
                 ->requiresConfirmation()
-                ->modalDescription('The next import overwrites your changes to this place with OpenStreetMap\'s data.')
+                ->modalDescription(fn (): string => $this->record->claimedBy === null
+                    ? 'The next import overwrites your changes to this place with OpenStreetMap\'s data.'
+                    : "The next import overwrites the changes made to this place, yours and {$this->record->claimedBy->name}'s, with OpenStreetMap's data.")
                 ->action(function (): void {
                     $this->record = app(UnlockPlaceAction::class)->execute($this->record);
                     $this->fillForm();

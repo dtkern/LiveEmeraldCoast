@@ -10,6 +10,7 @@ use App\Filament\Admin\Resources\Places\PlaceResource;
 use App\Models\Place;
 use App\Models\Town;
 use App\Models\User;
+use Filament\Actions\Action;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
@@ -55,4 +56,12 @@ it('lists places with what needs the owner\'s attention', function (): void {
 it('is the owner\'s only', function (): void {
     $this->actingAs(User::factory()->create());
     $this->get(PlaceResource::getUrl())->assertForbidden();
+});
+
+it('says unlocking also gives back the managing business\'s changes', function (): void {
+    $business = User::factory()->create(['name' => 'Harbor Grill Co']);
+    $place = Place::factory()->create(['claimed_by_id' => $business->id, 'locked_fields' => ['phone']]);
+
+    Livewire::test(EditPlace::class, ['record' => $place->id])
+        ->assertActionExists('unlock', fn (Action $action): bool => str_contains((string) $action->getModalDescription(), "Harbor Grill Co's"));
 });
