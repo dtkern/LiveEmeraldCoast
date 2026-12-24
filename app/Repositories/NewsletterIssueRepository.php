@@ -13,6 +13,19 @@ use Illuminate\Database\Eloquent\Collection;
 
 final class NewsletterIssueRepository
 {
+    public function find(int $id): ?NewsletterIssue
+    {
+        return NewsletterIssue::query()->find($id);
+    }
+
+    /**
+     * The issue's row, re-read and locked until the transaction ends.
+     */
+    public function lockForUpdate(NewsletterIssue $issue): NewsletterIssue
+    {
+        return NewsletterIssue::query()->whereKey($issue->id)->lockForUpdate()->firstOrFail();
+    }
+
     public function findBySendsOn(CarbonImmutable $sendsOn): ?NewsletterIssue
     {
         return NewsletterIssue::query()->whereDate('sends_on', $sendsOn->toDateString())->first();

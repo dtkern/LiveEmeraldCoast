@@ -32,6 +32,28 @@ final class SubscriberRepository
     }
 
     /**
+     * The next subscribed ids after the given one, in id order: one batch of
+     * a send.
+     *
+     * @return list<int>
+     */
+    public function confirmedIdsAfter(int $afterId, int $limit): array
+    {
+        return array_values(array_map(intval(...), Subscriber::query()
+            ->where('status', SubscriberStatus::Confirmed)
+            ->where('id', '>', $afterId)
+            ->orderBy('id')
+            ->limit($limit)
+            ->pluck('id')
+            ->all()));
+    }
+
+    public function findWithAreas(int $id): ?Subscriber
+    {
+        return Subscriber::query()->with(['homeArea', 'extraAreas'])->find($id);
+    }
+
+    /**
      * Creates the address, or returns the row another request created first
      * (the unique email key decides; `wasRecentlyCreated` tells which).
      *
