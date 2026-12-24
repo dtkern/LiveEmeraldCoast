@@ -36,6 +36,16 @@ final class PlaceRepository
             ->whereHas('town', fn (Builder $town) => $town->where('is_visible', true));
     }
 
+    /**
+     * How many listed places, of any category, the towns have.
+     *
+     * @param  list<int>  $townIds
+     */
+    public function listedCountInTowns(array $townIds): int
+    {
+        return $this->listed()->whereIn('town_id', $townIds)->count();
+    }
+
     public function findListedBySlug(string $slug): ?Place
     {
         return $this->listed()->where('slug', $slug)->first();

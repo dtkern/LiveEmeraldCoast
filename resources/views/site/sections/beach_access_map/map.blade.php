@@ -3,7 +3,7 @@
     <section class="mx-auto mt-12 max-w-7xl px-4 md:px-6" data-beach-access-map>
         <h2 class="text-2xl font-bold">Beach access at {{ $beach->name }}</h2>
 
-        <x-site.map class="mt-4" :label="'Map of beach access at '.$beach->name" :lat="$beach->latitude" :lng="$beach->longitude" :zoom="$points->isEmpty() ? 14 : 15" :list="$listId" />
+        <x-site.map class="mt-4" :label="'Map of beach access at '.$beach->name" :lat="$beach->latitude" :lng="$beach->longitude" :zoom="$points->isEmpty() ? 14 : 15" :list="$listId" cluster-noun="beach accesses" />
 
         @if ($points->isNotEmpty())
             <ul id="{{ $listId }}" class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

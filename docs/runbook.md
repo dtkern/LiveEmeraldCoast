@@ -115,6 +115,8 @@ As the `deploy` user on the server:
 
 7. Check: `https://liveemeraldcoast.com` shows the site with a padlock, `https://www.liveemeraldcoast.com` goes to it, and `https://liveemeraldcoast.com/admin` lets you sign in.
 
+8. Run `docker compose exec app php artisan lec:launch:check`. It lists what still blocks the launch (❌) and what is worth a look (⚠️). `docs/launch-checklist.md` says how to clear each one.
+
 ## 4. The deploy button: GitHub secrets and the locked key
 
 The button connects to the server as `deploy` with a key that can do one thing only: run `docker/deploy/entry.sh deploy`.

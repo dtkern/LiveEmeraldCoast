@@ -35,6 +35,10 @@ it('draws every visible beach once on the map and lists a beach in each of its t
         ->and(app(JsonLdValidator::class)->validateHtml($html))->toBe([]);
 });
 
+it('calls the map\'s clusters beaches', function (): void {
+    $this->get('/beaches')->assertOk()->assertSee('data-cluster-noun="beaches"', false);
+});
+
 it('shows today\'s rip current risk and the distance from the visitor\'s town', function (): void {
     $this->travelTo('2026-12-21 09:00:00');
     Beach::where('slug', 'navarre-beach')->update(['nws_zone' => 'FLZ202']);

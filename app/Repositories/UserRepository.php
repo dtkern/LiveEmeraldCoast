@@ -22,6 +22,11 @@ final class UserRepository
         return User::query()->where('is_owner', false);
     }
 
+    public function ownerExists(): bool
+    {
+        return User::query()->where('is_owner', true)->exists();
+    }
+
     public function findByEmail(string $email): ?User
     {
         return User::query()->where('email', $email)->first();

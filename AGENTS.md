@@ -44,6 +44,7 @@ The design is `docs/superpowers/specs/2026-12-18-liveemeraldcoast-design.md`; pl
 3. **Coverage** — `docker compose exec app php -d memory_limit=3G artisan test --parallel --coverage --min=95` must pass when a plan closes. Gaps are closed with tests, never with exclusions.
 4. **Larastan** — `docker compose exec app vendor/bin/phpstan analyse` (level 6) must pass.
 5. **Pint** — `docker compose exec app vendor/bin/pint --dirty` after any PHP change; `vendor/bin/pint --test` must pass.
+6. **Lighthouse** — `docker compose --profile e2e run --rm playwright npm run lighthouse` after `lec:browser:seed`: every audited page scores at least 90 for performance and 100 for accessibility, best practices and SEO, as a phone. Run at plan close.
 
 - Tests run against `liveemeraldcoast_test`, never the dev database; `Tests\TestCase` refuses a cached config or any other database.
 - Time is controlled with `travelTo`; imports and commands are idempotent (running twice yields the same state).

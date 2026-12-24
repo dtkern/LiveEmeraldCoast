@@ -14,6 +14,7 @@
     @else
         <title>{{ $title ?? config('lec.settings.site.name') }}</title>
     @endif
+    @stack('preload')
     @vite(['resources/css/site.css', 'resources/js/site.js'])
     {{ $head ?? '' }}
 </head>

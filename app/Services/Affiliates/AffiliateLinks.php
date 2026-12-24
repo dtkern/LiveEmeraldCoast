@@ -73,6 +73,12 @@ final readonly class AffiliateLinks
         return false;
     }
 
+    /** Whether the program is switched on with a link pattern. */
+    public function isOn(AffiliateProgram $program): bool
+    {
+        return $this->pattern($program) !== null;
+    }
+
     /** The program's pattern when it is switched on, else null. */
     private function pattern(AffiliateProgram $program): ?string
     {

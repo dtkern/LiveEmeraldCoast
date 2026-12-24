@@ -17,3 +17,8 @@ it('uses the Stadia tiles by default', function (): void {
     expect(Blade::render('<x-site.map label="Test" :lat="30.4" :lng="-86.5" :zoom="13" list="x" />'))
         ->toContain('data-tile-url="https://tiles.stadiamaps.com/tiles/alidade_smooth/{z}/{x}/{y}{r}.png"')->toContain('data-zoom="13"');
 });
+
+it('names what its clusters hold, places by default', function (): void {
+    expect(Blade::render('<x-site.map label="Test" :lat="30.4" :lng="-86.5" list="x" />'))->toContain('data-cluster-noun="places"');
+    expect(Blade::render('<x-site.map label="Test" :lat="30.4" :lng="-86.5" list="x" cluster-noun="beaches" />'))->toContain('data-cluster-noun="beaches"');
+});

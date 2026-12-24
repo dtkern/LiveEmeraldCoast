@@ -21,6 +21,13 @@ it('lists the beach\'s access points as map markers with directions', function (
         ->toContain('Access data: Florida DEP');
 });
 
+it('calls the access map\'s clusters beach accesses', function (): void {
+    $beach = Beach::factory()->create();
+    BeachAccessPoint::factory()->fdep('34SR008000')->for($beach)->create();
+
+    expect(renderLiveSection('beach_access_map', 'map', ['beach_id' => $beach->id]))->toContain('data-cluster-noun="beach accesses"');
+});
+
 it('shows the number and every known amenity, crediting each source once', function (): void {
     $beach = Beach::factory()->create();
     BeachAccessPoint::factory()->walton('w-18')->for($beach)->create([

@@ -30,6 +30,7 @@ final class HouseAdFactory extends Factory
             'media_id' => Media::factory(),
             'slots' => [AdSlot::HomeFeature],
             'area_ids' => null,
+            'categories' => null,
             'starts_on' => null,
             'ends_on' => null,
             'is_active' => true,

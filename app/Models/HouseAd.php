@@ -28,6 +28,7 @@ use Illuminate\Support\Collection;
  * @property int $media_id
  * @property Collection<int, AdSlot> $slots
  * @property list<int>|null $area_ids null or empty: every area
+ * @property list<string>|null $categories AdCategories keys; null or empty: every category page
  * @property CarbonImmutable|null $starts_on
  * @property CarbonImmutable|null $ends_on
  * @property bool $is_active
@@ -35,7 +36,7 @@ use Illuminate\Support\Collection;
  * @property CarbonImmutable|null $updated_at
  * @property-read Media $media
  */
-#[Fillable(['name', 'headline', 'body', 'button_label', 'url', 'media_id', 'slots', 'area_ids', 'starts_on', 'ends_on', 'is_active'])]
+#[Fillable(['name', 'headline', 'body', 'button_label', 'url', 'media_id', 'slots', 'area_ids', 'categories', 'starts_on', 'ends_on', 'is_active'])]
 final class HouseAd extends Model
 {
     /** @use HasFactory<HouseAdFactory> */
@@ -57,6 +58,7 @@ final class HouseAd extends Model
         return [
             'slots' => AsEnumCollection::of(AdSlot::class),
             'area_ids' => 'array',
+            'categories' => 'array',
             'starts_on' => 'immutable_date',
             'ends_on' => 'immutable_date',
             'is_active' => 'boolean',

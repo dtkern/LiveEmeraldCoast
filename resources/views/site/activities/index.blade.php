@@ -57,6 +57,12 @@
         </nav>
     @endif
 
+    @if ($sponsor)
+        <div class="mx-auto mt-4 max-w-7xl px-4 md:px-6">
+            @include('site.partials.sponsored-card', ['ad' => $sponsor, 'variant' => 'inline'])
+        </div>
+    @endif
+
     @if ($activities !== null && ($activities->isNotEmpty() || $toursLink !== null))
         <section class="mx-auto mt-10 max-w-7xl px-4 md:px-6" aria-labelledby="tours-heading">
             <h2 id="tours-heading" class="text-2xl font-extrabold text-navy">Tours and activities</h2>

@@ -111,3 +111,37 @@ it('lets the worker finish its longest job before Docker stops it', function ():
     expect($timeout[1] ?? null)->not->toBeNull()->and($grace[1] ?? null)->not->toBeNull()
         ->and((int) ($grace[1] ?? 0))->toBeGreaterThan((int) ($timeout[1] ?? 0));
 });
+
+it('caches the built assets for a year and the media for 30 days', function (): void {
+    $nginx = productionFile('docker/nginx/default.conf');
+
+    expect($nginx)->toMatch('#location \^~ /build/assets/ \{[^}]*add_header Cache-Control "public, max-age=31536000, immutable";#s')
+        ->and($nginx)->toMatch('#location \^~ /storage/ \{[^}]*expires 30d;#s');
+});
+
+it('never caches a missing build file', function (): void {
+    preg_match('#location \^~ /build/assets/ \{[^}]*\}#s', productionFile('docker/nginx/default.conf'), $block);
+
+    expect($block[0] ?? '')->not->toMatch('#Cache-Control[^;]*always;#');
+});
+
+it('compresses text in nginx', function (): void {
+    $nginx = productionFile('docker/nginx/default.conf');
+
+    expect($nginx)->toContain('gzip on;')
+        ->and($nginx)->toMatch('#gzip_types[^;]*text/css#')
+        ->and($nginx)->toMatch('#gzip_types[^;]*application/javascript#');
+});
+
+it('repeats the security headers in every location that adds a header', function (): void {
+    preg_match_all('#location [^{]+\{(?:[^{}]|\{[^{}]*\})*\}#s', productionFile('docker/nginx/default.conf'), $blocks);
+    $adding = array_filter($blocks[0], fn (string $block): bool => str_contains($block, 'add_header'));
+
+    expect($adding)->not->toBeEmpty();
+
+    foreach ($adding as $block) {
+        expect($block)->toContain('X-Content-Type-Options')
+            ->and($block)->toContain('X-Frame-Options')
+            ->and($block)->toContain('Referrer-Policy');
+    }
+});

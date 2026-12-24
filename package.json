@@ -4,18 +4,22 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "lighthouse": "node tests/Lighthouse/run.mjs",
+        "test:lighthouse": "node --test tests/Lighthouse/"
     },
     "devDependencies": {
         "@axe-core/playwright": "4.14.0",
         "@playwright/test": "1.65.1",
         "@tailwindcss/vite": "^4.0.0",
         "laravel-vite-plugin": "^3.1",
+        "lighthouse": "12.8.2",
         "tailwindcss": "^4.0.0",
         "vite": "^8.0.0"
     },
     "dependencies": {
         "alpinejs": "^3.14.0",
-        "leaflet": "^1.9.4"
+        "leaflet": "^1.9.4",
+        "leaflet.markercluster": "1.5.3"
     }
 }

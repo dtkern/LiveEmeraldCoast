@@ -5,7 +5,7 @@
         <h1 class="text-3xl font-extrabold tracking-tight md:text-5xl">Beaches</h1>
         <p class="mt-3 max-w-2xl text-muted-text">Rip current risk, water temperature and every public access, from Panama City to Pensacola.</p>
 
-        <x-site.map class="mt-6" label="Map of Emerald Coast beaches" :lat="30.35" :lng="-86.45" :zoom="9" list="beach-list" />
+        <x-site.map class="mt-6" label="Map of Emerald Coast beaches" :lat="30.35" :lng="-86.45" :zoom="9" list="beach-list" cluster-noun="beaches" />
     </div>
 
     <div id="beach-list">

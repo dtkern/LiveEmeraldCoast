@@ -33,6 +33,14 @@ test('a place page shows its map, the report form and structured data', async ({
     expect(errors).toEqual([]);
 });
 
+test('a single-pin map draws its pin and no cluster', async ({ page }) => {
+    await page.goto('/places/e2e-harbor-grill-destin');
+    const map = page.getByRole('region', { name: 'Map of E2E Harbor Grill' });
+    await expect(map.locator('.lec-marker')).toHaveCount(1);
+    await expect(map.locator('.lec-cluster')).toHaveCount(0);
+    await expect(map.locator('.lec-marker')).toHaveCSS('margin-left', '-12px');
+});
+
 test('a visitor reports wrong hours and is thanked', async ({ page }) => {
     await page.goto('/places/e2e-harbor-grill-destin');
 

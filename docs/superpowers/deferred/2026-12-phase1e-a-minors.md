@@ -48,35 +48,30 @@ Waiting for the owner:
 3. **The preview frame has a fixed height.** The dashboard preview is 680 px tall. A card with a
    short text leaves white space under it; a very long text could still be cut off. Sizing the frame
    to its content would fix both.
-4. **The browser seed reaches past the layers and switches off more than it says.**
-   `SeedBrowserHouseAdsAction` builds its query in the Action (`where('is_active', …)`,
-   `whereNotIn('headline', …)` on the repository's builder) instead of a repository method. It also
-   deactivates every other running ad, whatever its slots, category-sponsor-only ones included, not
-   just the ads in the three slots it fills. It only runs in local and testing, but on a dev database
-   with real ads it switches them off without saying so.
-5. **"Category sponsor" can be picked but shows nowhere.** Nothing renders the CategorySponsor slot
-   in 1E-a. Add helper text on the slot ("shown once category pages exist") or hide it until then.
-
+4. **The browser seed switches off more than it says.** `SeedBrowserHouseAdsAction` deactivates
+   every other running ad, whatever its slots, not just the ads in the slots it fills. It only runs
+   in local and testing, but on a dev database with real ads it switches them off without saying so.
+   (Its queries moved into `HouseAdRepository` in 1E-b.)
 ## Site
 
-6. **Three queries for the footer.** The footer looks up each legal page (privacy, terms, affiliate
+5. **Three queries for the footer.** The footer looks up each legal page (privacy, terms, affiliate
    disclosure) on every request. One query, or a cached list, would do.
-7. **An orphaned docblock.** In `SeoMetaBuilder`, `forNewsletter()` was inserted between
+6. **An orphaned docblock.** In `SeoMetaBuilder`, `forNewsletter()` was inserted between
    `forPost()`'s docblock and `forPost()`, so the post docblock sits above the newsletter method.
 
 ## Tests and tooling
 
-8. **The current town within one test.** `CurrentTown` is resolved once per application. In a Pest
+7. **The current town within one test.** `CurrentTown` is resolved once per application. In a Pest
    test that makes several requests, a town chosen in one request is not re-read in the next.
-9. **Signed links in the Playwright container.** Inside the container the site is `http://webserver`,
+8. **Signed links in the Playwright container.** Inside the container the site is `http://webserver`,
    so a confirmation link written for `localhost:8111` fails its signature there. The manual check
    followed it from the host instead.
-10. **The media picker logs a CORS error** in the browser console in the dev container setup. The
+9. **The media picker logs a CORS error** in the browser console in the dev container setup. The
     picker still works.
-11. **Manual edits break the browser suite.** The legal-page seeder keeps owner edits, as it should.
+10. **Manual edits break the browser suite.** The legal-page seeder keeps owner edits, as it should.
     An edit made during a manual check (for example the privacy title) therefore makes `legal.spec.ts`
     fail until it is undone.
-12. **Pint in a second checkout.** `pint --dirty` does not work in the container of a git worktree
+11. **Pint in a second checkout.** `pint --dirty` does not work in the container of a git worktree
     (git cannot read the worktree's `.git` file there). Run Pint on the changed files by path.
 
 ## Before launch (owner, not code)
