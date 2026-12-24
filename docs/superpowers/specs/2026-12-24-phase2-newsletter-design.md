@@ -188,12 +188,12 @@ Rules:
   - Pause / Resume, Stop sending, Rebuild, and "Send me a test", which sends the previewed version to the owner through SES;
   - after sending: the numbers and the top links.
 - **Subscribers** (exists): gains the Suppressed status and reason.
-- **Settings → Newsletter**: on/off switch, build time, send time, the postal address, each area's outlook beach.
+- **Settings → Newsletter**: on/off switch, build time, send time, the postal address. Each area's outlook beach is set on the area's own form (Areas).
 - **`lec:launch:check`**: ❌ when the newsletter is on and the postal address is empty or the SES mailer is not configured; ⚠️ while the newsletter is off, and when no SNS report has arrived within the 7 days after an issue was sent.
 
 ### 5.11 Commands and schedule
 
-- `lec:newsletter:build {--week=}` and `lec:newsletter:send {--week=}`, both idempotent, scheduled on Wednesday and Thursday at the set times (Central). The scheduler checks the time settings every minute rather than a fixed cron line, so a changed time takes effect without a deploy (my call).
+- `lec:newsletter:build {--week=}` and `lec:newsletter:send {--week=}`, both idempotent, for manual use. `lec:newsletter:run` runs every minute and applies the build, send, catch-up and skip rules from the time settings (Central), so a changed time takes effect without a deploy (my call).
 
 ## 6. Decisions
 
