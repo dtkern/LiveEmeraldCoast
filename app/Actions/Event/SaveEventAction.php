@@ -127,10 +127,10 @@ final readonly class SaveEventAction
             $zone = EventTimes::zone();
             $bounds = EventTimes::allDay($startsAt->setTimezone($zone), $endsAt?->setTimezone($zone));
 
-            return [...$validated, ...$bounds, 'is_all_day' => true, 'end_is_estimated' => false];
+            return [...$validated, ...$bounds, 'is_all_day' => true, 'end_is_estimated' => false, 'time_tba' => false];
         }
 
-        return [...$validated, 'starts_at' => $startsAt, ...EventTimes::endOrEstimate($startsAt, $endsAt), 'is_all_day' => false];
+        return [...$validated, 'starts_at' => $startsAt, ...EventTimes::endOrEstimate($startsAt, $endsAt), 'is_all_day' => false, 'time_tba' => false];
     }
 
     /**

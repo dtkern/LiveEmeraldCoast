@@ -14,7 +14,7 @@
                     <div class="min-w-0">
                         <h3 class="font-bold leading-snug"><a href="{{ route('events.show', $event->slug) }}" class="hover:underline">{{ $event->title }}</a></h3>
                         <p class="mt-1 text-sm text-muted-text">
-                            {{ $start->format('D') }} · {{ $event->is_all_day ? 'All day' : $start->format('g:i A') }} · {{ collect([filled($event->venue_name) ? $event->venue_name : null, $event->town->name])->filter()->implode(' · ') }}
+                            {{ $start->format('D') }} · {{ $event->time_tba ? 'Time TBA' : ($event->is_all_day ? 'All day' : $start->format('g:i A')) }} · {{ collect([filled($event->venue_name) ? $event->venue_name : null, $event->town->name])->filter()->implode(' · ') }}
                         </p>
                     </div>
                 </li>
@@ -22,7 +22,7 @@
         </ul>
     @else
         <p class="mt-4">
-            No upcoming events are listed for this area yet.
+            {{ $empty }}
             <a href="{{ route('filament.account.resources.events.create') }}" class="font-semibold text-deep underline underline-offset-4">Know of an event? Share it</a>
         </p>
     @endif

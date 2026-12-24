@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\MediaSource;
 use App\Models\Media;
 use App\Models\Post;
 use App\Models\PostCategory;
@@ -102,7 +103,7 @@ it('gives each page of the list its own canonical address', function (): void {
 });
 
 it('shows a post cover credit once', function (): void {
-    $cover = Media::factory()->create(['source' => App\Enums\MediaSource::Wikimedia, 'credit' => 'Jane Doe, CC BY 4.0, via Wikimedia Commons', 'license' => 'CC BY 4.0']);
+    $cover = Media::factory()->create(['source' => MediaSource::Wikimedia, 'credit' => 'Jane Doe, CC BY 4.0, via Wikimedia Commons', 'license' => 'CC BY 4.0']);
     $post = Post::factory()->published()->create(['cover_media_id' => $cover->id]);
 
     $html = (string) $this->get('/blog/'.$post->slug)->assertOk()->getContent();

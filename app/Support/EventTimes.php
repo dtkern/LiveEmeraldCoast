@@ -56,7 +56,7 @@ final class EventTimes
         if ($event->is_all_day) {
             $days = $start->isSameDay($end) ? $start->format('D, M j') : $start->format('D, M j').' – '.$end->format('D, M j');
 
-            return "{$days} · All day";
+            return $days.($event->time_tba ? ' · Time TBA' : ' · All day');
         }
 
         $label = $start->format('D, M j').' · '.$start->format('g:i A');

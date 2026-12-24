@@ -74,3 +74,11 @@ it('clamps the limit', function (): void {
     $html = renderLiveSection('events_in_area', 'list', ['limit' => 50], new PageContext(null, Area::where('slug', 'pensacola')->firstOrFail()));
     expect(substr_count($html, 'data-area-event'))->toBe(12);
 });
+
+it('says nothing is listed this weekend when only the weekend is empty', function (): void {
+    $html = renderLiveSection('events_in_area', 'cards', ['window' => 'weekend'], new PageContext(null, Area::where('slug', 'pensacola')->firstOrFail()));
+    $list = renderLiveSection('events_in_area', 'list', ['window' => 'weekend'], new PageContext(null, Area::where('slug', 'pensacola')->firstOrFail()));
+
+    expect($html)->toContain('Nothing is listed for this weekend yet.')->not->toContain('No upcoming events are listed for this area yet.')
+        ->and($list)->toContain('Nothing is listed for this weekend yet.');
+});

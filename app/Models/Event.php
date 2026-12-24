@@ -32,6 +32,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable $ends_at
  * @property bool $end_is_estimated
  * @property bool $is_all_day
+ * @property bool $time_tba
  * @property EventStatus $status
  * @property string|null $venue_name
  * @property string|null $address
@@ -69,7 +70,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[Fillable([
     'slug', 'title', 'description',
-    'starts_at', 'ends_at', 'end_is_estimated', 'is_all_day', 'status',
+    'starts_at', 'ends_at', 'end_is_estimated', 'is_all_day', 'time_tba', 'status',
     'venue_name', 'address', 'town_id', 'latitude', 'longitude',
     'url', 'image_media_id', 'image_url', 'price_text',
     'import_source', 'external_id', 'submitted_by_id',
@@ -96,7 +97,7 @@ final class Event extends Model implements HasSeoFields
      * The fields that make up an event's time: locking one locks them all, so
      * an import never pairs the owner's end with the source's start.
      */
-    public const array TIME_FIELDS = ['starts_at', 'ends_at', 'is_all_day', 'end_is_estimated'];
+    public const array TIME_FIELDS = ['starts_at', 'ends_at', 'is_all_day', 'end_is_estimated', 'time_tba'];
 
     public function seoField(string $name): mixed
     {
@@ -157,6 +158,7 @@ final class Event extends Model implements HasSeoFields
             'ends_at' => 'immutable_datetime',
             'end_is_estimated' => 'boolean',
             'is_all_day' => 'boolean',
+            'time_tba' => 'boolean',
             'status' => EventStatus::class,
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',

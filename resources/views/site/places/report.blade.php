@@ -1,9 +1,10 @@
-{{-- "Report a problem" on a place page (open after a post, with the thanks or the errors), and the business's "Claim this page" link while nobody manages it. --}}
+{{-- "Report a problem" on a place page (open after a report, with the thanks or the errors; other notices, such as the newsletter's, leave it closed), and the business's "Claim this page" link while nobody manages it. --}}
 @php
-    $open = session()->has('status') || $errors->hasAny(['reason', 'note']);
+    $reported = session()->has(\App\Http\Controllers\Site\PlaceReportController::REPORTED);
+    $open = $reported || $errors->hasAny(['reason', 'note']);
 @endphp
 <div id="report" class="scroll-mt-24">
-    @if (session('status'))
+    @if ($reported && session('status'))
         <p class="mb-4 rounded-xl bg-band px-4 py-3 font-semibold text-deeper" role="status">{{ session('status') }}</p>
     @endif
     <details class="rounded-2xl border border-line p-4" @if ($open) open @endif>

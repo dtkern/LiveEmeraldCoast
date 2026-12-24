@@ -39,6 +39,7 @@ final class EventFactory extends Factory
             'ends_at' => $startsAt->addHours(2),
             'end_is_estimated' => false,
             'is_all_day' => false,
+            'time_tba' => false,
             'status' => EventStatus::Scheduled,
             'venue_name' => fake()->company(),
             'town_id' => Town::factory(),

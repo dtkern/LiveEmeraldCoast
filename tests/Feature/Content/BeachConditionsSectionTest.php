@@ -82,3 +82,13 @@ it('puts the beach in the context of its page', function (): void {
         ->and($context->town->id)->toBe($this->beach->town_id)
         ->and($context->sponsoredBy('Acme')->beach->id)->toBe($this->beach->id);
 });
+
+it('leaves out the water quality link when the results address is empty', function (): void {
+    $site = WaterQualitySite::factory()->create(['name' => 'Henderson Park', 'results_url' => '']);
+    $this->beach->update(['water_quality_site_id' => $site->id]);
+
+    $html = renderLiveSection('beach_conditions', 'panel', ['beach_id' => $this->beach->id]);
+
+    expect($html)->toContain('Water quality is sampled at Henderson Park by the Florida Department of Health.')
+        ->not->toContain('see the latest results');
+});

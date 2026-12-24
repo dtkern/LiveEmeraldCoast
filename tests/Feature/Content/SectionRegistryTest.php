@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Data\PageContext;
+use App\Enums\MediaSource;
 use App\Models\HouseAd;
 use App\Models\Media;
 use App\Models\Town;
@@ -68,7 +69,7 @@ it('lists the towns of the context area with their distance', function (): void 
 });
 
 it('puts the full-bleed hero credit in its own corner, not in the headline row', function (): void {
-    $media = Media::factory()->create(['source' => App\Enums\MediaSource::Wikimedia, 'credit' => 'Jane Doe, CC BY 4.0, via Wikimedia Commons', 'license' => 'CC BY 4.0']);
+    $media = Media::factory()->create(['source' => MediaSource::Wikimedia, 'credit' => 'Jane Doe, CC BY 4.0, via Wikimedia Commons', 'license' => 'CC BY 4.0']);
 
     $html = (string) app(SectionRenderer::class)->render([
         ['type' => 'hero', 'variant' => 'full_bleed', 'data' => ['headline' => 'Hi', 'image_media_id' => $media->id]],

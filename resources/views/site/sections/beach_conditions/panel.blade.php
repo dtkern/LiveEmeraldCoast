@@ -96,7 +96,11 @@
             @endif
 
             @if ($site = $conditions->waterQualitySite)
-                <p class="mt-2">Water quality is sampled at {{ $site->name }} by the Florida Department of Health: <a href="{{ $site->results_url }}" class="font-semibold text-deep underline underline-offset-2" target="_blank" rel="noopener">see the latest results</a></p>
+                @if (filled($site->results_url))
+                    <p class="mt-2">Water quality is sampled at {{ $site->name }} by the Florida Department of Health: <a href="{{ $site->results_url }}" class="font-semibold text-deep underline underline-offset-2" target="_blank" rel="noopener">see the latest results</a></p>
+                @else
+                    <p class="mt-2">Water quality is sampled at {{ $site->name }} by the Florida Department of Health.</p>
+                @endif
             @endif
         @endif
 

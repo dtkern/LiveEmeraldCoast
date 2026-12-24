@@ -35,5 +35,6 @@ final readonly class EventData
         public ?string $imageUrl = null,
         public ?string $priceText = null,
         public array $categories = [],
+        public bool $timeTba = false,
     ) {}
 }

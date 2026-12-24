@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use App\Actions\Place\UpdateClaimedPlaceAction;
 use App\Enums\ReviewStatus;
+use App\Filament\Account\Resources\Events\Pages\ListEvents;
 use App\Filament\Account\Resources\MyPlaces\Pages\ListMyPlaces;
+use App\Filament\Account\Resources\Photos\Pages\ListPhotos;
 use App\Models\Place;
 use App\Models\PlaceClaim;
 use App\Models\User;
@@ -41,3 +43,13 @@ it('lists the member\'s claims with their status', function (): void {
         ->assertSee('Declined Cafe')->assertSee('Not approved')->assertSee('No answer at that number.')
         ->assertDontSee('Someone Else Inn');
 });
+
+it('titles the account lists in sentence case', function (string $page, string $title): void {
+    $this->actingAs(User::factory()->create());
+
+    expect(Livewire::test($page)->instance()->getTitle())->toBe($title);
+})->with([
+    [ListMyPlaces::class, 'My places'],
+    [ListEvents::class, 'My events'],
+    [ListPhotos::class, 'My photos'],
+]);
