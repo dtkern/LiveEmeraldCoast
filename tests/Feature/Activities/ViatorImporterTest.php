@@ -13,8 +13,10 @@ use App\Models\Town;
 use App\Repositories\ActivityRepository;
 use App\Services\Sources\SourceHealth;
 use App\Services\Sources\Viator\ViatorImporter;
+use Carbon\CarbonInterval;
 use Database\Seeders\AreaSeeder;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Sleep;
 
 beforeEach(function (): void {
     $this->seed(AreaSeeder::class);
@@ -129,4 +131,18 @@ it('lists activities only while Viator is connected, in visible towns, nearest f
         ->and($repository->findListedBySlug('sunset-dolphin-cruise-in-destin-harbor'))->not->toBeNull();
     config(['lec.sources.viator.enabled' => false]);
     expect($repository->listed()->count())->toBe(0);
+});
+
+it('waits at most a minute for Viator\'s Retry-After', function (): void {
+    Http::fake([
+        'api.viator.com/partner/destinations' => Http::response(fixtureBody('viator/destinations.json')),
+        'api.viator.com/partner/products/search*' => Http::sequence()
+            ->push(['code' => 'TOO_MANY_REQUESTS'], 429, ['Retry-After' => '3600'])
+            ->push(fixtureBody('viator/search-destin.json')),
+    ]);
+
+    app(ViatorImporter::class)->import();
+
+    Sleep::assertSlept(fn (CarbonInterval $duration): bool => $duration->totalSeconds > 3000, 0);
+    Sleep::assertSlept(fn (CarbonInterval $duration): bool => $duration->totalSeconds === 60.0, 1);
 });

@@ -88,6 +88,12 @@ final readonly class OverpassPlacesImporter implements Importer
             throw SourceException::badResponse($source, 'not a valid Overpass answer');
         }
 
+        $remark = $response->json('remark');
+
+        if (is_string($remark) && str_contains(strtolower($remark), 'runtime error')) {
+            throw SourceException::badResponse($source, 'Overpass stopped early: '.trim($remark));
+        }
+
         return array_values($elements);
     }
 

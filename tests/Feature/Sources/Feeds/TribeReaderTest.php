@@ -69,3 +69,26 @@ it('leaves out Seaside\'s uncategorized classes and tennis, and places by venue 
     expect(Event::pluck('title')->all())->toBe(['Lawn Concert'])
         ->and(Event::sole()->town->slug)->toBe('seaside');
 });
+
+it('does not follow a next page on another host', function (): void {
+    $page = json_decode(fixtureBody('feeds/mexico-beach.json'), true);
+    $page['next_rest_url'] = 'https://elsewhere.test/wp-json/tribe/events/v1/events/?page=2';
+    Http::fake(['*' => Http::response($page)]);
+
+    app(RunImportAction::class)->execute(ImportSource::EventsMexicoBeach);
+
+    Http::assertSentCount(1);
+    Http::assertNotSent(fn (Request $r): bool => str_contains($r->url(), 'elsewhere.test'));
+});
+
+it('follows a relative next page on the feed\'s own host', function (): void {
+    $page = json_decode(fixtureBody('feeds/mexico-beach.json'), true);
+    $page['next_rest_url'] = '/wp-json/tribe/events/v1/events/?page=2';
+    Http::fake(fn (Request $request) => str_contains($request->url(), 'page=2')
+        ? Http::response('{"events":[]}')
+        : Http::response($page));
+
+    app(RunImportAction::class)->execute(ImportSource::EventsMexicoBeach);
+
+    Http::assertSent(fn (Request $r): bool => str_starts_with($r->url(), 'https://mexicobeach.com/wp-json/tribe/events/v1/events/?page=2'));
+});

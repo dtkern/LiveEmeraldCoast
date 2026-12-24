@@ -23,6 +23,9 @@ final readonly class ViatorClient
 {
     public const int DEFAULT_RETRY_AFTER_SECONDS = 10;
 
+    /** A longer Retry-After would hold the queue worker; the run fails instead. */
+    public const int MAX_RETRY_AFTER_SECONDS = 60;
+
     public function __construct(private SourceHttp $http) {}
 
     /**
@@ -108,7 +111,7 @@ final readonly class ViatorClient
     {
         $header = $exception instanceof RequestException ? $exception->response->header('Retry-After') : '';
 
-        return (is_numeric($header) ? max(1, (int) $header) : self::DEFAULT_RETRY_AFTER_SECONDS) * 1000;
+        return min(self::MAX_RETRY_AFTER_SECONDS, is_numeric($header) ? max(1, (int) $header) : self::DEFAULT_RETRY_AFTER_SECONDS) * 1000;
     }
 
     /**
