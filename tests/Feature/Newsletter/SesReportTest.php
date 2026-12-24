@@ -196,3 +196,13 @@ it('shows the suppression reason in the subscribers list', function (): void {
         ->filterTable('status', 'suppressed')
         ->assertCanSeeTableRecords([$this->subscriber]);
 });
+
+it('keeps up with the reports of a send at the SES rate limit from one address', function (): void {
+    $statuses = [];
+
+    foreach (range(1, 900) as $ignored) {
+        $statuses[] = test()->call('POST', '/newsletter/ses', [], [], [], ['CONTENT_TYPE' => 'text/plain'], 'not json')->status();
+    }
+
+    expect(array_unique($statuses))->toBe([403]);
+});

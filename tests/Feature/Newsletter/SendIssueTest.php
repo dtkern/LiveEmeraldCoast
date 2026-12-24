@@ -14,17 +14,22 @@ use App\Mail\NewsletterIssueMail;
 use App\Models\NewsletterDelivery;
 use App\Models\NewsletterIssue;
 use App\Models\Subscriber;
+use App\Models\User;
+use App\Notifications\NewsletterSendFailed;
 use App\Orchestrators\SendIssueOrchestrator;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Sleep;
 use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\Exception\UnexpectedResponseException;
 use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Symfony\Component\Mime\Email;
 
 /**
- * A transport that refuses some addresses, as SES does for a malformed one.
+ * A transport that refuses some addresses, as an SMTP server does for a
+ * malformed one: a permanent (5xx) answer to that recipient.
  */
 final class RefusingTransport extends AbstractTransport
 {
@@ -47,13 +52,48 @@ final class RefusingTransport extends AbstractTransport
 
         foreach ($original instanceof Email ? $original->getTo() : [] as $address) {
             if (in_array($address->getAddress(), $this->refused, true)) {
-                throw new TransportException('Refused '.$address->getAddress());
+                throw new UnexpectedResponseException('Expected response code "250/251/252" but got code "553", with message "553 Refused '.$address->getAddress().'".', 553);
             }
         }
     }
 }
 
+/**
+ * A mail server that is down for everyone (or only once it reaches one
+ * address): no connection, refused credentials or the SES sending quota.
+ */
+final class DownTransport extends AbstractTransport
+{
+    public function __construct(private readonly int $code, private readonly ?string $from = null)
+    {
+        parent::__construct();
+    }
+
+    public function __toString(): string
+    {
+        return 'down';
+    }
+
+    protected function doSend(SentMessage $message): void
+    {
+        $original = $message->getOriginalMessage();
+        $to = $original instanceof Email ? ($original->getTo()[0] ?? null)?->getAddress() : null;
+
+        if ($this->from === null || $to === $this->from || DownTransport::$down) {
+            DownTransport::$down = true;
+
+            throw $this->code === 0
+                ? new TransportException('Connection could not be established with host "email-smtp.us-east-1.amazonaws.com:587"')
+                : new UnexpectedResponseException("Expected response code \"250\" but got code \"{$this->code}\".", $this->code);
+        }
+    }
+
+    /** Once down, it stays down for the rest of the run. */
+    public static bool $down = false;
+}
+
 beforeEach(function (): void {
+    DownTransport::$down = false;
     Sleep::fake();
     $this->scene = newsletterScene();
     $this->issue = NewsletterIssue::factory()->built()->create(['sends_on' => '2027-01-07']);
@@ -202,6 +242,49 @@ it('carries the unsubscribe and SES headers', function (): void {
     app()->call([new SendNewsletterBatchJob($this->issue->id, afterSubscriberId: $delivery->subscriber_id), 'handle']);
 
     Mail::assertSent(NewsletterIssueMail::class, fn (NewsletterIssueMail $mail): bool => ! array_key_exists('X-SES-CONFIGURATION-SET', $mail->headers()->text));
+});
+
+it('pauses the issue and tells the owner when the mail server is down, and marks no one failed', function (int $code): void {
+    Notification::fake();
+    $owner = User::factory()->owner()->create();
+    Mail::extend('down', fn (): DownTransport => new DownTransport($code));
+    config(['mail.mailers.down' => ['transport' => 'down'], 'lec.newsletter.mailer' => 'down']);
+    readers(2);
+
+    expect(fn () => app(SendIssueOrchestrator::class)->start($this->issue))->toThrow(TransportException::class);
+
+    expect($this->issue->fresh()->status)->toBe(IssueStatus::Paused)
+        ->and(NewsletterDelivery::query()->count())->toBe(0);
+    Notification::assertSentTo($owner, NewsletterSendFailed::class, function (NewsletterSendFailed $notification) use ($owner): bool {
+        $mail = $notification->toMail($owner);
+
+        return $mail->subject === "Thursday's newsletter stopped sending"
+            && str_contains(implode("\n", $mail->introLines), '0 readers got it')
+            && str_ends_with((string) $mail->actionUrl, '/admin/newsletter-issues/'.$this->issue->id.'/edit');
+    });
+})->with([
+    'no connection' => [0],
+    'refused credentials' => [535],
+    'SES sending quota' => [454],
+]);
+
+it('goes on with the readers who did not get it once the mail server is back', function (): void {
+    Mail::extend('down', fn (): DownTransport => new DownTransport(0, 'second@example.com'));
+    config(['mail.mailers.down' => ['transport' => 'down'], 'lec.newsletter.mailer' => 'down']);
+    [$first, $second, $third] = readers(3);
+    $second->update(['email' => 'second@example.com']);
+    $this->issue->refresh()->update(['status' => IssueStatus::Sending]);
+    $job = new SendNewsletterBatchJob($this->issue->id, 0);
+
+    expect(fn () => app()->call([$job, 'handle']))->toThrow(TransportException::class);
+    expect(NewsletterDelivery::query()->pluck('subscriber_id')->all())->toBe([$first->id]);
+
+    Mail::fake();
+    app()->call([$job, 'handle']);
+
+    Mail::assertSent(NewsletterIssueMail::class, 2);
+    Mail::assertSent(NewsletterIssueMail::class, fn (NewsletterIssueMail $mail): bool => $mail->hasTo('second@example.com'));
+    expect(NewsletterDelivery::query()->where('status', DeliveryStatus::Sent)->whereNotNull('sent_at')->count())->toBe(3);
 });
 
 it('marks a failed send and goes on', function (): void {

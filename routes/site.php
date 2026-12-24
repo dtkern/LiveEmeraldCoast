@@ -75,7 +75,9 @@ Route::post('/newsletter/areas/{subscriber}', [NewsletterController::class, 'are
 Route::withoutMiddleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class, ShareErrorsFromSession::class, PreventRequestForgery::class])->group(function (): void {
     Route::get('/newsletter/o/{token}.gif', [NewsletterTrackingController::class, 'open'])->where('token', '[A-Za-z0-9]{1,64}')->name('newsletter.open');
     Route::get('/newsletter/c/{token}', [NewsletterTrackingController::class, 'click'])->where('token', '[A-Za-z0-9]{1,64}')->middleware('signed:relative')->name('newsletter.click');
-    Route::post('/newsletter/ses', SesReportController::class)->middleware('throttle:600,1')->name('newsletter.ses');
+    // SNS posts one report per mail from a few addresses: at SES's 14 a second
+    // that's over 840 a minute, and a report lost to a 429 may be a complaint.
+    Route::post('/newsletter/ses', SesReportController::class)->middleware('throttle:6000,1')->name('newsletter.ses');
 });
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');

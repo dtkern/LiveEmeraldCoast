@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Actions\NewsletterIssue\BuildIssueAction;
 use App\Actions\NewsletterIssue\PauseIssueAction;
 use App\Actions\Setting\SaveSettingsAction;
 use App\Enums\IssueStatus;
@@ -12,6 +13,7 @@ use App\Models\User;
 use App\Notifications\NewsletterPreviewReady;
 use App\Notifications\NewsletterSkipped;
 use App\Orchestrators\NewsletterTick;
+use App\Services\Newsletter\NewsletterWeek;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Mail;
@@ -62,6 +64,48 @@ it('builds on Wednesday at noon and mails the owner a preview', function (): voi
             && str_ends_with((string) $mail->actionUrl, '/admin/newsletter-issues/'.weeksIssue()->id.'/edit');
     });
     Mail::assertNothingSent();
+});
+
+it('rebuilds an issue built early on Wednesday and mails the owner its preview', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-12-28 10:00', 'America/Chicago'));
+    app(BuildIssueAction::class)->execute(NewsletterWeek::forDate(CarbonImmutable::parse('2027-01-07')));
+    $earlyBuild = weeksIssue()->built_at;
+    issueEvent($this->scene['destinTown'], '2027-01-09 10:00', '2027-01-09 12:00', ['title' => 'Approved after the early build']);
+
+    tickAt('2027-01-06 11:59');
+    Notification::assertNothingSent();
+
+    tickAt('2027-01-06 12:00');
+
+    expect(weeksIssue())->status->toBe(IssueStatus::Built)
+        ->built_at->greaterThan($earlyBuild)->toBeTrue()
+        ->and(weeksIssue()->areas()->where('area_id', $this->scene['destin']->id)->sole()->event_ids)->not->toBeEmpty();
+    Notification::assertSentToTimes($this->owner, NewsletterPreviewReady::class, 1);
+
+    tickAt('2027-01-06 12:01');
+    Notification::assertSentToTimes($this->owner, NewsletterPreviewReady::class, 1);
+});
+
+it('keeps a Wednesday rebuild by the owner and sends no second preview', function (): void {
+    tickAt('2027-01-06 12:00');
+    $this->travelTo(CarbonImmutable::parse('2027-01-06 14:00', 'America/Chicago'));
+    app(BuildIssueAction::class)->execute(NewsletterWeek::forDate(CarbonImmutable::parse('2027-01-07')));
+
+    tickAt('2027-01-06 14:01');
+
+    Notification::assertSentToTimes($this->owner, NewsletterPreviewReady::class, 1);
+});
+
+it('rebuilds an issue built early when the Wednesday build was missed, and says it went without a preview', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-12-28 10:00', 'America/Chicago'));
+    app(BuildIssueAction::class)->execute(NewsletterWeek::forDate(CarbonImmutable::parse('2027-01-07')));
+    $earlyBuild = weeksIssue()->built_at;
+
+    tickAt('2027-01-07 06:00');
+
+    expect(weeksIssue())->status->toBe(IssueStatus::Sent)->sent_without_preview->toBeTrue()
+        ->and(weeksIssue()->built_at->greaterThan($earlyBuild))->toBeTrue();
+    Notification::assertSentTo($this->owner, NewsletterPreviewReady::class, fn (NewsletterPreviewReady $notification): bool => $notification->toMail($this->owner)->subject === "Thursday's newsletter went out without a preview");
 });
 
 it('starts sending a ready issue on Thursday at the send time', function (): void {

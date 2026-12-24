@@ -48,6 +48,11 @@ final class NewsletterDeliveryRepository
     /**
      * Sets the first open; a later open changes nothing.
      */
+    public function delete(NewsletterDelivery $delivery): void
+    {
+        $delivery->delete();
+    }
+
     public function markOpened(NewsletterDelivery $delivery): void
     {
         NewsletterDelivery::query()

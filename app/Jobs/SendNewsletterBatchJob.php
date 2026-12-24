@@ -6,19 +6,22 @@ namespace App\Jobs;
 
 use App\Actions\NewsletterDelivery\SendToSubscriberAction;
 use App\Actions\NewsletterIssue\FinishIssueAction;
+use App\Actions\NewsletterIssue\HaltSendingAction;
 use App\Enums\IssueStatus;
 use App\Repositories\NewsletterIssueRepository;
 use App\Repositories\SubscriberRepository;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Sleep;
+use Throwable;
 
 /**
  * Sends one batch of an issue (the next `batch_size` subscribers after the
  * last one sent), at `rate_per_second`, then queues the next batch or marks
  * the issue sent. An issue that is no longer sending (stopped) ends the
  * chain. Running a batch again sends nothing twice: each copy has its
- * delivery row.
+ * delivery row. A mail server that stays down through every try pauses the
+ * issue and tells the owner (HaltSendingAction).
  */
 final class SendNewsletterBatchJob implements ShouldQueue
 {
@@ -68,5 +71,14 @@ final class SendNewsletterBatchJob implements ShouldQueue
         }
 
         self::dispatch($this->issueId, $ids[array_key_last($ids)]);
+    }
+
+    /**
+     * The last try failed: pause the issue so the owner can resume it once
+     * the mail server is back.
+     */
+    public function failed(?Throwable $exception): void
+    {
+        app(HaltSendingAction::class)->execute($this->issueId, $exception?->getMessage() ?? 'unknown error');
     }
 }

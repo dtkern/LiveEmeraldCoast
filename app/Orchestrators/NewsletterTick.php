@@ -30,6 +30,10 @@ use Illuminate\Support\Facades\Log;
  * 4. past the build time (Wednesday) with no build: build and mail the
  *    owner the preview.
  *
+ * An issue the owner built before the week's build time (a week planned
+ * ahead) counts as not built: it is built again then, so new events are in
+ * it and the owner gets the preview.
+ *
  * Each step moves the issue to a state the step no longer matches, so a
  * second tick (or a scheduler that was down and catches up) does each once.
  */
@@ -58,7 +62,9 @@ final readonly class NewsletterTick
         $week = NewsletterWeek::upcoming($now);
         $issue = $this->issues->findBySendsOn($week->sendsOn());
         $status = $issue?->status;
-        $unbuilt = $issue === null || $status === IssueStatus::Draft;
+        $buildAt = $week->buildAt((string) $this->settings->get('newsletter.build_time'));
+        $unbuilt = $issue === null || $status === IssueStatus::Draft
+            || ($status === IssueStatus::Built && $issue->built_at !== null && $issue->built_at->lessThan($buildAt));
 
         if ($now->greaterThanOrEqualTo($week->catchUpUntil())) {
             if ($issue === null || ! $status->isClosed()) {
@@ -82,7 +88,7 @@ final readonly class NewsletterTick
             return;
         }
 
-        if ($unbuilt && $now->greaterThanOrEqualTo($week->buildAt((string) $this->settings->get('newsletter.build_time')))) {
+        if ($unbuilt && $now->greaterThanOrEqualTo($buildAt)) {
             $issue = $this->build->execute($week);
             $this->notifyOwner(new NewsletterPreviewReady($issue->id));
         }
