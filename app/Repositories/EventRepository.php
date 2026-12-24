@@ -120,6 +120,26 @@ final class EventRepository
     }
 
     /**
+     * The ids of the towns' listed events that overlap [from, to), by start:
+     * an event running into or across the window counts.
+     *
+     * @param  list<int>  $townIds
+     * @return list<int>
+     */
+    public function listedIdsOverlapping(array $townIds, CarbonImmutable $from, CarbonImmutable $to, int $limit = 200): array
+    {
+        return array_values(array_map(intval(...), $this->listed()
+            ->whereIn('town_id', $townIds)
+            ->where('ends_at', '>', $from)
+            ->where('starts_at', '<', $to)
+            ->orderBy('starts_at')
+            ->orderBy('id')
+            ->limit($limit)
+            ->pluck('id')
+            ->all()));
+    }
+
+    /**
      * How many listed events of the towns start before the given moment
      * (and have not ended).
      *

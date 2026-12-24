@@ -148,6 +148,36 @@ final class PlaceRepository
     }
 
     /**
+     * Listed places of a category in the towns for the newsletter's "Places
+     * to try": those with their own main photo first, then the others,
+     * each by id, leaving out some ids.
+     *
+     * @param  list<int>  $townIds
+     * @param  list<int>  $exceptIds
+     * @return list<int>
+     */
+    public function listedForNewsletter(PlaceCategory $category, array $townIds, array $exceptIds, int $limit): array
+    {
+        return array_values(array_map(intval(...), $this->listed()
+            ->where('category', $category)
+            ->whereIn('town_id', $townIds)
+            ->when($exceptIds !== [], fn (Builder $query) => $query->whereNotIn('id', $exceptIds))
+            ->orderByRaw('main_media_id IS NULL')
+            ->orderBy('id')
+            ->limit($limit)
+            ->pluck('id')
+            ->all()));
+    }
+
+    /**
+     * The listed place with this id, or null.
+     */
+    public function findListed(int $id): ?Place
+    {
+        return $this->listed()->whereKey($id)->first();
+    }
+
+    /**
      * Every listed place with what the sitemap needs, by id.
      *
      * @return Collection<int, Place>

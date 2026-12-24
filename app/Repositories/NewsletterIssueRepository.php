@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Repositories;
+
+use App\Enums\IssueStatus;
+use App\Models\NewsletterIssue;
+use App\Models\NewsletterIssueArea;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+
+final class NewsletterIssueRepository
+{
+    public function findBySendsOn(CarbonImmutable $sendsOn): ?NewsletterIssue
+    {
+        return NewsletterIssue::query()->whereDate('sends_on', $sendsOn->toDateString())->first();
+    }
+
+    /**
+     * The week's issue, created as a draft when there is none (two callers
+     * racing end on the same row).
+     */
+    public function firstOrCreate(CarbonImmutable $sendsOn): NewsletterIssue
+    {
+        return $this->findBySendsOn($sendsOn) ?? NewsletterIssue::query()->createOrFirst(
+            ['sends_on' => $sendsOn->toDateString()],
+            ['status' => IssueStatus::Draft],
+        );
+    }
+
+    /**
+     * Makes sure the issue has one row per area, keeping the rows it has.
+     *
+     * @param  list<int>  $areaIds
+     */
+    public function ensureAreaRows(NewsletterIssue $issue, array $areaIds): void
+    {
+        foreach ($areaIds as $areaId) {
+            NewsletterIssueArea::query()->firstOrCreate(
+                ['newsletter_issue_id' => $issue->id, 'area_id' => $areaId],
+                ['event_ids' => [], 'place_ids' => []],
+            );
+        }
+    }
+
+    /**
+     * The issue's area rows, with their area, in the areas' order.
+     *
+     * @return Collection<int, NewsletterIssueArea>
+     */
+    public function areaRows(NewsletterIssue $issue): Collection
+    {
+        return NewsletterIssueArea::query()
+            ->where('newsletter_issue_id', $issue->id)
+            ->join('areas', 'areas.id', '=', 'newsletter_issue_areas.area_id')
+            ->orderBy('areas.position')
+            ->orderBy('areas.id')
+            ->select('newsletter_issue_areas.*')
+            ->with('area')
+            ->get();
+    }
+
+    public function areaRow(NewsletterIssue $issue, int $areaId): ?NewsletterIssueArea
+    {
+        return NewsletterIssueArea::query()->where('newsletter_issue_id', $issue->id)->where('area_id', $areaId)->first();
+    }
+
+    /**
+     * An area's rows in the last sent issues before this week, newest first,
+     * leaving out one issue.
+     *
+     * @return Collection<int, NewsletterIssueArea>
+     */
+    public function recentSentRows(int $areaId, CarbonImmutable $before, ?int $exceptIssueId, int $issues): Collection
+    {
+        return NewsletterIssueArea::query()
+            ->where('area_id', $areaId)
+            ->whereHas('issue', fn (Builder $issue): Builder => $issue
+                ->where('status', IssueStatus::Sent)
+                ->whereDate('sends_on', '<', $before->toDateString())
+                ->when($exceptIssueId !== null, fn (Builder $query): Builder => $query->whereKeyNot($exceptIssueId)))
+            ->join('newsletter_issues', 'newsletter_issues.id', '=', 'newsletter_issue_areas.newsletter_issue_id')
+            ->orderByDesc('newsletter_issues.sends_on')
+            ->select('newsletter_issue_areas.*')
+            ->limit($issues)
+            ->get();
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function update(NewsletterIssue $issue, array $attributes): NewsletterIssue
+    {
+        $issue->update($attributes);
+
+        return $issue;
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function updateArea(NewsletterIssueArea $row, array $attributes): NewsletterIssueArea
+    {
+        $row->update($attributes);
+
+        return $row;
+    }
+}
