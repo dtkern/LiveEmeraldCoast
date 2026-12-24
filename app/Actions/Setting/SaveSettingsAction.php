@@ -48,6 +48,10 @@ final class SaveSettingsAction
         'affiliates.getyourguide.on' => ['boolean'],
         'google_places.on' => ['boolean'],
         'google_places.monthly_cap' => ['integer', 'min:0', 'max:1000000'],
+        'newsletter.on' => ['boolean'],
+        'newsletter.build_time' => ['required', 'string', 'regex:/^([01]\\d|2[0-3]):[0-5]\\d$/'],
+        'newsletter.send_time' => ['required', 'string', 'regex:/^([01]\\d|2[0-3]):[0-5]\\d$/'],
+        'newsletter.postal_address' => ['nullable', 'string', 'max:200'],
     ];
 
     public function __construct(

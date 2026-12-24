@@ -36,6 +36,16 @@ final class AreaRepository
     }
 
     /**
+     * The ids of the area's towns.
+     *
+     * @return list<int>
+     */
+    public function townIdsOf(Area $area): array
+    {
+        return array_values(array_map(intval(...), $area->towns()->pluck('towns.id')->all()));
+    }
+
+    /**
      * The ids among the given ones that belong to an area.
      *
      * @param  list<int>  $ids

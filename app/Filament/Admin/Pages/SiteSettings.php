@@ -13,6 +13,7 @@ use App\Services\Settings\Settings;
 use App\Support\ValidationErrors;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -103,6 +104,18 @@ final class SiteSettings extends Page
                         ->helperText('Needs LEC_GOOGLE_PLACES_KEY on the server.'),
                     TextInput::make('google_places.monthly_cap')->label('Calls a month')->integer()->minValue(0)->maxValue(1000000)
                         ->helperText('0 shows nothing.'),
+                ]),
+            Section::make('Newsletter')->columns(2)
+                ->description('The weekly issue builds itself on Wednesday, mails you a preview, and goes out on Thursday unless you pause it (Central time).')
+                ->schema([
+                    Toggle::make('newsletter.on')->label('Send the weekly newsletter')->columnSpanFull()
+                        ->helperText('Leave it off until Amazon SES is set up (runbook: "Newsletter through Amazon SES").'),
+                    TextInput::make('newsletter.build_time')->label('Build on Wednesday at')->required()->placeholder('12:00')
+                        ->regex('/^([01]\d|2[0-3]):[0-5]\d$/')->validationMessages(['regex' => 'Use 24-hour time, for example 12:00.']),
+                    TextInput::make('newsletter.send_time')->label('Send on Thursday at')->required()->placeholder('06:00')
+                        ->regex('/^([01]\d|2[0-3]):[0-5]\d$/')->validationMessages(['regex' => 'Use 24-hour time, for example 06:00.']),
+                    Textarea::make('newsletter.postal_address')->label('Postal address (shown in every issue)')->maxLength(200)->rows(2)->columnSpanFull()
+                        ->helperText('US law (CAN-SPAM) requires a postal address in every issue. A PO box is fine.'),
                 ]),
             Section::make('Category pictures')->columns(3)
                 ->description('Shown on a place or activity with no picture of its own: one for each kind of place and each kind of activity.')

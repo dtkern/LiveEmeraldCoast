@@ -23,8 +23,8 @@ final class HouseAdFactory extends Factory
     {
         return [
             'name' => fake()->words(2, true),
-            'headline' => fake()->sentence(4),
-            'body' => fake()->sentence(10),
+            'headline' => mb_substr(fake()->sentence(4), 0, 60),
+            'body' => mb_substr(fake()->sentence(10), 0, 140),
             'button_label' => 'Learn more',
             'url' => 'https://example.test/'.fake()->slug(2),
             'media_id' => Media::factory(),

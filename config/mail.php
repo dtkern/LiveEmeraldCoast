@@ -53,6 +53,18 @@ return [
             'transport' => 'ses',
         ],
 
+        /* Amazon SES over SMTP, for the newsletter (config/lec/newsletter.php). */
+        'ses_smtp' => [
+            'transport' => 'smtp',
+            'scheme' => env('LEC_NEWSLETTER_SMTP_SCHEME'),
+            'host' => env('LEC_NEWSLETTER_SMTP_HOST', 'email-smtp.us-east-1.amazonaws.com'),
+            'port' => env('LEC_NEWSLETTER_SMTP_PORT', 587),
+            'username' => env('LEC_NEWSLETTER_SMTP_USERNAME'),
+            'password' => env('LEC_NEWSLETTER_SMTP_PASSWORD'),
+            'timeout' => null,
+            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        ],
+
         'postmark' => [
             'transport' => 'postmark',
             // 'message_stream_id' => env('POSTMARK_MESSAGE_STREAM_ID'),

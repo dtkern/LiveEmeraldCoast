@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
@@ -20,9 +21,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property string $name
  * @property string|null $description
  * @property int $position
+ * @property int|null $newsletter_beach_id the beach of the newsletter's weekend outlook (null: the first with weather data)
  * @property-read Collection<int, Town> $towns
+ * @property-read Beach|null $newsletterBeach
  */
-#[Fillable(['slug', 'name', 'description', 'position'])]
+#[Fillable(['slug', 'name', 'description', 'position', 'newsletter_beach_id'])]
 final class Area extends Model
 {
     /** @use HasFactory<AreaFactory> */
@@ -37,12 +40,21 @@ final class Area extends Model
     }
 
     /**
+     * @return BelongsTo<Beach, $this>
+     */
+    public function newsletterBeach(): BelongsTo
+    {
+        return $this->belongsTo(Beach::class, 'newsletter_beach_id');
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
             'position' => 'integer',
+            'newsletter_beach_id' => 'integer',
         ];
     }
 }

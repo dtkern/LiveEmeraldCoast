@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * A place on the site where a sponsored card shows. Unsold slots rotate the
+ * A place on the site or in the newsletter where a sponsored card shows. Unsold slots rotate the
  * owner's own ads (HouseAd).
  */
 enum AdSlot: string
@@ -14,6 +14,8 @@ enum AdSlot: string
     case AreaSponsor = 'area_sponsor';
     case CategorySponsor = 'category_sponsor';
     case ConditionsSponsor = 'conditions_sponsor';
+    case NewsletterHome = 'newsletter_home';
+    case NewsletterExtra = 'newsletter_extra';
 
     public function label(): string
     {
@@ -22,6 +24,8 @@ enum AdSlot: string
             self::AreaSponsor => 'Area page sponsor',
             self::CategorySponsor => 'Category sponsor',
             self::ConditionsSponsor => 'Beach conditions sponsor',
+            self::NewsletterHome => 'Newsletter home-area sponsor',
+            self::NewsletterExtra => 'Newsletter extra-area sponsor',
         };
     }
 
