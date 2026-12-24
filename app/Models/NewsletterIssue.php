@@ -34,6 +34,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $updated_at
  * @property-read Collection<int, NewsletterIssueArea> $areas
  * @property-read Media|null $noteMedia
+ * @property-read Collection<int, NewsletterDelivery> $deliveries
+ * @property-read int|null $sent_count from NewsletterIssueRepository::listQuery()
+ * @property-read int|null $opened_count
+ * @property-read int|null $clicked_count
+ * @property-read int|null $unsubscribed_count
+ * @property-read int|null $bounced_count
  */
 #[Fillable(['sends_on', 'status', 'subject_override', 'note_html', 'note_media_id', 'built_at', 'send_started_at', 'sent_at', 'sent_without_preview', 'skip_reason'])]
 final class NewsletterIssue extends Model
@@ -47,6 +53,14 @@ final class NewsletterIssue extends Model
     public function areas(): HasMany
     {
         return $this->hasMany(NewsletterIssueArea::class);
+    }
+
+    /**
+     * @return HasMany<NewsletterDelivery, $this>
+     */
+    public function deliveries(): HasMany
+    {
+        return $this->hasMany(NewsletterDelivery::class);
     }
 
     /**

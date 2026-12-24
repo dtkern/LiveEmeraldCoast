@@ -172,6 +172,36 @@ final class PlaceRepository
     /**
      * The listed place with this id, or null.
      */
+    /**
+     * Listed places in the towns whose name contains the text, by name, as
+     * id => "Name (Town)": the dashboard's place search.
+     *
+     * @param  list<int>  $townIds
+     * @return array<int, string>
+     */
+    public function searchListedInTowns(array $townIds, string $search, int $limit): array
+    {
+        return $this->listed()
+            ->with('town')
+            ->whereIn('town_id', $townIds)
+            ->where('name', 'like', '%'.addcslashes($search, '%_\\').'%')
+            ->orderBy('name')
+            ->limit($limit)
+            ->get()
+            ->mapWithKeys(fn (Place $place): array => [$place->id => "{$place->name} ({$place->town->name})"])
+            ->all();
+    }
+
+    /**
+     * Whether the place is listed and in one of the towns.
+     *
+     * @param  list<int>  $townIds
+     */
+    public function isListedInTowns(int $id, array $townIds): bool
+    {
+        return $this->listed()->whereKey($id)->whereIn('town_id', $townIds)->exists();
+    }
+
     public function findListed(int $id): ?Place
     {
         return $this->listed()->whereKey($id)->first();

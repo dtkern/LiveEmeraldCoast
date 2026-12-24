@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Enums\DeliveryStatus;
 use App\Enums\IssueStatus;
 use App\Models\NewsletterIssue;
 use App\Models\NewsletterIssueArea;
@@ -13,6 +14,28 @@ use Illuminate\Database\Eloquent\Collection;
 
 final class NewsletterIssueRepository
 {
+    /**
+     * The dashboard's list: coming weeks first (soonest first), then past
+     * ones (newest first), each with its delivery counts.
+     *
+     * @return Builder<NewsletterIssue>
+     */
+    public function listQuery(): Builder
+    {
+        $today = CarbonImmutable::now((string) config('lec.display_timezone'))->toDateString();
+
+        return NewsletterIssue::query()
+            ->withCount([
+                'deliveries as sent_count' => fn (Builder $query) => $query->whereNotNull('sent_at'),
+                'deliveries as opened_count' => fn (Builder $query) => $query->whereNotNull('opened_at'),
+                'deliveries as clicked_count' => fn (Builder $query) => $query->whereHas('clicks'),
+                'deliveries as unsubscribed_count' => fn (Builder $query) => $query->whereNotNull('unsubscribed_at'),
+                'deliveries as bounced_count' => fn (Builder $query) => $query->where('status', DeliveryStatus::Bounced),
+            ])
+            ->orderByRaw('CASE WHEN sends_on >= ? THEN 0 ELSE 1 END', [$today])
+            ->orderByRaw('CASE WHEN sends_on >= ? THEN DATEDIFF(sends_on, ?) ELSE DATEDIFF(?, sends_on) END', [$today, $today, $today]);
+    }
+
     public function find(int $id): ?NewsletterIssue
     {
         return NewsletterIssue::query()->find($id);
