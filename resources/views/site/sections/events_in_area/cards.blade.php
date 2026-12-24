@@ -9,7 +9,7 @@
         </ul>
     @else
         <p class="mt-4">
-            No upcoming events are listed for this area yet.
+            {{ $empty }}
             <a href="{{ route('filament.account.resources.events.create') }}" class="font-semibold text-deep underline underline-offset-4">Know of an event? Share it</a>
         </p>
     @endif

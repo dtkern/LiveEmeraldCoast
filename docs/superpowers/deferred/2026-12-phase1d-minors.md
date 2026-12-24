@@ -16,17 +16,17 @@ The review's four Important findings were fixed before merge:
 
 ## Imports and data
 
-1. **A partial Overpass answer.** Overpass can answer 200 with a `remark` ("runtime error: Query timed out / out of memory") and only part of the elements. When that part is above the 50 % guard, the missing places are hidden until the next good run. Fail the run when the remark holds "runtime error".
-2. **Wikimedia credits without an author.** When `Artist` is empty, a CC BY or BY-SA picture is credited only with its license, which falls short of the license's attribution. The importer asks for `Attribution` and `Credit` but never reads them. Use them as a fallback, or skip BY files without an author.
-3. **Viator's Retry-After.** `ViatorClient` sleeps as long as Viator's Retry-After says. Cap it at about 60 s.
-4. **Unlock gives back the business's fields too.** "Let OpenStreetMap update this again" also clears the locks on the fields the managing business changed, so the next import overwrites their hours and phone. The confirmation only says "your changes". Reword it, or unlock only the owner's fields.
+1. ✅ **Done in the pre-launch polish.** **A partial Overpass answer.** Overpass can answer 200 with a `remark` ("runtime error: Query timed out / out of memory") and only part of the elements. When that part is above the 50 % guard, the missing places are hidden until the next good run. Fail the run when the remark holds "runtime error".
+2. ✅ **Done in the pre-launch polish (Attribution is the fallback; a CC BY file with no author is skipped).** **Wikimedia credits without an author.** When `Artist` is empty, a CC BY or BY-SA picture is credited only with its license, which falls short of the license's attribution. The importer asks for `Attribution` and `Credit` but never reads them. Use them as a fallback, or skip BY files without an author.
+3. ✅ **Done in the pre-launch polish.** **Viator's Retry-After.** `ViatorClient` sleeps as long as Viator's Retry-After says. Cap it at about 60 s.
+4. ✅ **Done in the pre-launch polish (the confirmation names the business).** **Unlock gives back the business's fields too.** "Let OpenStreetMap update this again" also clears the locks on the fields the managing business changed, so the next import overwrites their hours and phone. The confirmation only says "your changes". Reword it, or unlock only the owner's fields.
 
 ## Pages and SEO
 
-5. **The report box opens on any notice.** Any session `status` flash opens "Report a problem" and shows the notice inside it.
+5. ✅ **Done in the pre-launch polish.** **The report box opens on any notice.** Any session `status` flash opens "Report a problem" and shows the notice inside it.
 6. **Viator's rating in structured data.** An activity's JSON-LD repeats Viator's rating as `aggregateRating`, which Google's review-snippet rules discourage for third-party reviews. The risk is low: TouristTrip isn't eligible for review snippets.
 7. **A wasted sitemap query.** `ActivitySitemapSource` loads every listed place only to read the latest `updated_at`.
-8. **"My Places".** The account page heading title-cases the plural label. The menu says "My places".
+8. ✅ **Done in the pre-launch polish.** **"My Places".** The account page heading title-cases the plural label. The menu says "My places".
 9. **A town under two areas (from 1A).** Inlet Beach and Rosemary Beach are listed under both Panama City and Santa Rosa Beach in the town picker. A visitor in Rosemary Beach gets "Places to eat in Panama City".
 
 ## Google Places (switched off)

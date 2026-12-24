@@ -28,6 +28,8 @@ final readonly class SeedBrowserPlacesAction
         ['e2e-harbor-grill-destin', 'E2E Harbor Grill', PlaceKind::Restaurant, ['address' => '1 Harbor Blvd', 'opening_hours' => 'Mo-Su 11:00-21:00', 'phone' => '(850) 555-0101']],
         ['e2e-gulf-hotel-destin', 'E2E Gulf Hotel', PlaceKind::Hotel, ['address' => '2 Gulf Shore Dr', 'phone' => '(850) 555-0102']],
         ['e2e-fishing-museum-destin', 'E2E Fishing Museum', PlaceKind::Museum, ['address' => '3 Stahlman Ave', 'opening_hours' => 'Tu-Sa 09:00-16:30']],
+        // A second kind to eat, so Eat shows its kind chips without imported places.
+        ['e2e-morning-cup-destin', 'E2E Morning Cup', PlaceKind::Cafe, ['address' => '4 Harbor Blvd', 'opening_hours' => 'Mo-Su 06:30-14:00']],
     ];
 
     public function __construct(

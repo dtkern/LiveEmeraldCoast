@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Enums\MediaSource;
 use App\Models\Media;
 use App\Models\Post;
 use App\Models\PostCategory;
@@ -99,4 +100,37 @@ it('gives each page of the list its own canonical address', function (): void {
     $this->get('/blog')->assertSee('<link rel="canonical" href="'.url('/blog').'"', false);
     $this->get('/blog?page=2')->assertSee('<link rel="canonical" href="'.url('/blog').'?page=2"', false);
     $this->get('/blog/category/food?page=2')->assertSee('<link rel="canonical" href="'.url('/blog/category/food').'?page=2"', false);
+});
+
+it('shows a post cover credit once', function (): void {
+    $cover = Media::factory()->create(['source' => MediaSource::Wikimedia, 'credit' => 'Jane Doe, CC BY 4.0, via Wikimedia Commons', 'license' => 'CC BY 4.0']);
+    $post = Post::factory()->published()->create(['cover_media_id' => $cover->id]);
+
+    $html = (string) $this->get('/blog/'.$post->slug)->assertOk()->getContent();
+
+    expect(substr_count($html, 'Jane Doe, CC BY 4.0, via Wikimedia Commons'))->toBe(1);
+});
+
+it('lists only blog categories that have a published post', function (): void {
+    $food = PostCategory::factory()->create(['slug' => 'food', 'name' => 'Food']);
+    PostCategory::factory()->create(['slug' => 'empty-category', 'name' => 'Empty category']);
+    Post::factory()->published()->inCategory($food)->create();
+
+    $this->get('/blog')->assertOk()
+        ->assertSee('href="'.url('/blog/category/food').'"', false)
+        ->assertDontSee('/blog/category/empty-category', false);
+});
+
+it('answers 404 past the last blog page', function (): void {
+    Post::factory()->published()->create();
+
+    $this->get('/blog?page=1')->assertOk();
+    $this->get('/blog?page=999')->assertNotFound();
+});
+
+it('answers 404 past the last page of a category', function (): void {
+    $food = PostCategory::factory()->create(['slug' => 'food']);
+    Post::factory()->published()->inCategory($food)->create();
+
+    $this->get('/blog/category/food?page=999')->assertNotFound();
 });

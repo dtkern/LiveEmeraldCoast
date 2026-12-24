@@ -11,13 +11,15 @@ use HTMLPurifier_Context;
 /**
  * A link to another site (an absolute URL whose host is not the site's)
  * always carries `rel="noopener"`, plus `nofollow sponsored` in sponsored
- * content; links on the site keep no forced rel.
+ * content; links on the site keep no forced rel. Content that just stopped
+ * being sponsored (`unsponsor`) loses `sponsored` from those links.
  */
 final class ExternalLinkRel extends HTMLPurifier_AttrTransform
 {
     public function __construct(
         private readonly string $siteHost,
         private readonly bool $sponsored,
+        private readonly bool $unsponsor = false,
     ) {}
 
     /**
@@ -42,6 +44,10 @@ final class ExternalLinkRel extends HTMLPurifier_AttrTransform
 
         $forced = $this->sponsored ? ['noopener', 'nofollow', 'sponsored'] : ['noopener'];
         $rel = preg_split('/\s+/', trim($attr['rel'] ?? ''), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        if ($this->unsponsor) {
+            $rel = array_filter($rel, fn (string $value): bool => strcasecmp($value, 'sponsored') !== 0);
+        }
         $attr['rel'] = implode(' ', array_values(array_unique([...$forced, ...$rel])));
 
         return $attr;

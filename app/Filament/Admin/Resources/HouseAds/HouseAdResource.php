@@ -113,6 +113,8 @@ final class HouseAdResource extends Resource
                     ->getStateUsing(fn (HouseAd $record): array => $record->slots->map(fn (AdSlot $slot): string => $slot->label())->all()),
                 TextColumn::make('areas')->label('Areas')
                     ->getStateUsing(fn (HouseAd $record): string => self::areasLine($record)),
+                TextColumn::make('categories')->label('Category pages')
+                    ->getStateUsing(fn (HouseAd $record): string => self::categoriesLine($record)),
                 TextColumn::make('runs')->label('Runs')
                     ->getStateUsing(fn (HouseAd $record): string => self::runsLine($record)),
                 ToggleColumn::make('is_active')->label('Active')
@@ -162,6 +164,16 @@ final class HouseAdResource extends Resource
     /**
      * "All areas", or the names of the areas the ad is limited to.
      */
+    /** The category pages a category sponsor ad shows on, "All" when not limited. */
+    public static function categoriesLine(HouseAd $ad): string
+    {
+        $labels = AdCategories::options();
+
+        return ($ad->categories ?? []) === []
+            ? 'All'
+            : implode(', ', array_values(array_filter(array_map(fn (string $key): ?string => $labels[$key] ?? null, $ad->categories ?? []))));
+    }
+
     public static function areasLine(HouseAd $ad): string
     {
         if (($ad->area_ids ?? []) === []) {

@@ -66,7 +66,8 @@ final class BrowserSeedCommand extends Command
     public const string BEACH = 'navarre-beach';
 
     /**
-     * Navarre Beach's six browser-suite access points: one numbered, one with parking.
+     * Navarre Beach's seven browser-suite access points: one numbered, one with
+     * parking, and two on the same spot (the map fans those out).
      *
      * @var list<array<string, mixed>>
      */
@@ -77,6 +78,7 @@ final class BrowserSeedCommand extends Command
         ['name' => 'E2E Gulf Boulevard access 2', 'latitude' => 30.3778, 'longitude' => -86.8888],
         ['name' => 'E2E Gulf Boulevard access 3', 'latitude' => 30.3780, 'longitude' => -86.8928],
         ['name' => 'E2E Gulf Boulevard access 4', 'latitude' => 30.3782, 'longitude' => -86.8968],
+        ['name' => 'E2E Gulf Boulevard access 4 east stairs', 'latitude' => 30.3782, 'longitude' => -86.8968],
     ];
 
     public function handle(

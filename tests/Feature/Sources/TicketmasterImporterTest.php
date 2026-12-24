@@ -121,3 +121,23 @@ it('warns about events without a date yet', function (): void {
     Http::fake(['app.ticketmaster.com/*' => Http::response(json_encode($body))]);
     expect(app(RunImportAction::class)->execute(ImportSource::Ticketmaster)->warnings)->toContain('Skipped Big Tour: no date yet.');
 });
+
+it('marks a show whose time is not announced as time TBA', function (): void {
+    $base = ['id' => 'e1', 'name' => 'Show', 'dates' => ['start' => ['localDate' => '2027-03-01', 'dateTime' => '2027-03-02T01:00:00Z', 'timeTBA' => false, 'noSpecificTime' => false]]];
+    $tba = array_replace_recursive($base, ['dates' => ['start' => ['timeTBA' => true]]]);
+    $noSpecificTime = array_replace_recursive($base, ['dates' => ['start' => ['noSpecificTime' => true]]]);
+
+    expect(TicketmasterImporter::map($base))->timeTba->toBeFalse()
+        ->and(TicketmasterImporter::map($tba))->timeTba->toBeTrue()->isAllDay->toBeTrue()
+        ->and(TicketmasterImporter::map($noSpecificTime))->timeTba->toBeFalse()->isAllDay->toBeTrue();
+});
+
+it('stores time TBA on the imported event', function (): void {
+    $this->travelTo(CarbonImmutable::parse('2026-12-21 12:00', 'UTC'));
+    Http::fake(['app.ticketmaster.com/*' => Http::response(fixtureBody('ticketmaster/search-destin.json'))]);
+
+    app(RunImportAction::class)->execute(ImportSource::Ticketmaster);
+
+    expect(Event::where('external_id', 'G5vYZb4kLs0Ta')->first()->time_tba)->toBeTrue()
+        ->and(Event::where('external_id', 'vvG1fZ9KpQx7Lm')->first()->time_tba)->toBeFalse();
+});

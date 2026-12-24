@@ -62,7 +62,7 @@
     @if ($places->isEmpty())
         <p class="mx-auto mt-10 max-w-7xl px-4 text-muted-text md:px-6">Nothing is listed here yet.</p>
     @else
-        <h2 class="sr-only">{{ $category->label() }} places</h2>
+        <h2 class="sr-only">{{ $heading }}</h2>
         <div class="mx-auto mt-8 grid max-w-7xl gap-3 px-4 md:grid-cols-2 md:px-6 xl:grid-cols-3">
             @foreach ($places as $place)
                 @include('site.partials.place-card', ['place' => $place])

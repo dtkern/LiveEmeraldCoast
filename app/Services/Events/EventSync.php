@@ -125,7 +125,7 @@ final readonly class EventSync
      * starts within the horizon.
      *
      * @param  list<EventData>  $incoming
-     * @return list<array{0: EventData, 1: array{starts_at: CarbonImmutable, ends_at: CarbonImmutable, end_is_estimated: bool, is_all_day: bool}}>
+     * @return list<array{0: EventData, 1: array{starts_at: CarbonImmutable, ends_at: CarbonImmutable, end_is_estimated: bool, is_all_day: bool, time_tba: bool}}>
      */
     private function upcoming(array $incoming): array
     {
@@ -152,7 +152,7 @@ final readonly class EventSync
     }
 
     /**
-     * @return array{starts_at: CarbonImmutable, ends_at: CarbonImmutable, end_is_estimated: bool, is_all_day: bool}
+     * @return array{starts_at: CarbonImmutable, ends_at: CarbonImmutable, end_is_estimated: bool, is_all_day: bool, time_tba: bool}
      */
     private static function times(EventData $data): array
     {
@@ -163,18 +163,19 @@ final readonly class EventSync
                 ...EventTimes::allDay($data->startsAt->setTimezone($zone), $data->endsAt?->setTimezone($zone)),
                 'end_is_estimated' => false,
                 'is_all_day' => true,
+                'time_tba' => $data->timeTba,
             ];
         }
 
         $startsAt = $data->startsAt->utc();
 
-        return ['starts_at' => $startsAt, ...EventTimes::endOrEstimate($startsAt, $data->endsAt?->utc()), 'is_all_day' => false];
+        return ['starts_at' => $startsAt, ...EventTimes::endOrEstimate($startsAt, $data->endsAt?->utc()), 'is_all_day' => false, 'time_tba' => false];
     }
 
     /**
      * The stored fields of an event, or null when it has no title.
      *
-     * @param  array{starts_at: CarbonImmutable, ends_at: CarbonImmutable, end_is_estimated: bool, is_all_day: bool}  $times
+     * @param  array{starts_at: CarbonImmutable, ends_at: CarbonImmutable, end_is_estimated: bool, is_all_day: bool, time_tba: bool}  $times
      * @return array<string, mixed>|null
      */
     private function attributes(EventData $data, array $times, Town $town): ?array

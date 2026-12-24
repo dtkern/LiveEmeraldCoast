@@ -67,7 +67,7 @@ final readonly class WikimediaClient
             'prop' => 'imageinfo',
             'iiprop' => 'url|extmetadata|mime|size',
             'iiurlwidth' => self::THUMB_WIDTH,
-            'iiextmetadatafilter' => 'LicenseShortName|Artist|UsageTerms|License|LicenseUrl|AttributionRequired|Credit',
+            'iiextmetadatafilter' => 'LicenseShortName|Artist|Attribution|UsageTerms|License|LicenseUrl|AttributionRequired|Credit',
             'titles' => "File:{$file}",
         ]);
 
@@ -85,15 +85,35 @@ final readonly class WikimediaClient
         }
 
         $license = data_get($info, 'extmetadata.LicenseShortName.value');
-        $artist = data_get($info, 'extmetadata.Artist.value');
+        $artist = self::author($info);
 
         return new CommonsImage(
             file: $file,
             thumbUrl: $thumb,
             pageUrl: $page,
             license: is_string($license) ? trim($license) : '',
-            artist: is_string($artist) ? self::plainText($artist) : '',
+            artist: $artist,
         );
+    }
+
+    /**
+     * The author to credit: the file's Artist, else its Attribution line.
+     * (Credit names where the file came from, not who made it.)
+     *
+     * @param  array<string, mixed>  $info
+     */
+    private static function author(array $info): string
+    {
+        foreach (['Artist', 'Attribution'] as $field) {
+            $value = data_get($info, "extmetadata.{$field}.value");
+            $text = is_string($value) ? self::plainText($value) : '';
+
+            if ($text !== '') {
+                return $text;
+            }
+        }
+
+        return '';
     }
 
     /** An HTML fragment of Commons (the author) as one line of text. */

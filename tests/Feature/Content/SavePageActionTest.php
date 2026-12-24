@@ -70,3 +70,22 @@ it('deletes a custom page', function (): void {
 
     expect(Page::count())->toBe(0);
 });
+
+it('drops the sponsored rel when a page stops being sponsored', function (): void {
+    $sections = [['type' => 'rich_text', 'variant' => 'default', 'data' => ['html' => '<p><a href="https://charters.example">Book</a></p>']]];
+    $page = app(SavePageAction::class)->execute(null, ['kind' => 'custom', 'title' => 'Charters', 'slug' => 'charters', 'sponsored_by' => 'Destin Charters', 'sections' => $sections]);
+    expect($page->sections[0]['data']['html'])->toContain('sponsored');
+
+    $page = app(SavePageAction::class)->execute($page, ['title' => 'Charters', 'slug' => 'charters', 'sponsored_by' => null, 'sections' => $page->sections]);
+
+    expect($page->sections[0]['data']['html'])->toContain('rel="noopener nofollow"')->not->toContain('sponsored');
+});
+
+it('re-checks the links when only the sponsor changes', function (): void {
+    $sections = [['type' => 'rich_text', 'variant' => 'default', 'data' => ['html' => '<p><a href="https://charters.example">Book</a></p>']]];
+    $page = app(SavePageAction::class)->execute(null, ['kind' => 'custom', 'title' => 'Charters', 'slug' => 'charters', 'sections' => $sections]);
+
+    $page = app(SavePageAction::class)->execute($page, ['title' => 'Charters', 'slug' => 'charters', 'sponsored_by' => 'Destin Charters']);
+
+    expect($page->sections[0]['data']['html'])->toContain('rel="noopener nofollow sponsored"');
+});

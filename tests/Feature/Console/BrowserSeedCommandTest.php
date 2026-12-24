@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Actions\Event\ApproveEventAction;
+use App\Actions\Event\SubmitEventAction;
 use App\Actions\PlaceClaim\ClaimPlaceAction;
 use App\Console\Commands\BrowserSeedCommand;
 use App\Enums\ActivityCategory;
@@ -32,6 +33,7 @@ use App\Services\Content\SectionRegistry;
 use App\Services\Settings\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function (): void {
@@ -85,7 +87,7 @@ it('seeds the beaches, Navarre Beach\'s access points, intro page and fresh read
     $intro = Page::query()->where('kind', PageKind::Intro)->where('subject_type', 'beach')->sole();
 
     expect(Beach::count())->toBe(37)
-        ->and($points)->toHaveCount(6)
+        ->and($points)->toHaveCount(7)
         ->and($points->whereNotNull('access_number'))->toHaveCount(1)
         ->and($points->where('has_parking', true))->toHaveCount(1)
         ->and($intro->subject->is($navarre))->toBeTrue()
@@ -145,8 +147,8 @@ it('seeds the places, the activities and the Booking.com link, the same way ever
     $places = Place::where('name', 'like', 'E2E %')->with('town')->orderBy('name')->get();
     $activities = Activity::where('title', 'like', 'E2E %')->orderBy('title')->get();
 
-    expect($places->pluck('name')->all())->toBe(['E2E Fishing Museum', 'E2E Gulf Hotel', 'E2E Harbor Grill'])
-        ->and($places->pluck('kind')->all())->toBe([PlaceKind::Museum, PlaceKind::Hotel, PlaceKind::Restaurant])
+    expect($places->pluck('name')->all())->toBe(['E2E Fishing Museum', 'E2E Gulf Hotel', 'E2E Harbor Grill', 'E2E Morning Cup'])
+        ->and($places->pluck('kind')->all())->toBe([PlaceKind::Museum, PlaceKind::Hotel, PlaceKind::Restaurant, PlaceKind::Cafe])
         ->and($places->pluck('town.slug')->unique()->all())->toBe(['destin'])
         ->and($places->whereNotNull('claimed_by_id'))->toHaveCount(0)
         ->and($places->whereNotNull('hidden_by_reports_at'))->toHaveCount(0)
@@ -205,4 +207,17 @@ it('refuses to run in production', function (): void {
     $this->artisan('lec:browser:seed')->expectsOutputToContain('never in production')->assertFailed();
 
     expect(User::count())->toBe(0)->and(Page::count())->toBe(0);
+});
+
+it('gives the member a fresh daily event limit on every run', function (): void {
+    $this->artisan('lec:browser:seed')->assertSuccessful();
+    $key = SubmitEventAction::LIMITER_PREFIX.User::where('email', BrowserSeedCommand::MEMBER_EMAIL)->value('id');
+    $fresh = RateLimiter::attempts($key);   // the seed shares its own pending event
+    foreach (range(1, 10) as $i) {
+        RateLimiter::hit($key, 86400);
+    }
+
+    $this->artisan('lec:browser:seed')->assertSuccessful();
+
+    expect(RateLimiter::attempts($key))->toBe($fresh)->toBeLessThan(10);
 });

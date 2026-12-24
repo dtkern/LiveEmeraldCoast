@@ -90,3 +90,20 @@ it('runs as the osm_places source', function (): void {
         ->and(ImportSource::OsmPlaces->schedule())->toBe('20 4 * * *')
         ->and(ImportSource::OsmPlaces->staleAfterMinutes())->toBe(2880);
 });
+
+it('fails a run whose answer stopped early with a runtime error', function (): void {
+    $answer = json_decode(fixtureBody('osm/places.json'), true);
+    $answer['remark'] = 'runtime error: Query timed out in "query" at line 3 after 181 seconds.';
+    Http::fake(['overpass-api.de/*' => Http::response($answer)]);
+
+    expect(fn () => app(OverpassPlacesImporter::class)->import())->toThrow(SourceException::class, 'Overpass stopped early')
+        ->and(Place::count())->toBe(0);
+});
+
+it('accepts an answer with a remark that is not an error', function (): void {
+    $answer = json_decode(fixtureBody('osm/places.json'), true);
+    $answer['remark'] = 'The data included in this document is from www.openstreetmap.org.';
+    Http::fake(['overpass-api.de/*' => Http::response($answer)]);
+
+    expect(app(OverpassPlacesImporter::class)->import()->created)->toBe(11);
+});

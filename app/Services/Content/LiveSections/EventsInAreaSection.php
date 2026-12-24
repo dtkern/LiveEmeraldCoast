@@ -93,6 +93,7 @@ final readonly class EventsInAreaSection implements LiveSection
 
         return view("site.sections.events_in_area.{$variant}", [
             'heading' => $heading,
+            'empty' => $weekend ? 'Nothing is listed for this weekend yet.' : 'No upcoming events are listed for this area yet.',
             'events' => $events,
             'footer' => match (true) {
                 $weekend && $town !== null => ['label' => "See this weekend in {$town->name}", 'url' => route('towns.weekend', $town->slug)],

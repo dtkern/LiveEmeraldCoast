@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Actions\Event\SaveEventAction;
+use App\Enums\ImportSource;
 use App\Events\SiteContentChanged;
 use App\Models\Event;
 use App\Models\Town;
@@ -46,4 +47,12 @@ it('locks a duplicate link the owner sets on a new event', function (): void {
 it('refuses to make an event a duplicate of itself', function (): void {
     $event = Event::factory()->create();
     expect(fn () => app(SaveEventAction::class)->execute($event, ['duplicate_of_id' => $event->id]))->toThrow(ValidationException::class);
+});
+
+it('clears time TBA when the owner sets the time', function (): void {
+    $event = Event::factory()->allDayOn('2027-04-22')->create(['time_tba' => true, 'import_source' => ImportSource::Ticketmaster, 'external_id' => 'tm-1']);
+
+    $saved = app(SaveEventAction::class)->execute($event, ['is_all_day' => false, 'starts_at' => '2027-04-23 00:30:00']);
+
+    expect($saved->time_tba)->toBeFalse()->and($saved->locked_fields)->toContain('time_tba');
 });

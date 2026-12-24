@@ -35,10 +35,11 @@ final readonly class BeachIndexController
         $listed = [];
         $groups = [];
 
+        $rips = $this->conditions->ripTodayFor($beaches);
         $rows = $beaches->mapWithKeys(fn (Beach $beach): array => [$beach->id => [
             'beach' => $beach,
             'miles' => $town === null ? null : Distance::label(Distance::miles((float) $town->latitude, (float) $town->longitude, (float) $beach->latitude, (float) $beach->longitude)),
-            'rip' => $this->conditions->ripToday($beach),
+            'rip' => $rips[$beach->id] ?? null,
         ]]);
 
         foreach ($this->areas->ordered() as $area) {

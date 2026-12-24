@@ -46,3 +46,13 @@ it('shows no strip for a town more than 25 miles from any beach', function (): v
         ->and(app(ConditionsProvider::class)->forTown(Town::where('slug', 'destin')->first()))->not->toBeNull();
     $this->get('/towns/milton')->assertOk()->assertDontSee('data-conditions-strip', false);
 });
+
+it('credits the sources of what the strip shows', function (): void {
+    $destin = Town::where('slug', 'destin')->first();
+    Beach::factory()->linked(zone: 'FLZ206')->create(['name' => 'Norriego Point', 'town_id' => $destin->id, 'latitude' => 30.39035, 'longitude' => -86.50838]);
+    ConditionsReading::factory()->surfZone('FLZ206', '2026-12-21', [RipCurrentRisk::Moderate])->create();
+
+    $html = (string) $this->get('/towns/destin')->assertOk()->getContent();
+
+    expect($html)->toMatch('/<div data-conditions-strip.*?Rip current: Moderate.*?<\/ul>\s*<p[^>]*>Sources: National Weather Service<\/p>/s');
+});

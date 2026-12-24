@@ -154,3 +154,13 @@ it('previews the card with a photo still being uploaded', function (): void {
         ->assertSee('/preview-file/', false)
         ->assertDontSee('Add a photo, a headline and a button label to see the card.');
 });
+
+it('shows which category pages an own ad targets', function (): void {
+    $this->actingAs(User::factory()->owner()->create());
+    $targeted = HouseAd::factory()->create(['slots' => [AdSlot::CategorySponsor], 'categories' => ['eat', 'stay']]);
+    $everywhere = HouseAd::factory()->create(['slots' => [AdSlot::CategorySponsor], 'categories' => null]);
+
+    Livewire::test(ListHouseAds::class)
+        ->assertTableColumnStateSet('categories', 'Eat, Stay', $targeted)
+        ->assertTableColumnStateSet('categories', 'All', $everywhere);
+});

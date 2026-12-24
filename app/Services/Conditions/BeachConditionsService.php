@@ -84,6 +84,27 @@ final class BeachConditionsService
         return $this->surfZone($beach)?->forDate(CarbonImmutable::now((string) config('lec.display_timezone'))->startOfDay())?->rip;
     }
 
+    /**
+     * Today's rip current risk of each beach, by beach id, with one query for
+     * all their surf zones (for lists of beaches).
+     *
+     * @param  iterable<Beach>  $beaches
+     * @return array<int, RipCurrentRisk|null>
+     */
+    public function ripTodayFor(iterable $beaches): array
+    {
+        $beaches = collect($beaches);
+        $zones = $beaches->pluck('nws_zone')->filter()->unique()->values()->all();
+        $readings = $zones === [] ? collect() : $this->readings->findMany(ConditionsKind::SurfZone, $zones)->keyBy('station');
+        $today = CarbonImmutable::now((string) config('lec.display_timezone'))->startOfDay();
+
+        return $beaches->mapWithKeys(function (Beach $beach) use ($readings, $today): array {
+            $reading = $beach->nws_zone === null ? null : $readings->get($beach->nws_zone);
+
+            return [$beach->id => $reading === null ? null : SurfZoneForecast::fromArray($reading->payload)->forDate($today)?->rip];
+        })->all();
+    }
+
     public static function flags(Beach $beach): ?FlagInfo
     {
         $flags = config("lec.flags.{$beach->county->value}");

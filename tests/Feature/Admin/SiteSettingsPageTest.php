@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use App\Filament\Admin\Pages\SiteSettings;
+use App\Models\Town;
 use App\Models\User;
 use App\Services\Settings\Settings;
+use Database\Seeders\AreaSeeder;
 use Livewire\Livewire;
 
 beforeEach(function (): void {
@@ -35,4 +37,18 @@ it('rejects a social profile that is not a URL', function (): void {
         ->assertHasFormErrors(['social.instagram']);
 
     expect(app(Settings::class)->get('social.instagram'))->toBeNull();
+});
+
+it('offers only visible towns as the default town', function (): void {
+    $this->seed(AreaSeeder::class);
+    Town::where('slug', 'holley')->update(['is_visible' => false]);
+
+    Livewire::test(SiteSettings::class)
+        ->fillForm(['site.default_town_slug' => 'holley'])->call('save')->assertHasFormErrors(['site.default_town_slug']);
+    Livewire::test(SiteSettings::class)
+        ->fillForm(['site.default_town_slug' => 'destinn'])->call('save')->assertHasFormErrors(['site.default_town_slug']);
+    Livewire::test(SiteSettings::class)
+        ->fillForm(['site.default_town_slug' => 'pensacola'])->call('save')->assertHasNoFormErrors();
+
+    expect(app(Settings::class)->get('site.default_town_slug'))->toBe('pensacola');
 });

@@ -19,24 +19,29 @@ final readonly class HtmlSanitizer
     /**
      * The sanitized HTML; null when nothing is left.
      */
-    public function clean(?string $html, bool $sponsored = false): ?string
+    public function clean(?string $html, bool $sponsored = false, bool $unsponsor = false): ?string
     {
         if ($html === null || trim($html) === '') {
             return null;
         }
 
-        $definitionId = $sponsored ? 'lec-sponsored' : 'lec-default';
+        $unsponsor = $unsponsor && ! $sponsored;
+        $definitionId = match (true) {
+            $sponsored => 'lec-sponsored',
+            $unsponsor => 'lec-unsponsored',
+            default => 'lec-default',
+        };
         $siteHost = (string) parse_url((string) config('app.url'), PHP_URL_HOST);
 
         /** mews/purifier rebinds the hook to itself, so it only sees what it captures. */
-        $clean = trim((string) $this->purifier->clean($html, 'default', function (HTMLPurifier_Config $config) use ($definitionId, $siteHost, $sponsored): void {
+        $clean = trim((string) $this->purifier->clean($html, 'default', function (HTMLPurifier_Config $config) use ($definitionId, $siteHost, $sponsored, $unsponsor): void {
             $config->set('HTML.DefinitionID', $definitionId);
             $config->set('HTML.DefinitionRev', 1);
 
             $definition = $config->maybeGetRawHTMLDefinition();
 
             if ($definition !== null) {
-                $definition->info_attr_transform_post['external-link-rel'] = new ExternalLinkRel($siteHost, $sponsored);
+                $definition->info_attr_transform_post['external-link-rel'] = new ExternalLinkRel($siteHost, $sponsored, $unsponsor);
             }
         }));
 

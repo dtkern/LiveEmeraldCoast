@@ -168,3 +168,46 @@ it('refuses an event photo path typed into the upload state, and leaves that fil
         ->and(Storage::disk('local')->exists('member-uploads/victim.png'))->toBeTrue()
         ->and(Storage::disk('local')->exists('secret/other.png'))->toBeTrue();
 });
+
+it('counts withdrawn events toward the daily limit', function (): void {
+    $member = User::factory()->create();
+
+    foreach (range(1, 10) as $i) {
+        $event = app(SubmitEventAction::class)->execute($member, memberEventData(), null);
+
+        if ($i <= 5) {
+            app(WithdrawEventAction::class)->execute($member, $event);
+        }
+    }
+
+    expect(fn () => app(SubmitEventAction::class)->execute($member, memberEventData(), null))
+        ->toThrow(ValidationException::class, 'You can share up to 10 events a day. Please try again tomorrow.');
+});
+
+it('lets a member share again a day after their last submissions', function (): void {
+    $member = User::factory()->create();
+    foreach (range(1, 10) as $i) {
+        app(WithdrawEventAction::class)->execute($member, app(SubmitEventAction::class)->execute($member, memberEventData(), null));
+    }
+
+    $this->travel(25)->hours();
+
+    expect(app(SubmitEventAction::class)->execute($member, memberEventData(), null))->toBeInstanceOf(Event::class);
+});
+
+it('does not count a refused submission toward the daily limit', function (): void {
+    $member = User::factory()->create();
+
+    foreach (range(1, 3) as $i) {
+        try {
+            app(SubmitEventAction::class)->execute($member, memberEventData(['end_time' => '17:00']), null);
+        } catch (ValidationException) {
+        }
+    }
+
+    foreach (range(1, 10) as $i) {
+        app(SubmitEventAction::class)->execute($member, memberEventData(), null);
+    }
+
+    expect(Event::count())->toBe(10);
+});

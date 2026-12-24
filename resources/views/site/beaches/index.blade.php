@@ -30,5 +30,8 @@
                 </ul>
             </section>
         @endforeach
+        <div class="mx-auto max-w-7xl px-4 md:px-6">
+            @include('site.partials.rip-credit', ['rows' => collect($groups)->flatMap(fn (array $group): array => $group['rows'])->all()])
+        </div>
     </div>
 </x-site::app>

@@ -9,10 +9,12 @@ use App\Enums\ActivityCategory;
 use App\Enums\AffiliateProgram;
 use App\Enums\PlaceCategory;
 use App\Filament\Forms\MediaPicker;
+use App\Repositories\TownRepository;
 use App\Services\Settings\Settings;
 use App\Support\ValidationErrors;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -81,7 +83,8 @@ final class SiteSettings extends Page
             Section::make('Site')->columns(2)->schema([
                 TextInput::make('site.name')->label('Site name')->required()->maxLength(80),
                 TextInput::make('site.contact_email')->label('Contact email')->email()->maxLength(255),
-                TextInput::make('site.default_town_slug')->label('Default town (address)')->required()->maxLength(140)
+                Select::make('site.default_town_slug')->label('Default town')->required()
+                    ->options(fn (): array => self::defaultTownOptions())
                     ->helperText('The town visitors see before they pick their own.'),
             ]),
             Section::make('SEO defaults')->columns(2)->schema([
@@ -139,5 +142,23 @@ final class SiteSettings extends Page
         $this->form->fill(Arr::undot($settings->all()));
 
         Notification::make()->success()->title('Settings saved.')->send();
+    }
+
+    /**
+     * The visible towns by address, plus the one set now if it is not among
+     * them (so an older choice still saves until the owner picks another).
+     *
+     * @return array<string, string>
+     */
+    private static function defaultTownOptions(): array
+    {
+        $options = app(TownRepository::class)->allVisible()->pluck('name', 'slug')->all();
+        $current = app(Settings::class)->get('site.default_town_slug');
+
+        if (is_string($current) && $current !== '' && ! array_key_exists($current, $options)) {
+            $options[$current] = $current;
+        }
+
+        return $options;
     }
 }

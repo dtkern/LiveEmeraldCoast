@@ -211,3 +211,21 @@ it('lists the reported places for the owner with their reasons and actions', fun
     Livewire::test(ListPlaceReports::class)->callTableAction('close', $place);
     expect($place->fresh()->is_visible)->toBeFalse();
 });
+
+it('keeps the report box closed for a notice that is not about a report', function (): void {
+    $place = Place::factory()->create();
+
+    $html = (string) $this->withSession(['status' => 'Check your inbox to confirm.'])->get("/places/{$place->slug}")->assertOk()->getContent();
+
+    expect($html)->not->toMatch('/<details[^>]*\sopen[\s>]/')
+        ->and(substr_count($html, 'Check your inbox to confirm.'))->toBeLessThanOrEqual(1);
+});
+
+it('opens the report box with the thanks after a report', function (): void {
+    $place = Place::factory()->create();
+
+    $this->from("/places/{$place->slug}")->post("/places/{$place->slug}/report", ['reason' => 'closed'])->assertRedirect();
+    $html = (string) $this->get("/places/{$place->slug}")->getContent();
+
+    expect($html)->toMatch('/<details[^>]*\sopen[\s>]/')->toContain('Thanks! We&#039;ll take a look.');
+});

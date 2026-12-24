@@ -23,6 +23,9 @@ final readonly class PlaceReportController
 {
     public const string THANKS = "Thanks! We'll take a look.";
 
+    /** The flash that tells the place page the notice is about a report. */
+    public const string REPORTED = 'place_reported';
+
     public function __construct(
         private PlaceRepository $places,
         private ReportPlaceAction $report,
@@ -37,7 +40,7 @@ final readonly class PlaceReportController
         $back = redirect()->to(route('places.show', $place->slug).'#report');
 
         if (filled($request->input('website'))) {
-            return $back->with('status', self::THANKS);
+            return $back->with('status', self::THANKS)->with(self::REPORTED, true);
         }
 
         $validated = $request->validate([
@@ -53,9 +56,9 @@ final readonly class PlaceReportController
         );
 
         if ($place->refresh()->hidden_by_reports_at !== null) {
-            return redirect()->to(SeoMetaBuilder::placesPath($place->category))->with('status', self::THANKS);
+            return redirect()->to(SeoMetaBuilder::placesPath($place->category))->with('status', self::THANKS)->with(self::REPORTED, true);
         }
 
-        return $back->with('status', self::THANKS);
+        return $back->with('status', self::THANKS)->with(self::REPORTED, true);
     }
 }

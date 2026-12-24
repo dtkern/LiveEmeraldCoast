@@ -9,6 +9,7 @@ use App\Services\Navigation\SiteNavigation;
 use App\Services\Seo\JsonLdValidator;
 use Database\Seeders\AreaSeeder;
 use Database\Seeders\BeachSeeder;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(fn () => $this->seed([AreaSeeder::class, BeachSeeder::class]));
 
@@ -47,4 +48,29 @@ it('shows today\'s rip current risk and the distance from the visitor\'s town', 
     $this->withCookie('lec_town', 'destin')->get('/beaches')->assertOk()
         ->assertSeeInOrder(['Navarre Beach', 'Rip current: High'])
         ->assertSee('0.8 mi');
+});
+
+it('credits the National Weather Service under the rip current chips', function (): void {
+    $this->travelTo('2026-12-21 09:00:00');
+    Beach::where('slug', 'navarre-beach')->update(['nws_zone' => 'FLZ202']);
+
+    $this->get('/beaches')->assertOk()->assertDontSee('Rip current risk: National Weather Service.');
+
+    ConditionsReading::factory()->surfZone('FLZ202', '2026-12-21', [RipCurrentRisk::High])->create();
+
+    $this->get('/beaches')->assertOk()->assertSee('Rip current risk: National Weather Service.');
+});
+
+it('reads the rip current risk of every beach on /beaches in one query', function (): void {
+    $this->travelTo('2026-12-21 09:00:00');
+    foreach (Beach::where('is_visible', true)->get() as $i => $beach) {
+        $beach->update(['nws_zone' => 'FLZ2'.str_pad((string) $i, 2, '0', STR_PAD_LEFT)]);
+        ConditionsReading::factory()->surfZone('FLZ2'.str_pad((string) $i, 2, '0', STR_PAD_LEFT), '2026-12-21', [RipCurrentRisk::Low])->create();
+    }
+    DB::enableQueryLog();
+
+    $this->get('/beaches')->assertOk();
+
+    $readings = array_filter(DB::getQueryLog(), fn (array $query): bool => str_contains($query['query'], 'conditions_readings'));
+    expect(Beach::where('is_visible', true)->count())->toBeGreaterThan(5)->and($readings)->toHaveCount(1);
 });

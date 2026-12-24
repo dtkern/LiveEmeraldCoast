@@ -46,9 +46,9 @@ final readonly class TribeReader implements EventFeedReader
             $body = self::decode($this->fetcher->get($feed->source, $url, $page === 1 ? $query : null, 'application/json'), $feed);
             array_push($events, ...self::parseTribe($body, $feed));
 
-            $next = $body['next_rest_url'] ?? null;
+            $next = self::nextPage($body['next_rest_url'] ?? null, $feed->url);
 
-            if (! is_string($next) || $next === '' || ($body['events'] ?? []) === []) {
+            if ($next === null || ($body['events'] ?? []) === []) {
                 break;
             }
 
@@ -56,6 +56,28 @@ final readonly class TribeReader implements EventFeedReader
         }
 
         return new FeedRead($events);
+    }
+
+    /**
+     * The next page's address, resolved against the feed's, when it stays on
+     * the feed's own host; null otherwise.
+     */
+    private static function nextPage(mixed $next, string $feedUrl): ?string
+    {
+        if (! is_string($next) || trim($next) === '') {
+            return null;
+        }
+
+        $next = trim($next);
+        $feedHost = (string) parse_url($feedUrl, PHP_URL_HOST);
+
+        if (str_starts_with($next, '/') && ! str_starts_with($next, '//')) {
+            $next = (string) parse_url($feedUrl, PHP_URL_SCHEME).'://'.$feedHost.$next;
+        }
+
+        $host = parse_url($next, PHP_URL_HOST);
+
+        return is_string($host) && strcasecmp($host, $feedHost) === 0 && preg_match('#^https?://#i', $next) === 1 ? $next : null;
     }
 
     /**

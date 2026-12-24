@@ -18,6 +18,12 @@ final class ListMyPlaces extends ListRecords
 {
     protected static string $resource = MyPlaceResource::class;
 
+    /** The resource's own label ("My places"), not Filament's title case. */
+    public function getTitle(): string
+    {
+        return self::getResource()::getPluralModelLabel();
+    }
+
     public function getFooter(): View
     {
         /** @var User $member */

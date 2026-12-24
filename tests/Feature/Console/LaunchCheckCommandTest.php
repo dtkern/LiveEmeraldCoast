@@ -204,3 +204,27 @@ it('names only the slots without an ad for every area', function (): void {
 
     expect(launchCheckLines($exit))->toContain('⚠️ Own ads in every slot — '.AdSlot::AreaSponsor->label());
 });
+
+it('counts an event 13 days and 20 hours out as within the 14 days', function (): void {
+    readySite();
+    $area = Area::query()->where('slug', 'destin')->with('towns')->firstOrFail();
+    Event::query()->whereIn('town_id', $area->towns->modelKeys())->update(['starts_at' => now()->addDays(13)->addHours(20), 'ends_at' => now()->addDays(13)->addHours(22)]);
+
+    expect(areaGaps(launchCheckLines($exit)))->not->toContain('Miramar Beach / Destin: no events');
+});
+
+it('names the category pages a category sponsor leaves uncovered', function (): void {
+    readySite();
+    HouseAd::query()->whereJsonContains('slots', AdSlot::CategorySponsor->value)->update(['categories' => ['fishing']]);
+
+    expect(launchCheckLines($exit))->toContain('⚠️ Own ads in every slot — '.AdSlot::CategorySponsor->label().' (Eat, Stay, Things to do)');
+});
+
+it('passes the category sponsor when eat, stay and things to do each have an ad', function (): void {
+    readySite();
+    $ad = HouseAd::query()->whereJsonContains('slots', AdSlot::CategorySponsor->value)->firstOrFail();
+    $ad->update(['categories' => ['eat']]);
+    HouseAd::factory()->create(['slots' => [AdSlot::CategorySponsor], 'media_id' => $ad->media_id, 'categories' => ['stay', 'do']]);
+
+    expect(launchCheckLines($exit))->toContain('✅ Own ads in every slot');
+});

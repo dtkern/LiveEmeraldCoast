@@ -90,6 +90,7 @@ final readonly class TicketmasterImporter implements Importer
             startsAt: $startsAt,
             endsAt: self::end((array) data_get($event, 'dates.end', []), $isTimed),
             isAllDay: ! $isTimed,
+            timeTba: ($start['timeTBA'] ?? false) === true,
             status: match (data_get($event, 'dates.status.code')) {
                 'canceled', 'cancelled' => EventStatus::Canceled,
                 'postponed' => EventStatus::Postponed,

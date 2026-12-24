@@ -6,10 +6,12 @@ use App\Data\PageContext;
 use App\Models\Area;
 use App\Models\Beach;
 use App\Models\Event;
+use App\Models\Media;
 use App\Models\Town;
 use App\Services\Content\LiveSections\EventsInAreaSection;
 use Carbon\CarbonImmutable;
 use Database\Seeders\AreaSeeder;
+use Illuminate\Support\Facades\DB;
 
 beforeEach(function (): void {
     $this->seed(AreaSeeder::class);
@@ -73,4 +75,25 @@ it('clamps the limit', function (): void {
     }
     $html = renderLiveSection('events_in_area', 'list', ['limit' => 50], new PageContext(null, Area::where('slug', 'pensacola')->firstOrFail()));
     expect(substr_count($html, 'data-area-event'))->toBe(12);
+});
+
+it('says nothing is listed this weekend when only the weekend is empty', function (): void {
+    $html = renderLiveSection('events_in_area', 'cards', ['window' => 'weekend'], new PageContext(null, Area::where('slug', 'pensacola')->firstOrFail()));
+    $list = renderLiveSection('events_in_area', 'list', ['window' => 'weekend'], new PageContext(null, Area::where('slug', 'pensacola')->firstOrFail()));
+
+    expect($html)->toContain('Nothing is listed for this weekend yet.')->not->toContain('No upcoming events are listed for this area yet.')
+        ->and($list)->toContain('Nothing is listed for this weekend yet.');
+});
+
+it('loads the pictures of the event cards in one query', function (): void {
+    $town = Town::where('slug', 'destin')->firstOrFail();
+    foreach (range(1, 4) as $i) {
+        Event::factory()->for($town)->create(['image_media_id' => Media::factory()->create()->id, 'starts_at' => now()->addDays($i), 'ends_at' => now()->addDays($i)->addHours(2)]);
+    }
+    DB::enableQueryLog();
+
+    renderLiveSection('events_in_area', 'cards', [], new PageContext($town, $town->areas->first()));
+
+    $media = array_filter(DB::getQueryLog(), fn (array $query): bool => str_contains($query['query'], 'from `media`'));
+    expect($media)->toHaveCount(1);
 });

@@ -23,9 +23,10 @@ final readonly class PageSanitizer
     /**
      * @param  iterable<mixed>  $sections
      * @param  bool  $sponsored  the page is sponsored: links to other sites get `nofollow sponsored`
+     * @param  bool  $unsponsor  the page just stopped being sponsored: those links lose `sponsored`
      * @return list<array{type: string, variant: string, data: array<string, mixed>}>
      */
-    public function sanitize(iterable $sections, bool $sponsored = false): array
+    public function sanitize(iterable $sections, bool $sponsored = false, bool $unsponsor = false): array
     {
         $cleaned = [];
 
@@ -47,9 +48,9 @@ final readonly class PageSanitizer
                 $value = $data[$field] ?? null;
 
                 $fields[$field] = match (true) {
-                    isset($definition->itemFields[$field]) => $this->items($value, $definition->itemFields[$field], $sponsored),
+                    isset($definition->itemFields[$field]) => $this->items($value, $definition->itemFields[$field], $sponsored, $unsponsor),
                     $field === 'anchor' => SectionRegistry::validAnchorOrNull($value),
-                    default => $this->value($field, $value, $sponsored),
+                    default => $this->value($field, $value, $sponsored, $unsponsor),
                 };
             }
 
@@ -68,15 +69,15 @@ final readonly class PageSanitizer
     /**
      * Editor HTML outside sections (blog posts), with the same rules.
      */
-    public function sanitizeHtml(?string $html, bool $sponsored = false): ?string
+    public function sanitizeHtml(?string $html, bool $sponsored = false, bool $unsponsor = false): ?string
     {
-        return $this->htmlSanitizer->clean($html, $sponsored);
+        return $this->htmlSanitizer->clean($html, $sponsored, $unsponsor);
     }
 
-    private function value(string $field, mixed $value, bool $sponsored): mixed
+    private function value(string $field, mixed $value, bool $sponsored, bool $unsponsor): mixed
     {
         if ($field === 'html' || str_ends_with($field, '_html')) {
-            return $this->htmlSanitizer->clean(is_string($value) ? $value : null, $sponsored);
+            return $this->htmlSanitizer->clean(is_string($value) ? $value : null, $sponsored, $unsponsor);
         }
 
         if ($field === 'cta_url' || $field === 'url') {
@@ -90,7 +91,7 @@ final readonly class PageSanitizer
      * @param  list<string>  $keys
      * @return list<array<string, mixed>>
      */
-    private function items(mixed $items, array $keys, bool $sponsored): array
+    private function items(mixed $items, array $keys, bool $sponsored, bool $unsponsor): array
     {
         $cleaned = [];
 
@@ -102,7 +103,7 @@ final readonly class PageSanitizer
             $row = [];
 
             foreach ($keys as $key) {
-                $row[$key] = $this->value($key, $item[$key] ?? null, $sponsored);
+                $row[$key] = $this->value($key, $item[$key] ?? null, $sponsored, $unsponsor);
             }
 
             $cleaned[] = $row;

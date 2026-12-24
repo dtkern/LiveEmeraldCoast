@@ -25,6 +25,7 @@ use App\Models\Town;
 use App\Services\Seo\SitemapBuilder;
 use Database\Seeders\AreaSeeder;
 use Database\Seeders\BeachSeeder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 
 beforeEach(function (): void {
@@ -155,3 +156,24 @@ it('announces every public change', function (Closure $change): void {
     'page deleted' => [fn () => app(DeletePageAction::class)->execute(Page::factory()->create())],
     'settings saved' => [fn () => app(SaveSettingsAction::class)->execute(['seo.title_suffix' => ' | LEC'])],
 ]);
+
+it('leaves a noindex town\'s weekend page out of the sitemap', function (): void {
+    Page::factory()->intro(Town::where('slug', 'holley')->firstOrFail())->create(['noindex' => true]);
+
+    expect(sitemapLocs())->toContain(url('/towns/destin/this-weekend'))->not->toContain(url('/towns/holley/this-weekend'));
+});
+
+it('lists the newsletter page', function (): void {
+    expect(sitemapLocs())->toContain(url('/newsletter'));
+});
+
+it('leaves events of a hidden town out of the sitemap', function (): void {
+    $town = Town::factory()->create(['slug' => 'secret-cove']);
+    App\Models\Event::factory()->for($town)->create(['slug' => 'cove-party', 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHours(2)]);
+    expect(sitemapLocs())->toContain(url('/events/cove-party'));
+
+    $town->update(['is_visible' => false]);
+    Cache::flush();
+
+    expect(sitemapLocs())->not->toContain(url('/events/cove-party'));
+});

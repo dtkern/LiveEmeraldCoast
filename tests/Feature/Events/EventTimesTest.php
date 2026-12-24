@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Data\PageContext;
 use App\Models\Event;
+use App\Models\Town;
 use App\Support\EventTimes;
 use Carbon\CarbonImmutable;
+use Database\Seeders\AreaSeeder;
 
 it('labels event times in coast time', function (): void {
     $timed = Event::factory()->make(['starts_at' => '2027-01-11 01:00:00', 'ends_at' => '2027-01-11 03:00:00']);
@@ -47,4 +50,23 @@ it('estimates a missing or backwards end two hours after the start', function ()
 
 it('heads a day in coast time', function (): void {
     expect(EventTimes::dayHeading(CarbonImmutable::parse('2027-01-10 03:00:00', 'UTC')))->toBe('Saturday, January 9');
+});
+
+it('labels an event whose time is not announced "Time TBA"', function (): void {
+    $tba = Event::factory()->make(['is_all_day' => true, 'time_tba' => true, 'starts_at' => '2027-04-22 05:00:00', 'ends_at' => '2027-04-23 04:59:59']);
+
+    expect(EventTimes::label($tba))->toBe('Thu, Apr 22 · Time TBA');
+});
+
+it('shows "Time TBA" on event cards and in the events list', function (): void {
+    $this->seed(AreaSeeder::class);
+    $this->travelTo('2027-04-20 12:00:00');
+    $town = Town::where('slug', 'destin')->firstOrFail();
+    Event::factory()->for($town)->allDayOn('2027-04-22')->create(['title' => 'Concert TBA', 'time_tba' => true]);
+
+    $cards = renderLiveSection('events_in_area', 'cards', [], new PageContext($town, $town->areas->first()));
+    $list = renderLiveSection('events_in_area', 'list', [], new PageContext($town, $town->areas->first()));
+
+    expect($cards)->toContain('Time TBA')->not->toContain('All day')
+        ->and($list)->toContain('Time TBA')->not->toContain('All day');
 });

@@ -8,6 +8,7 @@ use App\Enums\EventStatus;
 use App\Enums\ImportSource;
 use App\Enums\ReviewStatus;
 use App\Models\Event;
+use App\Models\Town;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,8 +21,8 @@ final class EventRepository
 {
     /**
      * The one rule of a listed event, used by every list, section, sitemap
-     * and count: visible, still in its source, not a duplicate, approved,
-     * scheduled and not over.
+     * and count: visible, in a visible town, still in its source, not a
+     * duplicate, approved, scheduled and not over.
      *
      * @return Builder<Event>
      */
@@ -29,6 +30,7 @@ final class EventRepository
     {
         return Event::query()
             ->where('is_visible', true)
+            ->whereIn('town_id', Town::query()->select('id')->where('is_visible', true))
             ->whereNull('missing_since')
             ->whereNull('duplicate_of_id')
             ->where('review_status', ReviewStatus::Approved)
@@ -112,7 +114,7 @@ final class EventRepository
             ->whereIn('town_id', $townIds)
             ->when($from !== null, fn (Builder $query) => $query->where('ends_at', '>=', $from))
             ->when($to !== null, fn (Builder $query) => $query->where('starts_at', '<', $to))
-            ->with('town')
+            ->with(['town', 'image'])
             ->orderBy('starts_at')
             ->orderBy('id')
             ->limit($limit)

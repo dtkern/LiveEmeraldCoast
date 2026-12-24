@@ -110,3 +110,11 @@ it('answers 404 for a place that is missing, hidden, reported or in a hidden tow
 it('turns on Eat and Stay in the menu', function (): void {
     $this->get('/')->assertSee('href="'.route('places.eat').'"', false)->assertSee('href="'.route('places.stay').'"', false);
 });
+
+it('names the hidden list heading after the page', function (): void {
+    placeIn('destin', 'Harbor Grill');
+    placeIn('destin', 'Harbor Hotel', PlaceKind::Hotel);
+
+    $this->get('/eat?area=destin')->assertOk()->assertSee('<h2 class="sr-only">Places to eat</h2>', false);
+    $this->get('/stay?area=destin')->assertOk()->assertSee('<h2 class="sr-only">Places to stay</h2>', false);
+});

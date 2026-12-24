@@ -23,7 +23,7 @@
         </p>
         <h3 class="mt-1 text-lg font-bold leading-snug"><a href="{{ route('events.show', $event->slug) }}" class="hover:underline">{{ $event->title }}</a></h3>
         <p class="mt-1 text-sm text-muted-text">
-            {{ $event->is_all_day ? 'All day' : $start->format('g:i A') }}
+            {{ $event->time_tba ? 'Time TBA' : ($event->is_all_day ? 'All day' : $start->format('g:i A')) }}
             <span aria-hidden="true">·</span>
             {{ $place }}
         </p>

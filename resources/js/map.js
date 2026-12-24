@@ -74,12 +74,67 @@ function drawMap(element) {
     });
 
     map.addLayer(cluster);
+    keepFocusInMap(map, cluster, element, !still);
 
     if (points.length >= 2) {
         map.fitBounds(L.latLngBounds(points), { padding: [32, 32], maxZoom: 17 });
     } else {
         map.setView(points[0] ?? center, zoom);
     }
+}
+
+/**
+ * A cluster opened from the keyboard is removed as the map zooms in, which
+ * would drop focus to the page. Once the new targets are drawn (or the
+ * cluster fans out), focus moves to the first of the opened cluster's own
+ * pins or smaller clusters whose center is inside the map.
+ */
+function keepFocusInMap(map, cluster, element, animated) {
+    let opened = null;
+    let timer = 0;
+
+    cluster.on('clusterkeypress', (event) => {
+        if (event.originalEvent?.keyCode === 13) {
+            opened = event.layer;
+            window.clearTimeout(timer);
+            timer = window.setTimeout(() => { opened = null; }, 3000);
+        }
+    });
+
+    const focusInside = () => {
+        if (!opened) {
+            return;
+        }
+
+        const frame = element.getBoundingClientRect();
+        const shown = new Set(opened.getAllChildMarkers().map((marker) => cluster.getVisibleParent(marker)));
+        shown.delete(opened);
+        const targets = Array.from(shown, (layer) => layer?.getElement()).filter(Boolean);
+        const target = Array.from(element.querySelectorAll('.lec-marker, .lec-cluster')).find((candidate) => {
+            if (!targets.includes(candidate)) {
+                return false;
+            }
+            const box = candidate.getBoundingClientRect();
+            const x = box.left + box.width / 2;
+            const y = box.top + box.height / 2;
+
+            return x >= frame.left && y >= frame.top && x <= frame.right && y <= frame.bottom;
+        });
+
+        if (target) {
+            opened = null;
+            window.clearTimeout(timer);
+            target.focus({ preventScroll: true });
+        }
+    };
+
+    // Animated, the new pins are drawn when the cluster's animation ends; still, when the map stops.
+    if (animated) {
+        cluster.on('animationend', () => window.requestAnimationFrame(focusInside));
+    } else {
+        map.on('moveend', () => window.requestAnimationFrame(focusInside));
+    }
+    cluster.on('spiderfied', () => window.requestAnimationFrame(focusInside));
 }
 
 /** Cluster circles are 32 px. */

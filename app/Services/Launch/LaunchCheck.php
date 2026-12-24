@@ -21,6 +21,7 @@ use App\Repositories\UserRepository;
 use App\Services\Affiliates\AffiliateLinks;
 use App\Services\Settings\Settings;
 use App\Services\Sources\SourceHealth;
+use App\Support\AdCategories;
 use Carbon\CarbonImmutable;
 
 /**
@@ -32,6 +33,9 @@ final readonly class LaunchCheck
 {
     /** How far ahead an area needs a listed event. */
     public const int EVENT_DAYS = 14;
+
+    /** The main category pages a category sponsor must cover (AdCategories keys). */
+    private const array CATEGORY_PAGES = ['eat', 'stay', 'do'];
 
     public function __construct(
         private Settings $settings,
@@ -159,7 +163,7 @@ final readonly class LaunchCheck
             return self::fail('Fresh data in every area', 'No areas yet');
         }
 
-        $until = CarbonImmutable::now((string) config('lec.display_timezone'))->addDays(self::EVENT_DAYS);
+        $until = CarbonImmutable::now()->utc()->addDays(self::EVENT_DAYS);
         $gaps = [];
 
         foreach ($areas as $area) {
@@ -190,16 +194,36 @@ final readonly class LaunchCheck
     }
 
     /**
-     * Every slot has an ad running today for every area.
+     * Every slot has an ad running today for every area, and the category
+     * sponsor slot one for each main category page (Eat, Stay, Things to do).
      */
     private function ownAds(): LaunchCheckResult
     {
         $today = CarbonImmutable::now((string) config('lec.display_timezone'))->startOfDay();
-        $empty = array_filter(AdSlot::cases(), fn (AdSlot $slot): bool => $this->ads->pick($slot, [], $today) === null);
+        $gaps = [];
 
-        return $empty === []
+        foreach (AdSlot::cases() as $slot) {
+            if ($slot !== AdSlot::CategorySponsor) {
+                if ($this->ads->pick($slot, [], $today) === null) {
+                    $gaps[] = $slot->label();
+                }
+
+                continue;
+            }
+
+            $uncovered = array_values(array_filter(self::CATEGORY_PAGES, fn (string $key): bool => $this->ads->pick($slot, [], $today, [$key]) === null));
+
+            if ($uncovered !== []) {
+                $labels = array_map(fn (string $key): string => AdCategories::options()[$key], $uncovered);
+                $gaps[] = count($uncovered) === count(self::CATEGORY_PAGES) && $this->ads->pick($slot, [], $today, AdCategories::keys()) === null
+                    ? $slot->label()
+                    : $slot->label().' ('.implode(', ', $labels).')';
+            }
+        }
+
+        return $gaps === []
             ? self::pass('Own ads in every slot')
-            : self::warn('Own ads in every slot', implode(', ', array_map(fn (AdSlot $slot): string => $slot->label(), $empty)));
+            : self::warn('Own ads in every slot', implode(', ', $gaps));
     }
 
     private function affiliatePrograms(): LaunchCheckResult
