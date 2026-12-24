@@ -20,6 +20,12 @@ final readonly class SnsMessageVerifier
 {
     public const string HOST_PATTERN = '/^sns\.[a-z0-9-]+\.amazonaws\.com$/';
 
+    /** The path of an SNS signing certificate. */
+    public const string CERTIFICATE_PATH_PATTERN = '/^\/SimpleNotificationService-[a-f0-9]+\.pem$/';
+
+    /** How long a certificate that could not be fetched is not asked for again. */
+    public const int FAILED_FETCH_MINUTES = 5;
+
     /** The fields signed for each message type, in AWS's order. */
     private const array SIGNED_FIELDS = [
         'Notification' => ['Message', 'MessageId', 'Subject', 'Timestamp', 'TopicArn', 'Type'],
@@ -27,7 +33,7 @@ final readonly class SnsMessageVerifier
         'UnsubscribeConfirmation' => ['Message', 'MessageId', 'SubscribeURL', 'Timestamp', 'Token', 'TopicArn', 'Type'],
     ];
 
-    /** Fields that may be left out (only a Notification's Subject). */
+    /** Fields that may be left out or null (only a Notification's Subject), as the AWS SDK reads them. */
     private const array OPTIONAL_FIELDS = ['Subject'];
 
     /**
@@ -38,6 +44,20 @@ final readonly class SnsMessageVerifier
         return is_string($url)
             && parse_url($url, PHP_URL_SCHEME) === 'https'
             && preg_match(self::HOST_PATTERN, (string) parse_url($url, PHP_URL_HOST)) === 1;
+    }
+
+    /**
+     * Whether a URL is an SNS signing certificate: https, an SNS host, the
+     * certificate's file name, nothing else.
+     */
+    public static function isCertificateUrl(mixed $url): bool
+    {
+        return self::isSnsUrl($url)
+            && preg_match(self::CERTIFICATE_PATH_PATTERN, (string) parse_url((string) $url, PHP_URL_PATH)) === 1
+            && parse_url((string) $url, PHP_URL_QUERY) === null
+            && parse_url((string) $url, PHP_URL_FRAGMENT) === null
+            && parse_url((string) $url, PHP_URL_USER) === null
+            && parse_url((string) $url, PHP_URL_PORT) === null;
     }
 
     /**
@@ -57,7 +77,7 @@ final readonly class SnsMessageVerifier
         if (! is_string($topic) || $topic === '' || ($message['TopicArn'] ?? null) !== $topic
             || ! is_string($type) || ! array_key_exists($type, self::SIGNED_FIELDS)
             || ! is_string($signature) || $algorithm === null
-            || ! self::isSnsUrl($message['SigningCertURL'] ?? null)) {
+            || ! self::isCertificateUrl($message['SigningCertURL'] ?? null)) {
             return false;
         }
 
@@ -83,7 +103,7 @@ final readonly class SnsMessageVerifier
             $value = $message[$field] ?? null;
 
             if (! is_string($value)) {
-                if (in_array($field, self::OPTIONAL_FIELDS, true) && ! array_key_exists($field, $message)) {
+                if (in_array($field, self::OPTIONAL_FIELDS, true) && $value === null) {
                     continue;
                 }
 
@@ -98,15 +118,25 @@ final readonly class SnsMessageVerifier
 
     private function publicKey(string $url): ?\OpenSSLAsymmetricKey
     {
-        try {
-            $pem = Cache::remember('sns-certificate:'.sha1($url), now()->addDay(), function () use ($url): string {
-                return Http::timeout(10)->get($url)->throw()->body();
-            });
-        } catch (Throwable) {
+        $cacheKey = 'sns-certificate:'.sha1($url);
+        $pem = Cache::get($cacheKey);
+
+        if (! is_string($pem)) {
+            try {
+                $pem = Http::timeout(10)->get($url)->throw()->body();
+                Cache::put($cacheKey, $pem, now()->addDay());
+            } catch (Throwable) {
+                Cache::put($cacheKey, '', now()->addMinutes(self::FAILED_FETCH_MINUTES));
+
+                return null;
+            }
+        }
+
+        if ($pem === '') {
             return null;
         }
 
-        $key = openssl_pkey_get_public((string) $pem);
+        $key = openssl_pkey_get_public($pem);
 
         return $key === false ? null : $key;
     }

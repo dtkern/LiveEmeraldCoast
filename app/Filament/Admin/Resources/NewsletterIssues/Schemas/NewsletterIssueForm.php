@@ -14,6 +14,7 @@ use App\Repositories\PlaceRepository;
 use App\Services\Newsletter\IssuePreviewUrl;
 use App\Services\Newsletter\NewsletterWeek;
 use App\Services\Settings\Settings;
+use Carbon\CarbonInterface;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -93,11 +94,26 @@ final class NewsletterIssueForm
     }
 
     /**
-     * "Built Wed 12:00 pm", or when it will build.
+     * Where the issue stands: "Sent Thu 6:14 am", "Sending since …",
+     * "Skipped: …", "Built Wed 12:00 pm", or when it will build.
      */
     public static function buildState(?NewsletterIssue $record): string
     {
         $timezone = (string) config('lec.display_timezone');
+        $at = fn (?CarbonInterface $moment): string => $moment?->setTimezone($timezone)->format('D g:i a') ?? '';
+
+        $state = match ($record?->status) {
+            IssueStatus::Sending => 'Sending since '.$at($record->send_started_at),
+            IssueStatus::Sent => 'Sent '.$at($record->sent_at),
+            IssueStatus::Stopped => 'Stopped part way. Nobody else gets it this week.',
+            IssueStatus::Skipped => 'Skipped: '.($record->skip_reason ?? 'not sent'),
+            IssueStatus::Paused => $record->send_started_at !== null ? 'Paused part way. Resume to send it to the readers who have not had it.' : null,
+            default => null,
+        };
+
+        if ($state !== null) {
+            return $state;
+        }
 
         if ($record?->built_at !== null) {
             return 'Built '.$record->built_at->setTimezone($timezone)->format('D g:i a');

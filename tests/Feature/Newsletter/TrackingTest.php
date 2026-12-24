@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\AdSlot;
 use App\Enums\DeliveryStatus;
+use App\Models\Area;
 use App\Models\HouseAd;
 use App\Models\NewsletterClick;
 use App\Models\NewsletterDelivery;
@@ -12,6 +13,7 @@ use App\Models\Subscriber;
 use App\Repositories\NewsletterDeliveryRepository;
 use App\Services\Newsletter\TrackedLinks;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
 
 beforeEach(function (): void {
     $this->travelTo(CarbonImmutable::parse('2027-01-07 12:00:00', 'UTC'));
@@ -65,6 +67,22 @@ it('records a click and redirects to the signed target', function (): void {
         ->and($click->clicked_at->toDateTimeString())->toBe('2027-01-07 12:00:00');
 });
 
+it('counts the same link once a minute for a delivery, however often it is opened', function (): void {
+    $links = new TrackedLinks($this->delivery);
+    $market = relativeOf($links->to('https://liveemeraldcoast.test/events/harbor-market', 'event:12'));
+    $eat = relativeOf($links->to('https://liveemeraldcoast.test/eat', 'see-all'));
+
+    foreach (range(1, 5) as $ignored) {
+        $this->get($market)->assertRedirect('https://liveemeraldcoast.test/events/harbor-market');
+    }
+    $this->get($eat)->assertRedirect('https://liveemeraldcoast.test/eat');
+    expect(NewsletterClick::query()->count())->toBe(2);
+
+    $this->travel(61)->seconds();
+    $this->get($market)->assertRedirect('https://liveemeraldcoast.test/events/harbor-market');
+    expect(NewsletterClick::query()->where('link_key', 'event:12')->count())->toBe(2);
+});
+
 it('refuses a click whose target was changed', function (): void {
     $link = relativeOf((new TrackedLinks($this->delivery))->to('https://liveemeraldcoast.test/eat', 'see-all'));
     $tampered = str_replace(urlencode('https://liveemeraldcoast.test/eat'), urlencode('https://evil.test'), $link);
@@ -100,6 +118,7 @@ it('records which own ad a click came from', function (): void {
     expect(NewsletterClick::query()->sole()->house_ad_id)->toBe($ad->id);
 
     $ad->delete();
+    $this->travel(61)->seconds();
     $this->get($link)->assertRedirect('https://example.com/offer');
     expect(NewsletterClick::query()->whereNull('house_ad_id')->count())->toBe(2);
 });
@@ -123,6 +142,7 @@ it('counts an issue\'s numbers', function (): void {
     $this->get(relativeOf((string) (new TrackedLinks($opened))->openPixel()));
     $this->get(relativeOf((string) (new TrackedLinks($opened))->openPixel()));
     $this->get(relativeOf((new TrackedLinks($clicked))->to('https://liveemeraldcoast.test/eat', 'see-all')));
+    $this->travel(61)->seconds();
     $this->get(relativeOf((new TrackedLinks($clicked))->to('https://liveemeraldcoast.test/eat', 'see-all')));
     $this->get(relativeOf((new TrackedLinks($clicked))->to('https://liveemeraldcoast.test/events/a', 'event:1')));
     $clicked->update(['unsubscribed_at' => now()]);
@@ -162,4 +182,18 @@ it('starts no session for an open or a click', function (): void {
 
     expect($open->headers->getCookies())->toBe([])
         ->and($click->headers->getCookies())->toBe([]);
+});
+
+it('keeps an area that a delivery was sent for', function (): void {
+    $area = Area::factory()->create();
+    NewsletterDelivery::factory()->create(['home_area_id' => $area->id]);
+
+    expect(fn () => $area->delete())->toThrow(QueryException::class);
+    expect(Area::query()->whereKey($area->id)->exists())->toBeTrue();
+});
+
+it('ties a click to its delivery', function (): void {
+    $this->get(relativeOf((new TrackedLinks($this->delivery))->to('https://liveemeraldcoast.test/eat', 'see-all')));
+
+    expect(NewsletterClick::query()->sole()->delivery->is($this->delivery))->toBeTrue();
 });

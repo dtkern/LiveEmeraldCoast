@@ -79,6 +79,6 @@ final class SendNewsletterBatchJob implements ShouldQueue
      */
     public function failed(?Throwable $exception): void
     {
-        app(HaltSendingAction::class)->execute($this->issueId, $exception?->getMessage() ?? 'unknown error');
+        app(HaltSendingAction::class)->execute($this->issueId, 'The mail server refused it after three tries: '.($exception?->getMessage() ?? 'unknown error'));
     }
 }

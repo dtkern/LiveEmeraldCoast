@@ -1,33 +1,38 @@
-# Phase 2 (the newsletter): deferred minors and owner tasks
+# Phase 2 (the newsletter): what is left
 
-None of these blocks the phase. The final whole-branch review adds its leftovers under "From the review".
+Every code item from the build and the final review was fixed on 2026-12-24 (see "Done" below). What is left needs Amazon SES or the owner.
 
-## Owner tasks before the first real issue
+## Waiting on Amazon SES
 
-1. **Amazon SES.** Follow runbook section 9: the AWS account in us-east-1, the verified `news.liveemeraldcoast.com` domain (DKIM, MAIL FROM, DMARC), SMTP credentials and `LEC_NEWSLETTER_*` in `.env`, the SNS topic and the `lec-newsletter` configuration set, and production access.
-2. **The postal address** in Settings → Newsletter. Every issue prints it, and `lec:launch:check` blocks without it while the newsletter is on.
-3. **Own ads for both newsletter slots** in Ads → Own ads: "Newsletter home-area sponsor" and "Newsletter extra-area sponsor". Without them the issue just has no sponsored card.
-4. **The privacy page.** New installs get this sentence under the newsletter part: "Our newsletter counts opens with a small image and counts clicks on its links, to learn what readers find useful. You can unsubscribe from any issue with one click." The installer never changes a page that already exists. If the privacy page is already installed, add the sentence by hand in Pages → Privacy policy.
-5. **The outlook beach per area.** Each area's weekend outlook reads one beach, picked by default when the areas were set up. Check each in Areas and change it if another beach suits the area better.
+1. **The AWS and SES setup.** Follow runbook section 9:
+   - the AWS account in us-east-1;
+   - the verified `news.liveemeraldcoast.com` domain (DKIM, MAIL FROM, DMARC);
+   - SMTP credentials and `LEC_NEWSLETTER_*` in `.env`;
+   - the SNS topic and the `lec-newsletter` configuration set;
+   - production access.
+2. **The first real send, checked end to end:** the delivery and bounce reports arriving at `/newsletter/ses`, and `lec:launch:check` showing ✅ Newsletter an hour after it.
 
-## Found while building
+## Owner tasks
 
-1. **A sent issue's page still says "Built …"** under Build state, and still offers "Send me a test". Showing "Sent Thu 12:59 pm" would read better once the issue is over.
-2. **Coverage gaps worth a test** (the total is 97.1 %): `SesReportController` lines 42–45 (82 %), `NewsletterClick` (75 %), and the `EditNewsletterIssue` actions at lines 132–135 and 152.
+1. **The postal address** in Settings → Newsletter. Every issue prints it, and the launch check blocks without it while the newsletter is on.
+2. **Own ads for both newsletter slots** in Ads → Own ads: "Newsletter home-area sponsor" and "Newsletter extra-area sponsor". Without them the issue just has no sponsored card.
+3. **The privacy page.** New installs get this sentence under the newsletter part: "Our newsletter counts opens with a small image and counts clicks on its links, to learn what readers find useful. You can unsubscribe from any issue with one click." The installer never changes a page that already exists. If the privacy page is already installed on the server, add the sentence by hand in Pages → Privacy policy.
+4. **The outlook beach per area.** Check each area's "Beach for the newsletter outlook" in Areas, and change it where another beach suits the area better.
 
-## From the review
+## Done (2026-12-24)
 
-1. **Resume after the send time.** `ResumeIssueAction` doesn't check the time. The spec says a paused issue can be resumed until its send time and stays skipped after that. Here, resuming between the send time and noon sends at once (catch-up), while the notice says "It goes out at the send time." Either refuse after `sendAt`, or reword the notice.
-2. **State changes aren't atomic.** Pause, Resume, Stop, Finish and Build use a plain `update()` instead of `NewsletterIssueRepository::transition()`. A Stop racing the last batch's Finish can end as Sent. A Rebuild racing the 06:00 start can put a Sending issue back to Ready. The unique delivery key still prevents double mail. Move them to `transition()`.
-3. **An issue can still stay Sending forever** if a batch dies for a reason other than the mail server, for example a timeout. Add a tick or launch-check warning for an issue that has been Sending for over an hour.
-4. **The SNS verifier:**
-   - `"Subject": null` is rejected where AWS treats null as absent;
-   - failed certificate fetches aren't cached, so forged posts with random `sns.*.amazonaws.com` hosts can each hold a worker for up to 10 s.
-   
-   Treat null as missing, require the path to match `/SimpleNotificationService-[a-f0-9]+\.pem`, and cache failures briefly.
-5. **No throttle on clicks.** Replaying one valid `/newsletter/c/…` link adds a row on every hit. Add a modest throttle, or count a delivery, link and minute once.
-6. **Links inside owner notes aren't counted.** `partials/note.blade.php` prints them as written, and a relative link from the editor would break in mail. Send them through `$links->to()`.
-7. **The launch check doesn't name a missing `LEC_NEWSLETTER_SES_CONFIGURATION_SET`.** Without it SES publishes no events. "No SES reports yet" catches it only an hour after the first send.
-8. **Two docblocks are stacked** above `PlaceRepository::searchListedInTowns` (`PlaceRepository.php:173`).
-9. **Areas can't be deleted after the first issue anyway.** Every issue has a row per area with a RESTRICT key, so leaving `newsletter_deliveries.home_area_id` without a foreign key buys nothing. The site has no area delete, so this changes nothing today.
-10. **The soft-bounce count isn't an atomic increment.** Two reports for one reader handled at the same moment can count once.
+- **Resuming:** a paused week can't be resumed after its send time; it stays skipped. An issue the mail server stopped part way can be resumed until Thursday noon, and goes on with the readers who haven't had it.
+- **State changes are atomic.** Pause, Resume, Stop and Finish go through `transition()`. The build checks the issue's status on the locked row.
+- **A stalled send** (no copy out for 30 minutes) is paused, and the owner is told.
+- **The SNS check:**
+  - a null Subject reads as missing;
+  - only `/SimpleNotificationService-<hex>.pem` certificates are fetched;
+  - a failed fetch isn't retried for 5 minutes.
+- **Clicks:** the same link of a delivery counts once a minute.
+- **Links inside owner notes** go through the click counter, and paths become absolute.
+- **The launch check** names a missing `LEC_NEWSLETTER_SES_CONFIGURATION_SET`.
+- **Soft bounces** are added in the database itself.
+- **A delivery's home area** is a RESTRICT foreign key.
+- **The stacked docblock** in `PlaceRepository` is fixed.
+- **The issue page says where a sent, sending, stopped, skipped or halted issue stands.** "Send me a test" stays on every issue, so the owner can get a copy of what went out.
+- **Coverage gaps** in the SES report controller, the click model and the tick are covered.

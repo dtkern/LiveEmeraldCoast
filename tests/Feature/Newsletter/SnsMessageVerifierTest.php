@@ -63,3 +63,32 @@ it('fetches the certificate once a day', function (): void {
     $verifier->verify(snsMessage('notification'));
     Http::assertSentCount(2);
 });
+
+it('treats a null subject like a missing one, as the AWS SDK does', function (): void {
+    expect(app(SnsMessageVerifier::class)->verify([...snsMessage('notification'), 'Subject' => null]))->toBeTrue();
+});
+
+it('fetches only SNS signing certificates, by their path', function (string $path): void {
+    Http::fake(['*' => Http::response(snsSigningKey()['pem'])]);
+
+    expect(app(SnsMessageVerifier::class)->verify(snsMessage('notification', ['SigningCertURL' => 'https://sns.us-east-1.amazonaws.com'.$path])))->toBeFalse();
+    Http::assertNothingSent();
+})->with([
+    'another file' => ['/uploads/cert.pem'],
+    'a query' => ['/SimpleNotificationService-1a.pem?x=1'],
+    'a deeper path' => ['/a/SimpleNotificationService-1a.pem'],
+]);
+
+it('remembers a certificate it could not fetch for a few minutes', function (): void {
+    Http::fake(['*' => Http::response('', 500)]);
+    $verifier = app(SnsMessageVerifier::class);
+    $message = snsMessage('notification', ['SigningCertURL' => 'https://sns.eu-west-1.amazonaws.com/SimpleNotificationService-2.pem']);
+
+    $verifier->verify($message);
+    $verifier->verify($message);
+    Http::assertSentCount(1);
+
+    $this->travel(SnsMessageVerifier::FAILED_FETCH_MINUTES + 1)->minutes();
+    $verifier->verify($message);
+    Http::assertSentCount(2);
+});

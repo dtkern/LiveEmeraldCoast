@@ -62,6 +62,18 @@ final class NewsletterDeliveryRepository
     }
 
     /**
+     * Whether this delivery's link was clicked after the given moment.
+     */
+    public function clickedSince(NewsletterDelivery $delivery, string $key, \DateTimeInterface $since): bool
+    {
+        return NewsletterClick::query()
+            ->where('newsletter_delivery_id', $delivery->id)
+            ->where('link_key', mb_substr($key, 0, 64))
+            ->where('clicked_at', '>', $since)
+            ->exists();
+    }
+
+    /**
      * Records a click. An ad that has since been deleted is recorded as no ad.
      */
     public function recordClick(NewsletterDelivery $delivery, string $key, string $url, ?int $houseAdId): NewsletterClick

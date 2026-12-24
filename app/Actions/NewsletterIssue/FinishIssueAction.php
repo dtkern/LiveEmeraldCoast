@@ -18,10 +18,8 @@ final readonly class FinishIssueAction
 
     public function execute(NewsletterIssue $issue): NewsletterIssue
     {
-        if ($issue->status !== IssueStatus::Sending) {
-            return $issue;
-        }
+        $this->issues->transition($issue, [IssueStatus::Sending], ['status' => IssueStatus::Sent, 'sent_at' => now()]);
 
-        return $this->issues->update($issue, ['status' => IssueStatus::Sent, 'sent_at' => now()]);
+        return $issue;
     }
 }

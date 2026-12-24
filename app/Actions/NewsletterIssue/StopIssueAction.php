@@ -19,10 +19,10 @@ final readonly class StopIssueAction
 
     public function execute(NewsletterIssue $issue): NewsletterIssue
     {
-        if ($issue->status !== IssueStatus::Sending) {
+        if (! $this->issues->transition($issue, [IssueStatus::Sending], ['status' => IssueStatus::Stopped])) {
             throw new DomainException("The issue for {$issue->sends_on->toDateString()} is {$issue->status->label()}: only an issue that is sending can be stopped.");
         }
 
-        return $this->issues->update($issue, ['status' => IssueStatus::Stopped]);
+        return $issue;
     }
 }

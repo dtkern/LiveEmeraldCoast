@@ -81,6 +81,21 @@ final class NewsletterIssueRepository
             ->first();
     }
 
+    /**
+     * Issues still marked sending that sent no copy since the given moment
+     * (and started before it).
+     *
+     * @return Collection<int, NewsletterIssue>
+     */
+    public function stalledSending(CarbonImmutable $since): Collection
+    {
+        return NewsletterIssue::query()
+            ->where('status', IssueStatus::Sending)
+            ->where('send_started_at', '<', $since)
+            ->whereDoesntHave('deliveries', fn ($query) => $query->where('sent_at', '>=', $since))
+            ->get();
+    }
+
     public function findBySendsOn(CarbonImmutable $sendsOn): ?NewsletterIssue
     {
         return NewsletterIssue::query()->whereDate('sends_on', $sendsOn->toDateString())->first();

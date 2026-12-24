@@ -18,10 +18,10 @@ final readonly class PauseIssueAction
 
     public function execute(NewsletterIssue $issue): NewsletterIssue
     {
-        if ($issue->status !== IssueStatus::Built) {
+        if (! $this->issues->transition($issue, [IssueStatus::Built], ['status' => IssueStatus::Paused])) {
             throw new DomainException("The issue for {$issue->sends_on->toDateString()} is {$issue->status->label()}: only a Ready issue can be paused.");
         }
 
-        return $this->issues->update($issue, ['status' => IssueStatus::Paused]);
+        return $issue;
     }
 }

@@ -222,8 +222,8 @@ final readonly class LaunchCheck
     }
 
     /**
-     * Off is worth a look; on without a postal address, with the log mailer
-     * or without the SNS topic blocks; an issue sent over an hour ago that
+     * Off is worth a look; on without a postal address, with the log mailer,
+     * or without the SNS topic or the SES configuration set blocks; an issue sent over an hour ago that
      * SES reported nothing for means the report link is broken.
      */
     private function newsletter(): LaunchCheckResult
@@ -236,6 +236,7 @@ final readonly class LaunchCheck
             'No postal address (Settings → Newsletter)' => ! filled($this->settings->get('newsletter.postal_address')),
             'LEC_NEWSLETTER_MAILER is log' => config('lec.newsletter.mailer') === 'log',
             'Set LEC_NEWSLETTER_SNS_TOPIC_ARN' => ! filled(config('lec.newsletter.sns_topic_arn')),
+            'Set LEC_NEWSLETTER_SES_CONFIGURATION_SET' => ! filled(config('lec.newsletter.configuration_set')),
         ]));
 
         if ($missing !== []) {

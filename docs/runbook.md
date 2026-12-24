@@ -241,4 +241,6 @@ The weekly newsletter goes out through Amazon SES. Sign-up mail stays on the mai
    The answer usually comes within a day.
 6. **Switch it on.** In the dashboard, set the postal address in **Settings → Newsletter** (the law asks for one in every issue), then switch on "Send the weekly newsletter". Run `lec:launch:check`: the Newsletter line should be ✅.
 
+**If a send stops.** When the mail server refuses the issue after three tries, or no copy goes out for 30 minutes, the issue pauses and you get an email saying how many readers got it. Fix what it names (usually the SMTP credentials or the SES quota), then press **Resume** on the issue before Thursday noon. It goes on with the readers who haven't had it, and nobody gets it twice.
+
 After the first issue goes out, check its numbers on the issue's page in Newsletter → Issues. If `lec:launch:check` shows "No SES reports yet" an hour after a send, the SNS subscription of step 4 isn't delivering: check that it shows "Confirmed" and that the configuration set's destination lists Delivery, Bounce and Complaint.

@@ -12,7 +12,8 @@ use App\Repositories\UserRepository;
 use Illuminate\Support\Facades\Log;
 
 /**
- * A send the mail server stopped: the issue goes from Sending to Paused, so
+ * A send that stopped (the mail server refused it, or nothing went out for a
+ * while): the issue goes from Sending to Paused, so
  * the owner can resume it once the server is back (the readers who got it
  * are not mailed again), and the owner hears how far it got. An issue that
  * is no longer sending is left as it is.

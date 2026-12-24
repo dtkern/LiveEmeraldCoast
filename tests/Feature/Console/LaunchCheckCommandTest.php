@@ -81,6 +81,7 @@ function readySite(): void
     config([
         'lec.newsletter.mailer' => 'ses_smtp',
         'lec.newsletter.sns_topic_arn' => 'arn:aws:sns:us-east-1:123456789012:lec-newsletter',
+        'lec.newsletter.configuration_set' => 'lec-newsletter',
     ]);
     launchSetting('newsletter.postal_address', '123 Main St, Destin, FL 32541');
     launchSetting('newsletter.on', true);
@@ -239,7 +240,8 @@ it('fails a newsletter that is on but not set up, naming what is missing', funct
         'address' => launchSetting('newsletter.postal_address', ''),
         'mailer' => config(['lec.newsletter.mailer' => 'log']),
         'topic' => config(['lec.newsletter.sns_topic_arn' => null]),
-        'all' => [launchSetting('newsletter.postal_address', null), config(['lec.newsletter.mailer' => 'log', 'lec.newsletter.sns_topic_arn' => ''])],
+        'set' => config(['lec.newsletter.configuration_set' => '']),
+        'all' => [launchSetting('newsletter.postal_address', null), config(['lec.newsletter.mailer' => 'log', 'lec.newsletter.sns_topic_arn' => '', 'lec.newsletter.configuration_set' => null])],
     };
 
     $lines = launchCheckLines($exit);
@@ -251,7 +253,8 @@ it('fails a newsletter that is on but not set up, naming what is missing', funct
     'no postal address' => ['address', '❌ Newsletter — No postal address (Settings → Newsletter)'],
     'mail to the log' => ['mailer', '❌ Newsletter — LEC_NEWSLETTER_MAILER is log'],
     'no SNS topic' => ['topic', '❌ Newsletter — Set LEC_NEWSLETTER_SNS_TOPIC_ARN'],
-    'nothing set' => ['all', '❌ Newsletter — No postal address (Settings → Newsletter), LEC_NEWSLETTER_MAILER is log, Set LEC_NEWSLETTER_SNS_TOPIC_ARN'],
+    'no configuration set' => ['set', '❌ Newsletter — Set LEC_NEWSLETTER_SES_CONFIGURATION_SET'],
+    'nothing set' => ['all', '❌ Newsletter — No postal address (Settings → Newsletter), LEC_NEWSLETTER_MAILER is log, Set LEC_NEWSLETTER_SNS_TOPIC_ARN, Set LEC_NEWSLETTER_SES_CONFIGURATION_SET'],
 ]);
 
 it('warns when an issue went out over an hour ago and SES reported nothing', function (): void {

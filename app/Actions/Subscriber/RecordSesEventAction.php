@@ -78,9 +78,9 @@ final readonly class RecordSesEventAction
         }
 
         $this->deliveries->update($delivery, ['status' => DeliveryStatus::SoftBounced, 'bounced_at' => now()]);
-        $subscriber = $this->subscribers->update($delivery->subscriber, ['soft_bounce_count' => $delivery->subscriber->soft_bounce_count + 1]);
+        $subscriber = $delivery->subscriber;
 
-        if ($subscriber->soft_bounce_count >= self::SOFT_BOUNCE_LIMIT) {
+        if ($this->subscribers->addSoftBounce($subscriber) >= self::SOFT_BOUNCE_LIMIT) {
             $this->suppress->execute($subscriber, SuppressionReason::SoftBounces);
         }
     }

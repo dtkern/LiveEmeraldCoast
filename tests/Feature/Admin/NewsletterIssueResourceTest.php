@@ -172,6 +172,42 @@ it('pauses, resumes and stops through the header actions in the right states onl
         ->assertActionHidden('resume');
 });
 
+it('says where an issue stands once it is sending or over', function (array $attributes, string $state): void {
+    $issue = builtIssue();
+    $issue->update($attributes);
+
+    Livewire::test(EditNewsletterIssue::class, ['record' => $issue->id])->assertSee($state);
+})->with([
+    'sending' => [['status' => IssueStatus::Sending, 'send_started_at' => '2027-01-07 12:00:00'], 'Sending since Thu 6:00 am'],
+    'sent' => [['status' => IssueStatus::Sent, 'send_started_at' => '2027-01-07 12:00:00', 'sent_at' => '2027-01-07 12:14:00'], 'Sent Thu 6:14 am'],
+    'stopped' => [['status' => IssueStatus::Stopped, 'send_started_at' => '2027-01-07 12:00:00'], 'Stopped part way. Nobody else gets it this week.'],
+    'skipped' => [['status' => IssueStatus::Skipped, 'skip_reason' => 'Not sent by Thursday noon'], 'Skipped: Not sent by Thursday noon'],
+    'halted' => [['status' => IssueStatus::Paused, 'send_started_at' => '2027-01-07 12:00:00'], 'Paused part way. Resume to send it to the readers who have not had it.'],
+]);
+
+it('says a resumed issue that stopped part way goes on with the rest', function (): void {
+    $issue = builtIssue();
+    $issue->update(['status' => IssueStatus::Paused, 'send_started_at' => '2027-01-07 12:00:00']);
+
+    Livewire::test(EditNewsletterIssue::class, ['record' => $issue->id])
+        ->callAction('resume')
+        ->assertNotified("Resumed. It goes on within a minute with the readers who haven't had it.");
+
+    expect($issue->fresh()->status)->toBe(IssueStatus::Built);
+});
+
+it('tells the owner a paused week can no longer be resumed after its send time', function (): void {
+    $issue = builtIssue();
+    $issue->update(['status' => IssueStatus::Paused]);
+    $this->travelTo(CarbonImmutable::parse('2027-01-07 07:00', 'America/Chicago'));
+
+    Livewire::test(EditNewsletterIssue::class, ['record' => $issue->id])
+        ->callAction('resume')
+        ->assertNotified("It's past the send time, so this week's issue stays paused and is skipped at noon.");
+
+    expect($issue->fresh()->status)->toBe(IssueStatus::Paused);
+});
+
 it('rebuilds the picks on demand', function (): void {
     $issue = builtIssue();
     $this->travel(1)->hours();

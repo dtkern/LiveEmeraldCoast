@@ -170,9 +170,6 @@ final class PlaceRepository
     }
 
     /**
-     * The listed place with this id, or null.
-     */
-    /**
      * Listed places in the towns whose name contains the text, by name, as
      * id => "Name (Town)": the dashboard's place search.
      *
@@ -202,6 +199,9 @@ final class PlaceRepository
         return $this->listed()->whereKey($id)->whereIn('town_id', $townIds)->exists();
     }
 
+    /**
+     * The listed place with this id, or null.
+     */
     public function findListed(int $id): ?Place
     {
         return $this->listed()->whereKey($id)->first();

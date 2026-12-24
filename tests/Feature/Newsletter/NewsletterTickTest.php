@@ -7,15 +7,18 @@ use App\Actions\NewsletterIssue\PauseIssueAction;
 use App\Actions\Setting\SaveSettingsAction;
 use App\Enums\IssueStatus;
 use App\Mail\NewsletterIssueMail;
+use App\Models\NewsletterDelivery;
 use App\Models\NewsletterIssue;
 use App\Models\Subscriber;
 use App\Models\User;
 use App\Notifications\NewsletterPreviewReady;
+use App\Notifications\NewsletterSendFailed;
 use App\Notifications\NewsletterSkipped;
 use App\Orchestrators\NewsletterTick;
 use App\Services\Newsletter\NewsletterWeek;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Sleep;
@@ -226,4 +229,39 @@ it('runs every minute from the scheduler, one tick at a time', function (): void
     $this->travelTo(CarbonImmutable::parse('2027-01-06 12:00', 'America/Chicago'));
     $this->artisan('lec:newsletter:run')->assertSuccessful();
     expect(weeksIssue()->status)->toBe(IssueStatus::Built);
+});
+
+it('pauses a send that stopped moving and tells the owner', function (bool $on): void {
+    app(SaveSettingsAction::class)->execute(['newsletter.on' => $on]);
+    $issue = NewsletterIssue::factory()->built()->create(['sends_on' => '2027-01-07', 'status' => IssueStatus::Sending, 'send_started_at' => CarbonImmutable::parse('2027-01-07 06:00', 'America/Chicago')->utc()]);
+    NewsletterDelivery::factory()->create(['newsletter_issue_id' => $issue->id, 'sent_at' => CarbonImmutable::parse('2027-01-07 06:01', 'America/Chicago')->utc()]);
+
+    tickAt('2027-01-07 06:31');
+    expect($issue->fresh()->status)->toBe(IssueStatus::Sending);
+
+    tickAt('2027-01-07 06:32');
+
+    expect($issue->fresh()->status)->toBe(IssueStatus::Paused);
+    Notification::assertSentTo($this->owner, NewsletterSendFailed::class, fn (NewsletterSendFailed $notification): bool => str_contains(implode("\n", $notification->toMail($this->owner)->introLines), 'No copy went out for 30 minutes')
+        && str_contains(implode("\n", $notification->toMail($this->owner)->introLines), '1 reader got it'));
+})->with(['newsletter on' => [true], 'newsletter switched off mid-send' => [false]]);
+
+it('leaves a send alone while copies keep going out', function (): void {
+    $issue = NewsletterIssue::factory()->built()->create(['sends_on' => '2027-01-07', 'status' => IssueStatus::Sending, 'send_started_at' => CarbonImmutable::parse('2027-01-07 06:00', 'America/Chicago')->utc()]);
+    NewsletterDelivery::factory()->create(['newsletter_issue_id' => $issue->id, 'sent_at' => CarbonImmutable::parse('2027-01-07 08:50', 'America/Chicago')->utc()]);
+
+    tickAt('2027-01-07 09:00');
+
+    expect($issue->fresh()->status)->toBe(IssueStatus::Sending);
+    Notification::assertNothingSent();
+});
+
+it('builds and logs it when there is no owner to tell', function (): void {
+    User::query()->delete();
+    Log::spy();
+
+    tickAt('2027-01-06 12:00');
+
+    expect(weeksIssue())->status->toBe(IssueStatus::Built);
+    Log::shouldHaveReceived('warning')->with('Newsletter: no owner to tell', ['notification' => NewsletterPreviewReady::class]);
 });

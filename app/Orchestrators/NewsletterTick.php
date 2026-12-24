@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Orchestrators;
 
 use App\Actions\NewsletterIssue\BuildIssueAction;
+use App\Actions\NewsletterIssue\HaltSendingAction;
 use App\Actions\NewsletterIssue\OpenIssueAction;
 use App\Actions\NewsletterIssue\SkipIssueAction;
 use App\Enums\IssueStatus;
@@ -34,6 +35,9 @@ use Illuminate\Support\Facades\Log;
  * ahead) counts as not built: it is built again then, so new events are in
  * it and the owner gets the preview.
  *
+ * Before all that, whether or not the newsletter is on, a send that has had
+ * no copy out for STALL_MINUTES is paused and the owner told.
+ *
  * Each step moves the issue to a state the step no longer matches, so a
  * second tick (or a scheduler that was down and catches up) does each once.
  */
@@ -43,6 +47,9 @@ final readonly class NewsletterTick
 
     public const string REASON_LATE = 'Not sent by Thursday noon';
 
+    /** A send with no copy out for this long has stalled: it is paused and the owner told. */
+    public const int STALL_MINUTES = 30;
+
     public function __construct(
         private Settings $settings,
         private NewsletterIssueRepository $issues,
@@ -51,10 +58,15 @@ final readonly class NewsletterTick
         private BuildIssueAction $build,
         private SkipIssueAction $skip,
         private SendIssueOrchestrator $send,
+        private HaltSendingAction $halt,
     ) {}
 
     public function run(CarbonImmutable $now): void
     {
+        foreach ($this->issues->stalledSending($now->subMinutes(self::STALL_MINUTES)) as $stalled) {
+            $this->halt->execute($stalled->id, 'No copy went out for '.self::STALL_MINUTES.' minutes.');
+        }
+
         if (! (bool) $this->settings->get('newsletter.on')) {
             return;
         }

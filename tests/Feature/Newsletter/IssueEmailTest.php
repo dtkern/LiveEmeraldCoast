@@ -229,6 +229,20 @@ it('writes the plain-text part without HTML escapes, so its links and names read
         ->not->toContain('&#039;');
 });
 
+it('sends the links in a note through the click counter, making a relative one absolute', function (): void {
+    $issue = app(BuildIssueAction::class)->execute(NewsletterWeek::upcoming(CarbonImmutable::now()));
+    $issue->update(['note_html' => '<p>See <a href="https://example.com/fireworks?a=1&amp;b=2">the show</a>, <a href="/events/harbor-market">the market</a> and <a href="mailto:hi@example.com">write us</a>.</p>']);
+    $links = new LongLinks;
+
+    $html = issueMail($this->scene, [], $links, $issue)->render();
+
+    expect($html)
+        ->toContain('href="'.e($links->to('https://example.com/fireworks?a=1&b=2', 'note')).'"')
+        ->toContain('href="'.e($links->to(rtrim((string) config('app.url'), '/').'/events/harbor-market', 'note')).'"')
+        ->toContain('href="mailto:hi@example.com"')
+        ->not->toContain('href="/events/harbor-market"');
+});
+
 it('carries the one-click unsubscribe headers', function (): void {
     $mail = issueMail($this->scene, [], new LongLinks);
     $headers = $mail->headers()->text;

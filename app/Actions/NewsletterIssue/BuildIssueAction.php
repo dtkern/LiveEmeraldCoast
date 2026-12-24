@@ -15,7 +15,9 @@ use Illuminate\Support\Facades\DB;
 /**
  * Builds (or rebuilds) a week's issue: opens it, writes each area's picks
  * and marks it ready. A paused issue stays paused; one that is sending,
- * sent, stopped or skipped is refused. The same data gives the same picks.
+ * sent, stopped or skipped is refused, checked on the locked row so a send
+ * starting at the same moment can't be undone. The same data gives the same
+ * picks.
  */
 final readonly class BuildIssueAction
 {
@@ -29,11 +31,13 @@ final readonly class BuildIssueAction
     {
         $issue = $this->open->execute($week);
 
-        if ($issue->status->isClosed()) {
-            throw new DomainException("The issue for {$issue->sends_on->toDateString()} is {$issue->status->label()} and can no longer be built.");
-        }
-
         return DB::transaction(function () use ($issue, $week): NewsletterIssue {
+            $issue = $this->issues->lockForUpdate($issue);
+
+            if ($issue->status->isClosed()) {
+                throw new DomainException("The issue for {$issue->sends_on->toDateString()} is {$issue->status->label()} and can no longer be built.");
+            }
+
             foreach ($this->issues->areaRows($issue) as $row) {
                 $this->issues->updateArea($row, $this->picker->forArea($row->area, $week, $row->pinned_place_id, $issue));
             }

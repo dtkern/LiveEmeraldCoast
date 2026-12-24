@@ -48,7 +48,9 @@ final class EditNewsletterIssue extends EditRecord
                 ->action(fn (PauseIssueAction $pause) => $this->run(fn () => $pause->execute($this->record), "Paused. This week's issue won't go out until you resume it.")),
             Action::make('resume')->label('Resume')->icon(Heroicon::OutlinedPlay)
                 ->visible(fn (): bool => $this->record->status === IssueStatus::Paused)
-                ->action(fn (ResumeIssueAction $resume) => $this->run(fn () => $resume->execute($this->record), 'Resumed. It goes out at the send time.')),
+                ->action(fn (ResumeIssueAction $resume) => $this->run(fn () => $resume->execute($this->record), $this->record->send_started_at === null
+                    ? 'Resumed. It goes out at the send time.'
+                    : "Resumed. It goes on within a minute with the readers who haven't had it.")),
             Action::make('stop')->label('Stop sending')->icon(Heroicon::OutlinedStop)->color('danger')
                 ->visible(fn (): bool => $this->record->status === IssueStatus::Sending)
                 ->requiresConfirmation()

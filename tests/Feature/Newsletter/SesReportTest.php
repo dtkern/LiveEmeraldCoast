@@ -13,6 +13,7 @@ use App\Models\NewsletterIssue;
 use App\Models\Subscriber;
 use App\Models\User;
 use App\Notifications\ConfirmSubscription;
+use App\Repositories\SubscriberRepository;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
@@ -205,4 +206,27 @@ it('keeps up with the reports of a send at the SES rate limit from one address',
     }
 
     expect(array_unique($statuses))->toBe([403]);
+});
+
+it('adds a soft bounce to the count as it is now, not as it was read', function (): void {
+    $subscriber = Subscriber::factory()->confirmed()->create(['soft_bounce_count' => 1]);
+    $stale = Subscriber::query()->findOrFail($subscriber->id);
+    Subscriber::query()->whereKey($subscriber->id)->update(['soft_bounce_count' => 2]);
+
+    expect(app(SubscriberRepository::class)->addSoftBounce($stale))->toBe(3)
+        ->and($subscriber->fresh()->soft_bounce_count)->toBe(3)
+        ->and($stale->soft_bounce_count)->toBe(3);
+});
+
+it('forgets a report it could not apply, so SNS retrying it is applied', function (): void {
+    $message = sesNotification('ses-complaint', $this->delivery->token, 'retry-me');
+    NewsletterDelivery::updating(fn (): never => throw new RuntimeException('database went away'));
+
+    $this->withoutExceptionHandling();
+    expect(fn () => postSns($message))->toThrow(RuntimeException::class, 'database went away');
+
+    NewsletterDelivery::flushEventListeners();
+    postSns($message)->assertOk();
+
+    expect($this->delivery->fresh()->status)->toBe(DeliveryStatus::Complained);
 });

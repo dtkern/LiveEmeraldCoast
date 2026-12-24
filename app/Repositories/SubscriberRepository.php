@@ -75,6 +75,19 @@ final class SubscriberRepository
     }
 
     /**
+     * Adds one soft bounce in the database itself (two reports at once both
+     * count) and returns the new count.
+     */
+    public function addSoftBounce(Subscriber $subscriber): int
+    {
+        Subscriber::query()->whereKey($subscriber->id)->increment('soft_bounce_count');
+        $count = (int) Subscriber::query()->whereKey($subscriber->id)->value('soft_bounce_count');
+        $subscriber->setRawAttributes([...$subscriber->getAttributes(), 'soft_bounce_count' => $count], true);
+
+        return $count;
+    }
+
+    /**
      * @param  list<int>  $areaIds
      */
     public function syncExtraAreas(Subscriber $subscriber, array $areaIds): void
