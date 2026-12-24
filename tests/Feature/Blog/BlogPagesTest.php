@@ -100,3 +100,12 @@ it('gives each page of the list its own canonical address', function (): void {
     $this->get('/blog?page=2')->assertSee('<link rel="canonical" href="'.url('/blog').'?page=2"', false);
     $this->get('/blog/category/food?page=2')->assertSee('<link rel="canonical" href="'.url('/blog/category/food').'?page=2"', false);
 });
+
+it('shows a post cover credit once', function (): void {
+    $cover = Media::factory()->create(['source' => App\Enums\MediaSource::Wikimedia, 'credit' => 'Jane Doe, CC BY 4.0, via Wikimedia Commons', 'license' => 'CC BY 4.0']);
+    $post = Post::factory()->published()->create(['cover_media_id' => $cover->id]);
+
+    $html = (string) $this->get('/blog/'.$post->slug)->assertOk()->getContent();
+
+    expect(substr_count($html, 'Jane Doe, CC BY 4.0, via Wikimedia Commons'))->toBe(1);
+});

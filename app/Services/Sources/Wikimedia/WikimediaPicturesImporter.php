@@ -62,6 +62,7 @@ final readonly class WikimediaPicturesImporter implements Importer
                 $file === null => null,
                 $image === null => "Skipped File:{$file} for {$subject->name}: Commons has no such file.",
                 ! self::acceptsLicense($image->license) => "Skipped File:{$file} for {$subject->name}: its license ({$image->license}) is not one we can use.",
+                $image->artist === '' && self::requiresAuthor($image->license) => "Skipped File:{$file} for {$subject->name}: it names no author to credit ({$image->license}).",
                 default => null,
             };
             $mediaId = null;
@@ -101,6 +102,12 @@ final readonly class WikimediaPicturesImporter implements Importer
     public static function acceptsLicense(string $license): bool
     {
         return preg_match('/^(CC0( 1\.0)?|Public domain|CC BY(-SA)? \d(\.\d)?( [a-z]{2,3})?)$/i', trim($license)) === 1;
+    }
+
+    /** CC BY and BY-SA ask for the author's name; CC0 and public domain don't. */
+    public static function requiresAuthor(string $license): bool
+    {
+        return str_starts_with(strtoupper(trim($license)), 'CC BY');
     }
 
     /**

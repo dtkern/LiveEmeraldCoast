@@ -201,3 +201,60 @@ it('refuses a download over 12 MB', function (): void {
 
     app(StoreRemotePictureAction::class)->execute('https://upload.wikimedia.org/x.jpg', MediaSource::Wikimedia, 'CC0', 'Someone', null, 'Alt');
 })->throws(SourceException::class, 'larger than 12 MB');
+
+/**
+ * Commons answers with the CC BY-SA fixture, its extmetadata edited by $edit.
+ *
+ * @param  callable(array<string, mixed>): array<string, mixed>  $edit
+ */
+function fakeWikimediaMetadata(callable $edit): void
+{
+    $imageinfo = wikimediaFixture('imageinfo-cc-by-sa');
+    $imageinfo['query']['pages'][0]['imageinfo'][0]['extmetadata'] = $edit($imageinfo['query']['pages'][0]['imageinfo'][0]['extmetadata']);
+
+    Http::fake(function (Request $request) use ($imageinfo) {
+        $url = $request->url();
+
+        return match (true) {
+            str_starts_with($url, 'https://www.wikidata.org/') => Http::response(wikimediaFixture('entity-Q4697880')),
+            str_starts_with($url, 'https://commons.wikimedia.org/w/api.php') => Http::response($imageinfo),
+            str_starts_with($url, 'https://upload.wikimedia.org/') => Http::response(file_get_contents(base_path('tests/Fixtures/images/landscape.jpg')), 200, ['Content-Type' => 'image/jpeg']),
+            default => Http::response('unexpected', 500),
+        };
+    });
+}
+
+it('credits a Commons author from Attribution when Artist is empty', function (): void {
+    fakeWikimediaMetadata(fn (array $meta): array => [...$meta, 'Artist' => ['value' => ''], 'Attribution' => ['value' => 'Photo by <b>Jane Doe</b>']]);
+    $museum = museum();
+
+    app(WikimediaPicturesImporter::class)->import();
+
+    expect($museum->refresh()->mainPhoto->credit)->toBe('Photo by Jane Doe, CC BY-SA 2.0, via Wikimedia Commons');
+    Http::assertSent(fn (Request $request): bool => str_contains(urldecode($request->url()), 'Attribution'));
+});
+
+it('skips a CC BY picture that names no author', function (): void {
+    fakeWikimediaMetadata(function (array $meta): array {
+        unset($meta['Artist']);
+
+        return $meta;
+    });
+    $museum = museum();
+
+    $result = app(WikimediaPicturesImporter::class)->import();
+
+    expect($result->created)->toBe(0)
+        ->and($result->warnings)->toBe(['Skipped File:MOAB glide bomb.jpg for Air Force Armament Museum: it names no author to credit (CC BY-SA 2.0).'])
+        ->and($museum->refresh()->main_media_id)->toBeNull();
+    Http::assertNotSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://upload.wikimedia.org/'));
+});
+
+it('stores a public domain picture that names no author', function (): void {
+    fakeWikimediaMetadata(fn (array $meta): array => [...$meta, 'Artist' => ['value' => ''], 'LicenseShortName' => ['value' => 'Public domain']]);
+    $museum = museum();
+
+    app(WikimediaPicturesImporter::class)->import();
+
+    expect($museum->refresh()->mainPhoto->credit)->toBe('Public domain, via Wikimedia Commons');
+});

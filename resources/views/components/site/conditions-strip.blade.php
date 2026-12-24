@@ -12,6 +12,9 @@
                     </li>
                 @endforeach
             </ul>
+            @if ($snapshot->credits() !== [])
+                <p class="text-xs text-white/80">Sources: {{ implode(' · ', $snapshot->credits()) }}</p>
+            @endif
         </div>
     </div>
 @endif

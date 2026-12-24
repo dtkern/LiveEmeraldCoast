@@ -19,4 +19,14 @@ final readonly class ConditionsSnapshot
         public array $items,
         public CarbonImmutable $updatedAt,
     ) {}
+
+    /**
+     * The sources of the items shown, once each.
+     *
+     * @return list<string>
+     */
+    public function credits(): array
+    {
+        return array_values(array_unique(array_filter(array_map(fn (ConditionsItem $item): string => $item->credit, $this->items))));
+    }
 }

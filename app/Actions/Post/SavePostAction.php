@@ -57,7 +57,7 @@ final readonly class SavePostAction
         if ($post === null || array_key_exists('body_html', $validated) || array_key_exists('sponsored_by', $validated)) {
             $sponsored = filled(array_key_exists('sponsored_by', $validated) ? $validated['sponsored_by'] : $post?->sponsored_by);
             $html = array_key_exists('body_html', $validated) ? $validated['body_html'] : $post?->body_html;
-            $attributes['body_html'] = (string) $this->sanitizer->sanitizeHtml(is_string($html) ? $html : null, $sponsored);
+            $attributes['body_html'] = (string) $this->sanitizer->sanitizeHtml(is_string($html) ? $html : null, $sponsored, unsponsor: filled($post?->sponsored_by) && ! $sponsored);
         }
 
         if ($post?->status === PublishStatus::Published && array_key_exists('published_at', $validated) && $validated['published_at'] === null) {

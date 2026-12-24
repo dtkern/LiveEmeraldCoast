@@ -22,9 +22,6 @@
         @if ($post->cover)
             <figure class="mt-6">
                 <x-site.picture :media="$post->cover" sizes="(min-width: 768px) 48rem, 100vw" :eager="true" class="w-full rounded-2xl object-cover" />
-                @if ($post->cover->requiresCredit())
-                    <figcaption class="mt-2 text-xs text-muted-text">{{ $post->cover->credit }}</figcaption>
-                @endif
             </figure>
         @endif
         <div class="prose-coast mt-8 text-lg">{!! $post->body_html !!}</div>

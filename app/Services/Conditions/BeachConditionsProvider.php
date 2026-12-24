@@ -8,6 +8,7 @@ use App\Contracts\ConditionsProvider;
 use App\Data\Conditions\BeachConditions;
 use App\Data\ConditionsItem;
 use App\Data\ConditionsSnapshot;
+use App\Enums\ImportSource;
 use App\Enums\RedTideLevel;
 use App\Models\Beach;
 use App\Models\Town;
@@ -57,33 +58,33 @@ final readonly class BeachConditionsProvider implements ConditionsProvider
 
         if (($alert = $conditions->alerts[0] ?? null) !== null) {
             $items[] = $alert->startsLater($now)
-                ? new ConditionsItem('Alert', "{$alert->event} from {$alert->onset?->setTimezone($timezone)->format('D g A')}", 'caution')
-                : new ConditionsItem('Alert', $alert->event, 'danger');
+                ? new ConditionsItem('Alert', "{$alert->event} from {$alert->onset?->setTimezone($timezone)->format('D g A')}", 'caution', ImportSource::NwsAlerts->credit())
+                : new ConditionsItem('Alert', $alert->event, 'danger', ImportSource::NwsAlerts->credit());
         }
 
         if ($conditions->today?->rip !== null) {
-            $items[] = new ConditionsItem('Rip current', "Rip current: {$conditions->today->rip->label()}", $conditions->today->rip->tone());
+            $items[] = new ConditionsItem('Rip current', "Rip current: {$conditions->today->rip->label()}", $conditions->today->rip->tone(), ImportSource::NwsSurfZone->credit());
         }
 
         if ($conditions->water !== null) {
-            $items[] = new ConditionsItem('Water', 'Water '.round($conditions->water->fahrenheit).'°');
+            $items[] = new ConditionsItem('Water', 'Water '.round($conditions->water->fahrenheit).'°', credit: ImportSource::NoaaWaterTemp->credit());
         }
 
         $weather = $conditions->weather;
 
         if ($weather?->temperatureF !== null) {
-            $items[] = new ConditionsItem('Air', trim("{$weather->temperatureF}° {$weather->description}"));
+            $items[] = new ConditionsItem('Air', trim("{$weather->temperatureF}° {$weather->description}"), credit: ImportSource::NwsWeather->credit());
         } elseif ($weather?->today !== null) {
-            $items[] = new ConditionsItem('Air', trim("{$weather->today->temperatureF}° {$weather->today->shortForecast}"));
+            $items[] = new ConditionsItem('Air', trim("{$weather->today->temperatureF}° {$weather->today->shortForecast}"), credit: ImportSource::NwsWeather->credit());
         }
 
         if ($conditions->uv !== null) {
             $level = $conditions->uv->level();
-            $items[] = new ConditionsItem('UV', "UV {$conditions->uv->index} {$level->label()}", $level->tone());
+            $items[] = new ConditionsItem('UV', "UV {$conditions->uv->index} {$level->label()}", $level->tone(), ImportSource::EpaUv->credit());
         }
 
         if ($conditions->redTide !== null && $conditions->redTide->level !== RedTideLevel::NotPresent) {
-            $items[] = new ConditionsItem('Red tide', "Red tide: {$conditions->redTide->level->label()}", $conditions->redTide->level->tone());
+            $items[] = new ConditionsItem('Red tide', "Red tide: {$conditions->redTide->level->label()}", $conditions->redTide->level->tone(), ImportSource::FwcRedTide->credit());
         }
 
         return array_slice($items, 0, self::MAX_ITEMS);

@@ -48,3 +48,14 @@ it('shows today\'s rip current risk and the distance from the visitor\'s town', 
         ->assertSeeInOrder(['Navarre Beach', 'Rip current: High'])
         ->assertSee('0.8 mi');
 });
+
+it('credits the National Weather Service under the rip current chips', function (): void {
+    $this->travelTo('2026-12-21 09:00:00');
+    Beach::where('slug', 'navarre-beach')->update(['nws_zone' => 'FLZ202']);
+
+    $this->get('/beaches')->assertOk()->assertDontSee('Rip current risk: National Weather Service.');
+
+    ConditionsReading::factory()->surfZone('FLZ202', '2026-12-21', [RipCurrentRisk::High])->create();
+
+    $this->get('/beaches')->assertOk()->assertSee('Rip current risk: National Weather Service.');
+});

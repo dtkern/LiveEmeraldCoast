@@ -74,9 +74,10 @@ final class SavePageAction
             $attributes['show_in_nav'] = false;
         }
 
-        if ($page === null || array_key_exists('sections', $validated)) {
-            $sponsored = filled($validated['sponsored_by'] ?? $page?->sponsored_by);
-            $attributes['sections'] = $this->sanitizer->sanitize(is_array($validated['sections'] ?? null) ? $validated['sections'] : [], $sponsored);
+        if ($page === null || array_key_exists('sections', $validated) || array_key_exists('sponsored_by', $validated)) {
+            $sponsored = filled(array_key_exists('sponsored_by', $validated) ? $validated['sponsored_by'] : $page?->sponsored_by);
+            $sections = array_key_exists('sections', $validated) ? $validated['sections'] : $page?->sections;
+            $attributes['sections'] = $this->sanitizer->sanitize(is_array($sections) ? $sections : [], $sponsored, unsponsor: filled($page?->sponsored_by) && ! $sponsored);
         }
 
         if ($page !== null) {

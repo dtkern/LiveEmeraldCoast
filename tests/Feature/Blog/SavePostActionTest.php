@@ -66,3 +66,25 @@ it('saves a category with a unique slug', function (): void {
 
     app(SavePostCategoryAction::class)->execute(null, ['name' => 'Food', 'slug' => 'food']);
 })->throws(ValidationException::class, 'Another category already uses this address.');
+
+it('drops the sponsored rel when a post stops being sponsored', function (): void {
+    $post = app(SavePostAction::class)->execute(null, [
+        'title' => 'Fishing charters', 'slug' => 'fishing-charters', 'sponsored_by' => 'Destin Charters',
+        'body_html' => '<p><a href="https://charters.example">Book</a></p>',
+    ]);
+
+    $post = app(SavePostAction::class)->execute($post, ['sponsored_by' => null, 'body_html' => $post->body_html]);
+
+    expect($post->body_html)->toContain('rel="noopener nofollow"')->not->toContain('sponsored');
+});
+
+it('keeps a sponsored rel the owner typed on a post that was never sponsored', function (): void {
+    $post = app(SavePostAction::class)->execute(null, [
+        'title' => 'Our picks', 'slug' => 'our-picks',
+        'body_html' => '<p><a href="https://partner.example" rel="sponsored">Partner</a></p>',
+    ]);
+
+    $post = app(SavePostAction::class)->execute($post, ['sponsored_by' => null, 'body_html' => $post->body_html]);
+
+    expect($post->body_html)->toContain('sponsored');
+});

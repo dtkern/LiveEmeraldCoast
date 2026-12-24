@@ -66,3 +66,14 @@ it('lists the towns of the context area with their distance', function (): void 
 
     expect($html)->toContain('Sandestin')->toContain('Niceville')->toContain(' mi')->not->toContain('Pensacola Beach');
 });
+
+it('puts the full-bleed hero credit in its own corner, not in the headline row', function (): void {
+    $media = Media::factory()->create(['source' => App\Enums\MediaSource::Wikimedia, 'credit' => 'Jane Doe, CC BY 4.0, via Wikimedia Commons', 'license' => 'CC BY 4.0']);
+
+    $html = (string) app(SectionRenderer::class)->render([
+        ['type' => 'hero', 'variant' => 'full_bleed', 'data' => ['headline' => 'Hi', 'image_media_id' => $media->id]],
+    ], new PageContext(null, null));
+
+    expect(substr_count($html, 'Jane Doe, CC BY 4.0'))->toBe(1)
+        ->and($html)->toMatch('/<div data-hero-credit class="[^"]*absolute[^"]*">\s*<small[^>]*>\s*Photo:\s*Jane Doe/');
+});

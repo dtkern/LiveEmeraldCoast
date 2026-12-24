@@ -60,3 +60,14 @@ it('says so when there is nothing to measure from', function (): void {
     expect(renderLiveSection('beaches_nearby', 'cards', [], new PageContext(null, null)))
         ->toContain('Beaches nearby')->not->toContain('data-nearby-beach');
 });
+
+it('credits the National Weather Service under the rip current chips', function (): void {
+    $this->travelTo('2026-12-21 09:00:00');
+    $destin = Town::where('slug', 'destin')->firstOrFail();
+    Beach::where('slug', 'norriego-point')->update(['nws_zone' => 'FLZ206']);
+    ConditionsReading::factory()->surfZone('FLZ206', '2026-12-21', [RipCurrentRisk::Moderate])->create();
+    $context = new PageContext($destin, null);
+
+    expect(renderLiveSection('beaches_nearby', 'cards', [], $context))->toContain('Rip current risk: National Weather Service.')
+        ->and(renderLiveSection('beaches_nearby', 'list', [], $context))->toContain('Rip current risk: National Weather Service.');
+});

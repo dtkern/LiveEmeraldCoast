@@ -16,6 +16,7 @@
                 </li>
             @endforeach
         </ul>
+        @include('site.partials.rip-credit', ['rows' => $rows])
     @else
         <p class="mt-4">No beaches to show here.</p>
     @endif
