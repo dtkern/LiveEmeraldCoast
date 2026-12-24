@@ -1,5 +1,56 @@
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { collectConsoleErrors, expectNoSeriousA11yViolations } from './support/axe';
+
+/** Every tap target on the maps: single pins and numbered clusters. */
+const TARGETS = '.lec-marker, .lec-cluster';
+
+/** The counts on the visible clusters, as numbers. */
+async function clusterCounts(scope: Page | Locator): Promise<number[]> {
+    return (await scope.locator('.lec-cluster').allTextContents()).map((text) => Number.parseInt(text, 10));
+}
+
+/** The cluster holding the most markers, and that count. */
+async function largestCluster(page: Page): Promise<{ cluster: Locator; count: number }> {
+    const counts = await clusterCounts(page);
+    const count = Math.max(...counts);
+
+    return { cluster: page.locator('.lec-cluster').nth(counts.indexOf(count)), count };
+}
+
+/** A tapped cluster of `count` split: several targets show, none holding them all. */
+async function expectSplit(page: Page, count: number): Promise<void> {
+    expect(await page.locator(TARGETS).count()).toBeGreaterThanOrEqual(2);
+    expect(Math.max(0, ...await clusterCounts(page))).toBeLessThan(count);
+}
+
+/** The first `selector` inside the map's visible box, or null (the plugin also draws targets just past its edge). */
+async function inView(page: Page, map: Locator, selector: string): Promise<Locator | null> {
+    const box = await map.boundingBox();
+    const targets = page.locator(selector);
+    for (let i = 0; i < await targets.count(); i++) {
+        const target = await targets.nth(i).boundingBox();
+        if (box && target && target.x >= box.x && target.y >= box.y && target.x + target.width <= box.x + box.width && target.y + target.height <= box.y + box.height) {
+            return targets.nth(i);
+        }
+    }
+
+    return null;
+}
+
+/** No two map targets overlap, so each keeps its 24 px. */
+async function expectNoOverlap(page: Page, label: string): Promise<void> {
+    const targets = page.locator(TARGETS);
+    const boxes = (await Promise.all((await targets.all()).map((target) => target.boundingBox()))).filter((box) => box !== null);
+    for (let i = 0; i < boxes.length; i++) {
+        for (let j = i + 1; j < boxes.length; j++) {
+            const a = boxes[i];
+            const b = boxes[j];
+            const overlap = a.x < b.x + b.width - 0.5 && b.x < a.x + a.width - 0.5 && a.y < b.y + b.height - 0.5 && b.y < a.y + a.height - 0.5;
+            expect(overlap, `${label}: targets ${i} and ${j} overlap`).toBe(false);
+        }
+    }
+}
 
 test('the beaches list shows every area\'s beaches on a map', async ({ page }) => {
     const errors = collectConsoleErrors(page);
@@ -26,12 +77,20 @@ test('a beach page shows its conditions, intro and access map with directions', 
     const map = page.getByRole('region', { name: 'Map of beach access at Navarre Beach' });
     await expect(map).toBeVisible();
     const cards = page.locator('[id^="beach-access-"] > li');
-    const markers = map.locator('.leaflet-marker-icon');
-    await expect(markers.first()).toBeVisible();
+    const markers = map.locator('.lec-marker');
+    await expect(map.locator(TARGETS).first()).toBeVisible();
+    await page.waitForTimeout(400);
     const cardCount = await cards.count();
     expect(cardCount).toBeGreaterThanOrEqual(6);
-    await expect(markers).toHaveCount(cardCount);
+    const clustered = (await clusterCounts(map)).reduce((sum, count) => sum + count, 0);
+    expect(await markers.count() + clustered).toBe(cardCount);
     await expect(page.getByRole('link', { name: 'Directions to E2E Navarre Pier access' })).toBeVisible();
+
+    if (await markers.count() === 0) {
+        await map.locator('.lec-cluster').first().click();
+        await expect(markers.first()).toBeVisible();
+        await page.waitForTimeout(600);
+    }
 
     await markers.first().click();
     await expect(map.locator('.leaflet-popup').getByRole('link', { name: /^Directions to / })).toBeVisible();
@@ -53,11 +112,11 @@ test('"Beaches" is in the menu on desktop and in the tabs on mobile', async ({ p
 
 test('map markers are at least 24 px', async ({ page }) => {
     await page.goto('/beaches/navarre-beach');
-    const markers = page.locator('.lec-marker');
-    await expect(markers.first()).toBeVisible();
+    const targets = page.locator(TARGETS);
+    await expect(targets.first()).toBeVisible();
 
-    for (const marker of await markers.all()) {
-        const box = await marker.boundingBox();
+    for (const target of await targets.all()) {
+        const box = await target.boundingBox();
         expect(box?.width ?? 0).toBeGreaterThanOrEqual(24);
         expect(box?.height ?? 0).toBeGreaterThanOrEqual(24);
     }
@@ -66,39 +125,93 @@ test('map markers are at least 24 px', async ({ page }) => {
 test('map markers never overlap, so each keeps its 24 px target', async ({ page }) => {
     for (const path of ['/', '/beaches', '/beaches/navarre-beach']) {
         await page.goto(path);
-        const markers = page.locator('.lec-marker');
-        await expect(markers.first()).toBeVisible();
+        await expect(page.locator(TARGETS).first()).toBeVisible();
         await page.waitForTimeout(400);
-
-        const boxes = (await Promise.all((await markers.all()).map((marker) => marker.boundingBox()))).filter((box) => box !== null);
-        for (let i = 0; i < boxes.length; i++) {
-            for (let j = i + 1; j < boxes.length; j++) {
-                const a = boxes[i];
-                const b = boxes[j];
-                const overlap = a.x < b.x + b.width - 0.5 && b.x < a.x + a.width - 0.5 && a.y < b.y + b.height - 0.5 && b.y < a.y + a.height - 0.5;
-                expect(overlap, `${path}: markers ${i} and ${j} overlap`).toBe(false);
-            }
-        }
+        await expectNoOverlap(page, path);
     }
 });
 
-test('a moved marker\'s popup points at the marker that was tapped', async ({ page }) => {
+test('every pin sits on its own spot', async ({ page }) => {
+    let pins = 0;
+
+    for (const path of ['/', '/beaches', '/beaches/navarre-beach']) {
+        await page.goto(path);
+        await expect(page.locator(TARGETS).first()).toBeVisible();
+        await page.waitForTimeout(400);
+
+        const margins = await page.locator('.lec-marker').evaluateAll((elements) => elements.map((element) => [element.style.marginLeft, element.style.marginTop]));
+        pins += margins.length;
+        for (const margin of margins) {
+            expect(margin, path).toEqual(['-12px', '-12px']);
+        }
+    }
+
+    expect(pins).toBeGreaterThan(0);
+});
+
+test('a cluster shows how many it holds and zooms in when tapped', async ({ page }) => {
     await page.goto('/beaches');
-    const markers = page.locator('.lec-marker');
-    await expect(markers.first()).toBeVisible();
+    await expect(page.locator('.lec-cluster').first()).toBeVisible();
     await page.waitForTimeout(400);
 
-    const shifts = await markers.evaluateAll((elements) => elements.map((element) => Math.hypot(parseInt(element.style.marginLeft, 10) + 12, parseInt(element.style.marginTop, 10) + 12)));
-    const moved = shifts.indexOf(Math.max(...shifts));
-    expect(shifts[moved]).toBeGreaterThan(10);
+    const { cluster, count } = await largestCluster(page);
+    expect(count).toBeGreaterThanOrEqual(2);
+    await expect(cluster).toHaveAttribute('aria-label', `${count} beaches here. Zoom in.`);
+    await expect(cluster).toHaveAttribute('title', `${count} beaches here. Zoom in.`);
 
-    await markers.nth(moved).click();
-    const tip = page.locator('.leaflet-popup-tip-container');
-    await expect(tip).toBeVisible();
+    await cluster.click();
+    await page.waitForTimeout(600);
+    await expectSplit(page, count);
+
+    const map = page.getByRole('region', { name: 'Map of Emerald Coast beaches' });
+    for (let step = 0; step < 10 && await inView(page, map, '.lec-marker') === null; step++) {
+        await (await inView(page, map, '.lec-cluster'))?.click();
+        await page.waitForTimeout(600);
+    }
+
+    const marker = await inView(page, map, '.lec-marker');
+    expect(marker, 'a pin inside the map').not.toBeNull();
+    await marker!.click();
+    await expect(page.locator('.leaflet-popup').getByRole('link').first()).toBeVisible();
+});
+
+test('a cluster opens from the keyboard', async ({ page }) => {
+    await page.goto('/beaches');
+    await expect(page.locator('.lec-cluster').first()).toBeVisible();
     await page.waitForTimeout(400);
 
-    const marker = await markers.nth(moved).boundingBox();
-    const tipBox = await tip.boundingBox();
-    expect(Math.abs(tipBox.x + tipBox.width / 2 - (marker.x + marker.width / 2))).toBeLessThan(3);
-    expect(Math.abs(tipBox.y + tipBox.height - (marker.y + marker.height / 2))).toBeLessThan(15);
+    const { cluster, count } = await largestCluster(page);
+    await cluster.focus();
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(600);
+    await expectSplit(page, count);
+});
+
+test('zooming in and back out keeps every target clear', async ({ page }) => {
+    await page.goto('/beaches');
+    await expect(page.locator('.lec-cluster').first()).toBeVisible();
+    await page.waitForTimeout(400);
+
+    const { cluster, count } = await largestCluster(page);
+    await cluster.click();
+    await page.waitForTimeout(600);
+    await expectSplit(page, count);
+
+    for (let step = 0; step < 10 && Math.max(0, ...await clusterCounts(page)) < count; step++) {
+        await page.locator('.leaflet-control-zoom-out').click();
+        await page.waitForTimeout(600);
+    }
+
+    expect(Math.max(0, ...await clusterCounts(page))).toBeGreaterThanOrEqual(count);
+    await expectNoOverlap(page, 'after zoom out');
+});
+
+test('clusters don\'t animate when motion is reduced', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/beaches');
+    await expect(page.locator('.lec-cluster').first()).toBeVisible();
+    await page.waitForTimeout(400);
+
+    await (await largestCluster(page)).cluster.click();
+    await expect(page.locator('.leaflet-cluster-anim')).toHaveCount(0);
 });

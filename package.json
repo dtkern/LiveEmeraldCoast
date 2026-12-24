@@ -19,6 +19,7 @@
     },
     "dependencies": {
         "alpinejs": "^3.14.0",
-        "leaflet": "^1.9.4"
+        "leaflet": "^1.9.4",
+        "leaflet.markercluster": "1.5.3"
     }
 }

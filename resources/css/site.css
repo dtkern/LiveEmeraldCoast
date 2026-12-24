@@ -80,6 +80,10 @@
         @apply rounded-full border-[3px] border-white bg-teal shadow-md;
     }
 
+    .lec-cluster {
+        @apply flex items-center justify-center rounded-full border-[3px] border-foam bg-navy text-sm font-bold text-white shadow-md;
+    }
+
     .leaflet-container {
         font: inherit;
     }
